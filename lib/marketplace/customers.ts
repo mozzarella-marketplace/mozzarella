@@ -49,7 +49,7 @@ export const getActiveCustomers = async (): Promise<CustomerSummary[]> => {
     const customers = await prisma.customer.findMany({
       where: { isActive: true },
       select: customerSummarySelection,
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
 
     return customers.map(toCustomerSummary);
