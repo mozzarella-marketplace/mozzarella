@@ -16,6 +16,8 @@ const customer = {
   summary: "אני צריכה לדעת אם נשאר מקום לקבוצה שמבקשת להירשם.",
   topic: "בדיקת מקום לקבוצה",
   difficulty: "beginner",
+  personality: "אני סקרנית ואופטימית, ושמחה כשמישהו מתעניין בעבודה שלי.",
+  speakingStyle: "אני מדברת בקצרה ובסבלנות ומשתמשת במחשב בעיקר לכתיבת הודעות.",
 };
 
 const problemBrief: CustomerProblemBrief = {
@@ -34,8 +36,6 @@ const problemBrief: CustomerProblemBrief = {
 const background = {
   currentWorkflow: "אני רושמת את מספר המקומות שנותרו במחברת ליד הקבלה.",
   painPoint: "בזמן ההרשמה אני צריכה לעצור ולחשב אם כל הקבוצה נכנסת.",
-  communicationStyle:
-    "אני מדברת בקצרה ובסבלנות ומשתמשת במחשב בעיקר לכתיבת הודעות.",
 };
 
 test("rejects incomplete or malformed persisted problem briefs before building a prompt", () => {
@@ -87,7 +87,8 @@ test("rejects supplied backgrounds with missing, blank, or unsupported fields", 
     {},
     { currentWorkflow: background.currentWorkflow },
     { ...background, painPoint: "  " },
-    { ...background, communicationStyle: 3 },
+    { ...background, painPoint: 3 },
+    { ...background, communicationStyle: customer.speakingStyle },
     { ...background, biography: "unsupported personal details" },
   ];
 
@@ -104,6 +105,33 @@ test("rejects supplied backgrounds with missing, blank, or unsupported fields", 
       ZodError,
     );
   }
+});
+
+test("includes the customer's personality and speaking style without letting them change requirements", () => {
+  const prompt = buildCustomerConversationSystemPrompt(
+    { ...customer, problemBrief },
+    defaultLocale,
+  );
+
+  assert.ok(prompt.includes(`Personality: ${customer.personality}`));
+  assert.ok(prompt.includes(`Speaking style: ${customer.speakingStyle}`));
+  assert.match(prompt, /keep it the same in every reply of the conversation/);
+  assert.match(
+    prompt,
+    /must not add, remove, or change inputs, outputs, rules, examples, or difficulty/,
+  );
+  assert.ok(prompt.includes(problemBrief.rules[0]));
+});
+
+test("uses a natural voice for existing customers without a personality or speaking style", () => {
+  const prompt = buildCustomerConversationSystemPrompt(
+    { ...customer, personality: null, speakingStyle: null, problemBrief },
+    defaultLocale,
+  );
+
+  assert.ok(!prompt.includes("Personality:"));
+  assert.ok(!prompt.includes("Speaking style:"));
+  assert.match(prompt, /No personality or speaking style is supplied/);
 });
 
 test("supports existing structured briefs without inventing a background", () => {
@@ -170,7 +198,6 @@ test("normalizes surrounding whitespace in valid scenario text", () => {
       ...background,
       currentWorkflow: `  ${background.currentWorkflow}  `,
       painPoint: `  ${background.painPoint}  `,
-      communicationStyle: `  ${background.communicationStyle}  `,
     },
     inputs: ["  אין קלט מהמשתמש.  "],
   });

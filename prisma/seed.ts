@@ -30,6 +30,8 @@ const customerSchema = z
     rewardCoins: z.number().int().positive(),
     topic: requiredText,
     summary: requiredText,
+    personality: requiredText,
+    speakingStyle: requiredText,
     isActive: z.literal(true),
     problemBrief: customerProblemBriefSchema.refine(
       (brief) => brief.background !== undefined,
@@ -57,6 +59,13 @@ const customerCatalogSchema = z
     (customers) =>
       new Set(customers.map(({ businessName }) => businessName)).size === 20,
     { message: "Customer businesses must be distinct" },
+  )
+
+  .refine(
+    (customers) =>
+      new Set(customers.map(({ personality }) => personality)).size === 20 &&
+      new Set(customers.map(({ speakingStyle }) => speakingStyle)).size === 20,
+    { message: "Customer voices must be distinct" },
   );
 
 // Retire only the old seed-owned examples; preserve their rows and conversations.

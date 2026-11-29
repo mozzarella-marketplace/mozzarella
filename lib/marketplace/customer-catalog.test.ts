@@ -20,6 +20,24 @@ test("catalog contains 20 distinct, active customers with complete problem brief
   }
 });
 
+test("every customer has a distinct personality and speaking style beyond their role and workplace", () => {
+  for (const field of ["personality", "speakingStyle"] as const) {
+    assert.equal(
+      new Set(customers.map((customer) => customer[field].trim())).size,
+      20,
+      `Customer ${field} values must be distinct`,
+    );
+  }
+
+  for (const customer of customers) {
+    for (const voice of [customer.personality, customer.speakingStyle]) {
+      assert.ok(voice.trim().length > 0, customer.id);
+      assert.ok(!voice.includes(customer.role), customer.id);
+      assert.ok(!voice.includes(customer.businessName), customer.id);
+    }
+  }
+});
+
 test("rewards consistently reflect difficulty across the catalog", () => {
   const rewards: Record<string, number> = {
     beginner: 80,
@@ -45,6 +63,8 @@ test("student scenario text does not name programming techniques", () => {
     const text = JSON.stringify({
       topic: customer.topic,
       summary: customer.summary,
+      personality: customer.personality,
+      speakingStyle: customer.speakingStyle,
       problemBrief: customer.problemBrief,
     });
 

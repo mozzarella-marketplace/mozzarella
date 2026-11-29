@@ -72,6 +72,8 @@ export const POST = async (
         summary: true,
         topic: true,
         difficulty: true,
+        personality: true,
+        speakingStyle: true,
         problemBrief: true,
       },
     });
