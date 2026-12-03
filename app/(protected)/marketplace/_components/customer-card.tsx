@@ -5,7 +5,7 @@ import { CustomerAvatar } from "@/components/customer-avatar";
 import { getMessages } from "@/lib/i18n/messages";
 import type { MarketplaceCustomer } from "@/types/customer";
 
-const goldRewardThreshold = 120;
+const goldRewardThreshold = 150;
 
 export const CustomerCard: FC<{ customer: MarketplaceCustomer }> = ({
   customer,
