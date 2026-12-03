@@ -5,8 +5,11 @@ import test from "node:test";
 test("requests structured review output without changing ordinary conversations", () => {
   const script = `
     import assert from "node:assert/strict";
-    import { anthropicConversationProvider } from "./lib/ai/anthropic-provider.ts";
-    import { codeReviewOutputSchema } from "./lib/ai/code-review.ts";
+    import { createRequire } from "node:module";
+
+    const require = createRequire(import.meta.url);
+    const { anthropicConversationProvider } = require("./lib/ai/anthropic-provider.ts");
+    const { codeReviewOutputSchema } = require("./lib/ai/code-review.ts");
 
     const requests = [];
     globalThis.fetch = async (_url, options) => {
