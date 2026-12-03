@@ -120,10 +120,9 @@ export const heMessages = {
       ],
     },
     pedagogy: {
-      label: "עקרון פדגוגי מנחה",
-      quote:
-        "״לא כותבים קוד סתם. מדברים עם הלקוח, מגלים מה הוא באמת צריך, ופותרים לו את הבעיה.״",
-      waitingCount: (count: number) => `${count} לקוחות ממתינים לשיחה`,
+      quote: "קוד הוא עול. הערך שהוא מייצר הוא נכס.",
+      attribution: "קורי דוקטורוב, עיתונאי וסופר מדע בדיוני",
+      waitingCount: (count: number) => `${count} לקוחות ממתינים לך`,
     },
   },
   conversation: {
