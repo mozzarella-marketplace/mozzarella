@@ -7,6 +7,11 @@ export const heMessages = {
       description: "ייתכן שיש תקלה זמנית. נסה שוב בעוד רגע.",
       retry: "נסה שוב",
     },
+    notFound: {
+      title: "העמוד לא נמצא",
+      description: "נראה שהעמוד שחיפשת לא קיים או הועבר למקום אחר.",
+      backToMarketplace: "חזרה למרקטפלייס",
+    },
   },
   login: {
     brandName: "מוצרלה",

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { startTransition } from "react";
 import type { FC } from "react";
+import { StatusPage } from "@/components/status-page";
 import { getMessages } from "@/lib/i18n/messages";
 
 const messages = getMessages().app.error;
@@ -18,9 +19,7 @@ const ErrorPage: FC<{ reset: () => void }> = ({ reset }) => {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-content p-page-inline text-center">
-      <h1 className="text-heading font-semibold">{messages.title}</h1>
-      <p role="alert">{messages.description}</p>
+    <StatusPage title={messages.title} description={messages.description} alert>
       <button
         type="button"
         onClick={retry}
@@ -28,7 +27,7 @@ const ErrorPage: FC<{ reset: () => void }> = ({ reset }) => {
       >
         {messages.retry}
       </button>
-    </main>
+    </StatusPage>
   );
 };
 
