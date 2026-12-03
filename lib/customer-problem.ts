@@ -7,7 +7,6 @@ export const customerProblemBriefSchema = z.strictObject({
     .strictObject({
       currentWorkflow: requiredText,
       painPoint: requiredText,
-      communicationStyle: requiredText,
     })
     .optional(),
   inputs: z.array(requiredText).min(1),
