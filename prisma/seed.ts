@@ -5,6 +5,7 @@ import { customerProblemBriefSchema } from "../lib/customer-problem";
 import { heProductTips } from "./product-tips";
 import { seedProductTips } from "./seed-product-tips";
 import { prisma } from "./prisma";
+import { seedCustomerTagSlugs, seedTags } from "./customer-tags";
 import {
   CustomerCategory,
   DifficultyLevel,
@@ -93,6 +94,28 @@ const seedCustomers = async () => {
         create: customer,
         update: customer,
       });
+    }
+
+    for (const tag of seedTags) {
+      await transaction.tag.upsert({
+        where: { slug: tag.slug },
+        create: tag,
+        update: { label: tag.label },
+      });
+    }
+
+    for (const [customerId, slugs] of Object.entries(seedCustomerTagSlugs)) {
+      await transaction.customerTag.deleteMany({
+        where: { customerId, tag: { slug: { in: seedTags.map((tag) => tag.slug) } } },
+      });
+      for (const slug of slugs) {
+        await transaction.customerTag.create({
+          data: {
+            customer: { connect: { id: customerId } },
+            tag: { connect: { slug } },
+          },
+        });
+      }
     }
   });
 

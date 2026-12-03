@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import customers from "../../prisma/customers.json";
 import { customerProblemBriefSchema } from "@/lib/customer-problem";
+import { seedCustomerTagSlugs, seedTags } from "../../prisma/customer-tags";
 
 test("catalog contains 20 distinct, active customers with complete problem briefs", () => {
   assert.equal(customers.length, 20);
@@ -36,6 +37,21 @@ test("every customer has a distinct personality and speaking style beyond their 
       assert.ok(!voice.includes(customer.businessName), customer.id);
     }
   }
+});
+
+test("every catalog customer has tags, and every seeded tag is used", () => {
+  const catalogIds = new Set(customers.map(({ id }) => id));
+
+  assert.deepEqual(new Set(Object.keys(seedCustomerTagSlugs)), catalogIds);
+  for (const slugs of Object.values(seedCustomerTagSlugs)) {
+    assert.ok(slugs.length > 0);
+    assert.equal(new Set(slugs).size, slugs.length);
+  }
+
+  assert.deepEqual(
+    new Set(Object.values(seedCustomerTagSlugs).flat()),
+    new Set(seedTags.map(({ slug }) => slug)),
+  );
 });
 
 test("rewards consistently reflect difficulty across the catalog", () => {
