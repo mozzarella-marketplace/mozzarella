@@ -54,7 +54,7 @@ export const heMessages = {
   },
   marketplace: {
     status: "המרקטפלייס פתוח",
-    opportunities: (count: number) => `• ${count} הזדמנויות פעילות`,
+    opportunities: (count: number) => `• ${count} הזדמנויות רלוונטיות`,
     title: "לקוחות מחכים לפתרונות שלך",
     allCompletedTitle: "כל המשימות הושלמו!",
     searchLabel: "חיפוש לקוחות",
@@ -66,8 +66,10 @@ export const heMessages = {
       `${role}, ${businessName} • ${city}`,
     talkAction: (name: string) => `לדבר עם ${name}`,
     completed: "הושלם",
+    missionReward: "תגמול המשימה",
     review: "לצפייה ולמידה",
-    reviewAction: (name: string) => `צפייה במשימה שהושלמה עם ${name}`,
+    reviewAction: (name: string, reward: number) =>
+      `צפייה במשימה שהושלמה עם ${name}, תגמול המשימה ${reward} עלי בזיליקום`,
     loading: "הלקוחות נטענים…",
     emptyState: {
       title: "אין כרגע לקוחות זמינים",

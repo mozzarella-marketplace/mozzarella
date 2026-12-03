@@ -15,6 +15,7 @@
   --token-color-accent-soft: #fdecc8;
   --token-color-accent-foreground: #8a3c0a;
   --token-color-accent-strong: #794858;
+  --token-color-reward-foreground: #856000;
   --token-color-success-soft: #dff1f0;
   --token-color-success-foreground: #2f6764;
   --token-color-success: #4e9794;
@@ -78,6 +79,7 @@
   --color-accent-soft: var(--token-color-accent-soft);
   --color-accent-foreground: var(--token-color-accent-foreground);
   --color-accent-strong: var(--token-color-accent-strong);
+  --color-reward-foreground: var(--token-color-reward-foreground);
   --color-destructive: var(--token-color-destructive);
   --color-destructive-foreground: var(--token-color-destructive-foreground);
 
