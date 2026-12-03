@@ -23,7 +23,11 @@ const createCustomer = (
 const food = { slug: "food", label: "אוכל" };
 const sports = { slug: "sports", label: "ספורט" };
 const bakery = createCustomer({ id: "bakery", tags: [food] });
-const pool = createCustomer({ id: "pool", tags: [sports] });
+const pool = createCustomer({
+  id: "pool",
+  businessName: "בריכה",
+  tags: [sports],
+});
 const library = createCustomer({ id: "library", tags: [] });
 const customers = [bakery, pool, library];
 const noFilters = { query: "", tagSlugs: new Set<string>() };
@@ -50,10 +54,10 @@ test("keeps customers that have any selected tag", () => {
   );
 });
 
-test("matches search text against tag labels", () => {
+test("does not match tag labels from text search", () => {
   assert.deepEqual(
     ids(filterCustomers(customers, { ...noFilters, query: " ספורט " })),
-    ["pool"],
+    [],
   );
 });
 
@@ -61,7 +65,7 @@ test("combines tag filters with search text", () => {
   assert.deepEqual(
     ids(
       filterCustomers(customers, {
-        query: "ספורט",
+        query: "בריכה",
         tagSlugs: new Set(["food", "sports"]),
       }),
     ),

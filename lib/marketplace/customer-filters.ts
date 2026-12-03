@@ -13,7 +13,6 @@ const matchesQuery = (customer: CustomerSummary, normalizedQuery: string) =>
     customer.city,
     customer.domain,
     customer.topic,
-    ...customer.tags.map((tag) => tag.label),
   ].some((field) => field.toLowerCase().includes(normalizedQuery));
 
 // A customer matches when it has any selected tag, so students can widen the list by interest.
