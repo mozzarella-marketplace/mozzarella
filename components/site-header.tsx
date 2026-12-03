@@ -1,12 +1,26 @@
+"use client";
+
 import type { FC } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Leaf } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
 import { LogoutButton } from "./logout-button";
 
 export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
   const { app, navigation, marketplace } = getMessages();
+  const pathname = usePathname();
+  const isActivePath = (path: string) =>
+    pathname === path || pathname.startsWith(`${path}/`);
+  const isMarketplaceActive = isActivePath("/marketplace");
+  const isFactoryShopActive = isActivePath("/factory-shop");
+  const getNavigationLinkClassName = (isActive: boolean) =>
+    `block rounded-control px-3 py-1.5 transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
+      isActive
+        ? "bg-primary text-primary-foreground hover:bg-primary/90"
+        : "text-muted hover:bg-secondary"
+    }`;
 
   return (
     <header className="border-b border-border bg-background">
@@ -29,18 +43,20 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
             <li>
               <Link
                 href="/marketplace"
-                className="block rounded-control bg-primary px-3 py-1.5 text-primary-foreground transition-colors duration-standard ease-standard hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+                aria-current={isMarketplaceActive ? "page" : undefined}
+                className={getNavigationLinkClassName(isMarketplaceActive)}
               >
                 {navigation.marketplace}
               </Link>
             </li>
             <li>
-              <span
-                aria-disabled="true"
-                className="block px-3 py-1.5 text-muted"
+              <Link
+                href="/factory-shop"
+                aria-current={isFactoryShopActive ? "page" : undefined}
+                className={getNavigationLinkClassName(isFactoryShopActive)}
               >
                 {navigation.factoryShop}
-              </span>
+              </Link>
             </li>
           </ul>
         </nav>

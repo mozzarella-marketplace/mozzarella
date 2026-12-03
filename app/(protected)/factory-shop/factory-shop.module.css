@@ -1,0 +1,80 @@
+.card {
+  animation: reveal 700ms ease-out both;
+}
+
+.heading {
+  font-size: var(--token-font-size-hero);
+  line-height: var(--token-font-line-height-heading);
+}
+
+.scene {
+  background: radial-gradient(circle, var(--token-color-accent-strong), transparent 70%);
+}
+
+.badge,
+.shop,
+.spark,
+.leaf {
+  animation: pop-in 750ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.badge {
+  animation-delay: 150ms;
+}
+
+.shop {
+  animation-delay: 250ms;
+}
+
+.spark {
+  animation-delay: 400ms;
+}
+
+.leaf {
+  animation-delay: 550ms;
+}
+
+.ring,
+.ringInner {
+  animation: reveal 900ms ease-out 200ms both;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.08) rotate(3deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .badge,
+  .shop,
+  .spark,
+  .leaf,
+  .ring,
+  .ringInner {
+    animation: none;
+  }
+}
