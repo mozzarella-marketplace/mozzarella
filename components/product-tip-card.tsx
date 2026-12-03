@@ -110,7 +110,7 @@ export const ProductTipCard: FC = () => {
           <p className="text-muted">{messages.empty}</p>
         )}
         {state.kind === "error" && (
-          <div className="flex flex-wrap items-center gap-control">
+          <div className="flex flex-wrap items-center justify-center gap-control">
             <p className="text-destructive">{messages.error}</p>
             <Button type="button" onClick={retry}>
               <RotateCcw aria-hidden />
