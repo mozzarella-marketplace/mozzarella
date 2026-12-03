@@ -19,7 +19,7 @@ export const heMessages = {
       classCode: "קוד כיתה",
       codeLengthHint: "4 תווים",
       studentCode: "קוד תלמיד",
-      submit: "מתחילים לפתור בעיות",
+      submit: "למרקטפלייס",
       submitting: "מתחברים...",
     },
     validation: {
