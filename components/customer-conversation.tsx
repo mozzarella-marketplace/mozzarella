@@ -172,6 +172,12 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
   }, [isSending]);
 
   useEffect(() => {
+    if (isSubmittingVersion) {
+      conversationRef.current?.focus();
+    }
+  }, [isSubmittingVersion]);
+
+  useEffect(() => {
     const conversationElement = conversationRef.current;
     if (conversationElement) {
       conversationElement.scrollTop = conversationElement.scrollHeight;
@@ -274,6 +280,22 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         files: serializedFiles,
       };
     }
+    const submittedVersionId = pendingVersionRef.current.id;
+    setConversation((current) =>
+      [
+        ...current,
+        {
+          id: submittedVersionId,
+          files,
+          createdAt: new Date().toISOString(),
+          kind: "version" as const,
+        },
+      ].sort(byCreatedAt),
+    );
+    setVersionDialogOpen(false);
+    setIsTyping(true);
+
+    let receivedReview = false;
     try {
       const response = await fetch(
         `/api/conversations/${customerId}/code-versions`,
@@ -282,7 +304,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             files,
-            versionId: pendingVersionRef.current.id,
+            versionId: submittedVersionId,
           }),
         },
       );
@@ -299,9 +321,10 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         );
         return;
       }
+      receivedReview = true;
       setConversation((current) =>
         [
-          ...current,
+          ...current.filter(({ id }) => id !== submittedVersionId),
           { ...result.data.version, kind: "version" as const },
           {
             ...result.data.review,
@@ -324,6 +347,13 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
     } catch {
       setVersionError(messages.version.error);
     } finally {
+      if (!receivedReview) {
+        setConversation((current) =>
+          current.filter(({ id }) => id !== submittedVersionId),
+        );
+        setVersionDialogOpen(true);
+      }
+      setIsTyping(false);
       setIsSubmittingVersion(false);
     }
   };
@@ -362,6 +392,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
           <div className="relative min-h-24 lg:flex-1">
             <ol
               ref={conversationRef}
+              tabIndex={-1}
               aria-live="polite"
               className="flex max-h-96 min-h-24 flex-col gap-control overflow-y-auto rounded-panel border border-border bg-background-subtle p-content lg:absolute lg:inset-0 lg:max-h-none"
             >
@@ -372,12 +403,13 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
                     <li key={`version:${message.id}`} className="self-center">
                       <button
                         type="button"
+                        disabled={isSubmittingVersion}
                         onClick={(event) => {
                           versionTriggerRef.current = event.currentTarget;
                           setSelectedVersion({ files: message.files, number });
                           setVersionDialogOpen(true);
                         }}
-                        className="inline-flex items-center gap-2 rounded-pill border border-border bg-background-subtle px-content py-control text-label font-medium text-muted transition-colors duration-standard hover:border-primary hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+                        className="inline-flex items-center gap-2 rounded-pill border border-border bg-background-subtle px-content py-control text-label font-medium text-muted transition-colors duration-standard hover:border-primary hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
                       >
                         <Code2 aria-hidden className="size-4" />
                         {messages.version.capsule(number)}

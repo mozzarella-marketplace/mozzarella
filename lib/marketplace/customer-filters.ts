@@ -5,7 +5,11 @@ export type CustomerFilters = {
   tagSlugs: ReadonlySet<string>;
 };
 
-export const shuffleCustomers = <T extends CustomerSummary>(customers: T[]) => {
+export const shuffleCustomers = <
+  T extends CustomerSummary & { isCompleted?: boolean },
+>(
+  customers: T[],
+) => {
   const shuffled = [...customers];
 
   for (let index = shuffled.length - 1; index > 0; index--) {
@@ -16,7 +20,10 @@ export const shuffleCustomers = <T extends CustomerSummary>(customers: T[]) => {
     ];
   }
 
-  return shuffled;
+  return shuffled.sort(
+    (first, second) =>
+      Number(first.isCompleted ?? false) - Number(second.isCompleted ?? false),
+  );
 };
 
 const matchesQuery = (customer: CustomerSummary, normalizedQuery: string) =>
