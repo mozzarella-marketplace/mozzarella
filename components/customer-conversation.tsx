@@ -466,6 +466,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
       </Card>
       <CodeVersionSubmissionCard
         buttonRef={versionActionRef}
+        customerName={customerName}
         disabled={isSending || isSubmittingVersion || isCompleted}
         onOpen={(event) => {
           versionTriggerRef.current = event.currentTarget;

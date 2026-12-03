@@ -148,6 +148,8 @@ export const heMessages = {
     version: {
       action: "שליחת גרסת קוד",
       title: "שליחת גרסת קוד ללקוח",
+      submissionPrompt: (customerName: string) =>
+        `מוכנים לשלוח את הגרסה שלכם ל${customerName}?`,
       description:
         "הדביקו קוד או העלו את קבצי הפתרו שלכם, ומיד לאחר מכן תקבלו משוב מהלקוח.\nזכרו שהוא אינו יודע לקרוא קוד בעצמו...",
       inputLabel: (number: number) => `קוד קובץ ${number}`,

@@ -1,17 +1,19 @@
 import type { FC, MouseEvent, Ref } from "react";
-import { Code2 } from "lucide-react";
+import { Code2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getMessages } from "@/lib/i18n/messages";
 
 type CodeVersionSubmissionCardProps = {
   buttonRef: Ref<HTMLButtonElement>;
+  customerName: string;
   disabled: boolean;
   onOpen: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
 export const CodeVersionSubmissionCard: FC<CodeVersionSubmissionCardProps> = ({
   buttonRef,
+  customerName,
   disabled,
   onOpen,
 }) => {
@@ -23,7 +25,9 @@ export const CodeVersionSubmissionCard: FC<CodeVersionSubmissionCardProps> = ({
         <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-secondary text-secondary-foreground">
           <Code2 aria-hidden className="size-5" />
         </span>
-        <p className="text-body font-semibold">{messages.title}</p>
+        <p className="text-body font-semibold">
+          {messages.submissionPrompt(customerName)}
+        </p>
       </div>
       <Button
         ref={buttonRef}
@@ -31,6 +35,7 @@ export const CodeVersionSubmissionCard: FC<CodeVersionSubmissionCardProps> = ({
         disabled={disabled}
         onClick={onOpen}
       >
+        <Send aria-hidden className="size-4" />
         {messages.action}
       </Button>
     </Card>
