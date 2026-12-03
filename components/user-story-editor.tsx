@@ -174,11 +174,16 @@ const EditorToolbar: FC<{ editor: Editor }> = ({ editor }) => {
     },
   ];
 
+  const AlignmentIcon = alignmentIcons[editorState.alignment];
+  const alignmentLabel = messages.changeAlignment(
+    messages.alignments[editorState.alignment],
+  );
+
   return (
     <div
       role="toolbar"
       aria-label={messages.toolbar}
-      className="flex items-center gap-0.5 overflow-x-auto border-b border-border p-1"
+      className="flex flex-wrap items-center gap-0.5 border-b border-border p-1"
     >
       {markButtons.map(({ label, icon: Icon, isActive, toggle }) => (
         <Button
@@ -195,28 +200,24 @@ const EditorToolbar: FC<{ editor: Editor }> = ({ editor }) => {
         </Button>
       ))}
 
-      <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
-
-      {alignments.map((alignment) => {
-        const Icon = alignmentIcons[alignment];
-
-        return (
-          <Button
-            key={alignment}
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={messages.alignments[alignment]}
-            aria-pressed={editorState.alignment === alignment}
-            onClick={() => editor.chain().focus().setTextAlign(alignment).run()}
-            className={toolbarButtonClassName}
-          >
-            <Icon aria-hidden />
-          </Button>
-        );
-      })}
-
-      <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={alignmentLabel}
+        title={alignmentLabel}
+        onClick={() => {
+          const nextAlignment =
+            alignments[
+              (alignments.indexOf(editorState.alignment) + 1) %
+                alignments.length
+            ];
+          editor.chain().focus().setTextAlign(nextAlignment).run();
+        }}
+        className={toolbarButtonClassName}
+      >
+        <AlignmentIcon aria-hidden />
+      </Button>
 
       {textStyleSettings.map((setting) => {
         const optionLabels: Record<string, string> =
@@ -310,9 +311,14 @@ export const UserStoryEditor: FC<UserStoryEditorProps> = ({
   });
 
   return (
-    <div className="overflow-hidden rounded-control border border-border bg-background transition-colors focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/30">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-control border border-border bg-background-subtle transition-colors focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/30">
       {editor && <EditorToolbar editor={editor} />}
-      <EditorContent editor={editor} className="h-40 overflow-y-auto" />
+      <div className="relative min-h-40 flex-1">
+        <EditorContent
+          editor={editor}
+          className="absolute inset-0 overflow-y-auto"
+        />
+      </div>
     </div>
   );
 };

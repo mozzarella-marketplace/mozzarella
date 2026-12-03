@@ -121,96 +121,98 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
   };
 
   return (
-    <Card className="w-full min-w-0 max-w-2xl">
+    <Card className="w-full min-w-0 max-w-2xl content:!p-content lg:h-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-heading font-bold">
           <MessageCircle aria-hidden className="size-6 text-primary" />
           {messages.title(customerName)}
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <ol
-          ref={conversationRef}
-          aria-live="polite"
-          className="flex max-h-96 min-h-24 flex-col gap-control overflow-y-auto"
-        >
-          {conversation.map((message) => (
-            <li
-              key={message.id}
-              className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-content py-control ${
-                message.role === ConversationRole.assistant
-                  ? "self-start bg-neutral-soft rtl:self-end"
-                  : "self-end bg-primary text-primary-foreground rtl:self-start"
-              }`}
+      <CardContent className="lg:min-h-0 lg:flex-1">
+        <div className="relative min-h-24 lg:flex-1">
+          <ol
+            ref={conversationRef}
+            aria-live="polite"
+            className="flex max-h-96 min-h-24 flex-col gap-control overflow-y-auto rounded-panel border border-border bg-background-subtle p-content lg:absolute lg:inset-0 lg:max-h-none"
+          >
+            {conversation.map((message) => (
+              <li
+                key={message.id}
+                className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-content py-control ${
+                  message.role === ConversationRole.assistant
+                    ? "self-start rounded-es-sm bg-neutral-soft rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
+                    : "self-end rounded-ee-sm bg-primary text-primary-foreground rtl:self-start rtl:rounded-es-sm rtl:rounded-ee-panel"
+                }`}
+              >
+                {message.content}
+              </li>
+            ))}
+            {conversation.length === 0 && (
+              <li className="m-auto text-center text-label text-muted">
+                {messages.empty(customerName)}
+              </li>
+            )}
+            {isTyping && (
+              <li
+                role="status"
+                className="flex w-fit items-center gap-1 self-start rounded-panel rounded-es-sm bg-neutral-soft px-content py-control rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
+              >
+                <span className="sr-only">{messages.waiting}</span>
+                <span
+                  aria-hidden
+                  className="size-2 animate-bounce rounded-full bg-muted motion-reduce:animate-none"
+                />
+                <span
+                  aria-hidden
+                  className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.2s] motion-reduce:animate-none"
+                />
+                <span
+                  aria-hidden
+                  className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.4s] motion-reduce:animate-none"
+                />
+              </li>
+            )}
+          </ol>
+        </div>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-1">
+          <div className="flex flex-col gap-control rounded-panel border border-border bg-background-subtle p-control sm:flex-row sm:items-end">
+            <textarea
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing
+                ) {
+                  event.preventDefault();
+                  event.currentTarget.form?.requestSubmit();
+                }
+              }}
+              placeholder={messages.placeholder(customerName)}
+              maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
+              rows={1}
+              disabled={isSending}
+              aria-label={messages.inputLabel}
+              className="w-full min-w-0 flex-1 resize-y rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+            />
+            <Button
+              type="submit"
+              disabled={!draft.trim() || isSending}
+              aria-label={isSending ? messages.sending : messages.send}
+              className="self-end bg-primary font-bold text-primary-foreground hover:bg-primary/90 sm:self-stretch"
             >
-              {message.content}
-            </li>
-          ))}
-          {conversation.length === 0 && (
-            <li className="self-start rounded-panel bg-neutral-soft px-content py-control text-muted rtl:self-end">
-              {messages.empty}
-            </li>
-          )}
-          {isTyping && (
-            <li
-              role="status"
-              className="flex w-fit items-center gap-1 self-start rounded-panel bg-neutral-soft px-content py-control rtl:self-end"
-            >
-              <span className="sr-only">{messages.waiting}</span>
-              <span
-                aria-hidden
-                className="size-2 animate-bounce rounded-full bg-muted motion-reduce:animate-none"
-              />
-              <span
-                aria-hidden
-                className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.2s] motion-reduce:animate-none"
-              />
-              <span
-                aria-hidden
-                className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.4s] motion-reduce:animate-none"
-              />
-            </li>
-          )}
-        </ol>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-control">
-          <textarea
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (
-                event.key === "Enter" &&
-                !event.shiftKey &&
-                !event.nativeEvent.isComposing
-              ) {
-                event.preventDefault();
-                event.currentTarget.form?.requestSubmit();
-              }
-            }}
-            placeholder={messages.placeholder}
-            maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
-            rows={3}
-            disabled={isSending}
-            aria-label={messages.inputLabel}
-            className="w-full resize-y rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
-          />
+              <Send aria-hidden />
+            </Button>
+          </div>
           {errorMessage && (
             <p role="alert" className="text-label text-destructive">
               {errorMessage}
             </p>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-control">
-            <span className="text-label text-muted">
-              {messages.aiDisclaimer}
-            </span>
-            <Button
-              type="submit"
-              disabled={!draft.trim() || isSending}
-              className="bg-primary font-bold text-primary-foreground hover:bg-primary/90"
-            >
-              <Send aria-hidden />
-              {isSending ? messages.sending : messages.send}
-            </Button>
-          </div>
+          <span className="text-center text-caption text-muted">
+            {messages.aiDisclaimer}
+          </span>
         </form>
       </CardContent>
     </Card>

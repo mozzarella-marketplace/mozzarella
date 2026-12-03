@@ -18,7 +18,7 @@ const ScrollArea: FC<React.ComponentProps<typeof ScrollAreaPrimitive.Root>> = ({
     >
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        className="size-full rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="size-full rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&>div]:h-full"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>

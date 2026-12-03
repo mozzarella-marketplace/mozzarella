@@ -1,9 +1,11 @@
 import type { FC } from "react";
 import { notFound, redirect } from "next/navigation";
+import { Quote } from "lucide-react";
 import { z } from "zod";
 import { CustomerAvatar } from "@/components/customer-avatar";
 import { CustomerConversation } from "@/components/customer-conversation";
 import { CustomerTags } from "@/components/customer-tags";
+import { ProductTipCard } from "@/components/product-tip-card";
 import { UserStoryWorkspace } from "@/components/user-story-workspace";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
@@ -36,6 +38,7 @@ const CustomerPage: FC<{
   }
 
   const { marketplace } = getMessages();
+  const customerFirstName = customer.name.trim().split(/\s+/)[0];
   const sessionId = `${user.id}:${customer.id}`;
   let userStory;
   let conversation;
@@ -44,7 +47,7 @@ const CustomerPage: FC<{
     [userStory, conversation] = await Promise.all([
       prisma.userStory.findUnique({
         where: { sessionId },
-        select: { content: true, language: true },
+        select: { content: true },
       }),
       prisma.conversationMessage.findMany({
         where: { sessionId },
@@ -58,40 +61,45 @@ const CustomerPage: FC<{
   }
 
   return (
-    <section className="mx-auto flex max-w-content flex-col gap-section px-page-inline py-section">
-      <article className="flex flex-col gap-content rounded-panel border border-border bg-background p-content shadow-panel content:p-section">
-        <div className="flex items-start gap-control">
-          <CustomerAvatar avatar={customer.avatar} />
-          <div className="flex flex-col gap-1">
-            <h1 className="text-heading font-extrabold">{customer.name}</h1>
-            <p className="text-label text-muted">
-              {marketplace.customerByline(
-                customer.role,
-                customer.businessName,
-                customer.city,
-              )}
-            </p>
+    <section className="mx-auto flex w-full max-w-content flex-1 flex-col gap-content px-page-inline py-section">
+      <article className="flex flex-col gap-content rounded-panel border border-border bg-background p-content shadow-panel content:p-section md:flex-row md:items-center">
+        <div className="flex min-w-0 flex-col gap-content md:flex-1">
+          <div className="flex items-start gap-control">
+            <CustomerAvatar avatar={customer.avatar} />
+            <div className="flex flex-col gap-1">
+              <h1 className="text-heading font-extrabold">{customer.name}</h1>
+              <p className="text-label text-muted">
+                {marketplace.customerByline(
+                  customer.role,
+                  customer.businessName,
+                  customer.city,
+                )}
+              </p>
+            </div>
           </div>
+          <CustomerTags customer={customer} />
         </div>
-        <CustomerTags customer={customer} />
-        <blockquote className="rounded-tile bg-background-subtle px-content py-control text-muted italic">
-          <p>{marketplace.quoted(customer.summary)}</p>
+        <blockquote className="flex items-start gap-control rounded-panel border border-primary/20 bg-secondary px-content py-control md:w-1/2">
+          <Quote aria-hidden className="size-5 shrink-0 text-primary" />
+          <p>{customer.summary}</p>
         </blockquote>
       </article>
-      <div className="grid items-start gap-section lg:grid-cols-2">
+      <div className="grid items-start gap-content lg:flex-1 lg:grid-cols-2 lg:items-stretch">
         <CustomerConversation
           key={`conversation:${customer.id}`}
           customerId={customer.id}
-          customerName={customer.name}
+          customerName={customerFirstName}
           initialMessages={conversation}
         />
-        <UserStoryWorkspace
-          key={`user-story:${customer.id}`}
-          customerId={customer.id}
-          customerName={customer.name}
-          savedContent={userStory?.content ?? null}
-          savedLanguage={userStory?.language ?? null}
-        />
+        <div className="grid min-w-0 gap-content lg:grid-rows-[auto_1fr]">
+          <ProductTipCard key={`product-tip:${customer.id}`} />
+          <UserStoryWorkspace
+            key={`user-story:${customer.id}`}
+            customerId={customer.id}
+            customerName={customerFirstName}
+            savedContent={userStory?.content ?? null}
+          />
+        </div>
       </div>
     </section>
   );

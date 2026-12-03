@@ -131,8 +131,9 @@ export const heMessages = {
         `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
     },
     title: (customerName: string) => `שיחה עם ${customerName}`,
-    empty: "ספרו ללקוח מה תרצו להבין על הבעיה שלו.",
-    placeholder: "כתבו הודעה ללקוח...",
+    empty: (customerName: string) =>
+      `ספרו ל${customerName} מה תרצו להבין על הבעיה.`,
+    placeholder: (customerName: string) => `כתבו הודעה ל${customerName}...`,
     inputLabel: "הודעה ללקוח",
     aiDisclaimer: "בינה מלאכותית עלולה לטעות — בדיוק כמו בני אדם.",
     send: "שליחה",
@@ -142,10 +143,6 @@ export const heMessages = {
     dailyLimit: (count: number) =>
       `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
   },
-  programmingLanguages: {
-    java: "Java",
-    csharp: "C#",
-  },
   userStory: {
     api: {
       invalidRequest: "בקשת השמירה אינה תקינה",
@@ -154,16 +151,16 @@ export const heMessages = {
       saveFailed: "לא ניתן לשמור את סיפור המשתמש כרגע",
     },
     title: (customerName: string) => `מה הבנתי מ${customerName} עד כה`,
-    language: "שפת פיתוח",
-    languagePlaceholder: "בחרו שפה",
     label: "סיפור המשתמש",
     placeholder: (customerName: string) =>
       `כתבו כאן את סיפור המשתמש שגיבשתם עם ${customerName}...`,
-    save: "שמירה",
+    retry: "השמירה נכשלה, ניסיון נוסף",
     status: {
+      idle: "אין תוכן לשמירה",
+      pending: "שינויים ממתינים לשמירה",
       saving: "שומר...",
-      saved: "נשמר",
-      error: "השמירה נכשלה, נסו שוב",
+      saved: "נשמר בהצלחה",
+      error: "שמירה נכשלה",
     },
     editor: {
       toolbar: "עיצוב טקסט",
@@ -171,6 +168,8 @@ export const heMessages = {
       italic: "נטוי",
       underline: "קו תחתון",
       strike: "קו חוצה",
+      changeAlignment: (alignment: string) =>
+        `שינוי יישור טקסט (כרגע: ${alignment})`,
       alignments: {
         start: "יישור לתחילת השורה",
         center: "מרכוז",

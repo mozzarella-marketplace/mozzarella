@@ -27,10 +27,10 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
       <SiteHeader />
       <div className="flex min-h-0 w-full grow">
         <ScrollArea className="size-full" dir={defaultLocale.direction}>
-          <main>{children}</main>
-          <SiteFooter />
+          <main className="flex min-h-full flex-col">{children}</main>
         </ScrollArea>
       </div>
+      <SiteFooter />
     </div>
   );
 };

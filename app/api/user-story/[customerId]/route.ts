@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ProgrammingLanguage } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/prisma/prisma";
 import { logger } from "@/lib/logging/logger";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
@@ -17,8 +16,7 @@ const jsonResponse = (body: object, status: number) =>
   });
 
 const saveUserStoryBodySchema = z.object({
-  content: z.string().trim().min(1).max(MAX_REQUEST_BYTES),
-  language: z.enum(ProgrammingLanguage).nullable(),
+  content: z.string().trim().max(MAX_REQUEST_BYTES),
 });
 
 export const PUT = async (
@@ -64,12 +62,12 @@ export const PUT = async (
       return jsonResponse({ error: messages.notFound }, 404);
     }
 
-    const { content, language } = parsed.data;
+    const { content } = parsed.data;
     const sessionId = `${user.id}:${customer.id}`;
     const userStory = await prisma.userStory.upsert({
       where: { sessionId },
-      update: { content, language },
-      create: { sessionId, content, language },
+      update: { content },
+      create: { sessionId, content },
     });
 
     return jsonResponse({ updatedAt: userStory.updatedAt }, 200);

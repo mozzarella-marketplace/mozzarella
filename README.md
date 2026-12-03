@@ -2,7 +2,7 @@
 
 Mozzarella (מוצרלה) is a learning platform for basic programming. Students begin with a real-world problem from a simulated customer, clarify the need through conversation, express it as a user story, and then build and test a solution with code.
 
-The platform is aimed primarily at high-school students learning introductory C# or Java, including variables, conditions, loops, methods, input/output, problem decomposition, and algorithmic thinking.
+The platform is aimed primarily at high-school students learning introductory programming, including variables, conditions, loops, methods, input/output, problem decomposition, and algorithmic thinking. It is not tied to a specific programming language.
 
 ## Stack
 
@@ -106,7 +106,9 @@ For local authentication, follow the [container setup](Keycloak/README.md#local-
 npm run keycloak:setup
 ```
 
-The demo flow is the authenticated customer marketplace: customer cards come from active database records, with search and category filters. Selecting a card opens the customer conversation and user-story workspace. Students can interview the simulated customer through Anthropic's Claude API, then format, save, and reload a Java or C# user-story draft. Set the server-only `ANTHROPIC_API_KEY` in `.env.local` to enable conversations, then restart `npm run dev`; the key is never sent to the browser. Conversations and drafts are scoped to the authenticated student and selected customer, with the session identifier derived on the server. Conversation messages are stored in the application database and sent to Anthropic to generate replies; students are warned not to submit personal information. Each student can send up to 30 messages per UTC day. The draft is one evolving document per student/customer, not multiple attempts or a version history.
+The demo flow is the authenticated customer marketplace: customer cards come from active database records, with search and category filters. Selecting a card opens the customer conversation and user-story workspace. Students can interview the simulated customer through Anthropic's Claude API, then format, save, and reload a user-story draft. Set the server-only `ANTHROPIC_API_KEY` in `.env.local` to enable conversations, then restart `npm run dev`; the key is never sent to the browser. Conversations and drafts are scoped to the authenticated student and selected customer, with the session identifier derived on the server. Conversation messages are stored in the application database and sent to Anthropic to generate replies; students are warned not to submit personal information. Each student can send up to 30 messages per UTC day. The draft is one evolving document per student/customer, not multiple attempts or a version history.
+
+User-story edits save automatically after a short pause, including when a draft is cleared. The workspace shows pending, saving, saved, and error states; a failed save can be retried. Leaving the page triggers a pending save, and the browser warns before closing or reloading while changes remain unsaved. Concurrent edits in different tabs are not merged.
 
 Apply migrations with `npm run db:deploy` after updating the code, then restart the development server to load the regenerated Prisma Client. The integration migration restores the programming-language enum removed by the earlier customer-schema cleanup before the workspace's language migration uses it. Existing unscoped example drafts are retained but are not displayed to students.
 
