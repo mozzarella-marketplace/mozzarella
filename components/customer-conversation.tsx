@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FC, type FormEvent } from "react";
-import { Code2, MessageCircle, Send } from "lucide-react";
+import { Code2, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { CodeVersionSubmissionCard } from "@/components/code-version-submission-card";
 import {
   CodeVersionDialog,
   type CodeVersionDraftFile,
@@ -13,6 +14,7 @@ import {
   MAX_CONVERSATION_MESSAGE_LENGTH,
   MAX_DAILY_MESSAGES,
 } from "@/consts/conversation";
+import { defaultLocale } from "@/consts/locales";
 import {
   codeVersionFilesSchema,
   type CodeVersionFile,
@@ -78,6 +80,29 @@ const byCreatedAt = (left: ConversationItem, right: ConversationItem) =>
 const createInitialVersionDraft = (name: string): CodeVersionDraftFile[] => [
   { id: "initial", name, content: "", isPlaceholder: true },
 ];
+
+const messageTimeFormatter = new Intl.DateTimeFormat(defaultLocale.code, {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+const MessageTimestamp: FC<{ createdAt: string }> = ({ createdAt }) => {
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    setTime(messageTimeFormatter.format(new Date(createdAt)));
+  }, [createdAt]);
+
+  return (
+    <time
+      dateTime={createdAt}
+      className="mt-1 block text-end text-caption opacity-70"
+    >
+      {time}
+    </time>
+  );
+};
 
 export const CustomerConversation: FC<CustomerConversationProps> = ({
   customerId,
@@ -300,164 +325,155 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
   let versionNumber = 0;
 
   return (
-    <Card className="w-full min-w-0 max-w-2xl content:!p-content lg:h-full">
-      {celebrating && (
-        <div aria-hidden className="completion-confetti">
-          {Array.from({ length: 18 }, (_, index) => (
-            <span
-              key={index}
-              style={{
-                insetInlineStart: `${5 + index * 5}%`,
-                animationDelay: `${(index % 6) * 0.1}s`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-heading font-bold">
-          <MessageCircle aria-hidden className="size-6 text-primary" />
-          {messages.title(customerName)}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="lg:min-h-0 lg:flex-1">
-        {isCompleted && (
-          <p
-            role="status"
-            className="mb-control rounded-control bg-success-soft px-content py-control text-label font-bold text-success-foreground"
-          >
-            {completionReward === null
-              ? messages.completedPreviously
-              : messages.completed(completionReward)}
-            <br />
-            {messages.api.versionAfterSuccess}
-          </p>
-        )}
-        <div className="relative min-h-24 lg:flex-1">
-          <ol
-            ref={conversationRef}
-            aria-live="polite"
-            className="flex max-h-96 min-h-24 flex-col gap-control overflow-y-auto rounded-panel border border-border bg-background-subtle p-content lg:absolute lg:inset-0 lg:max-h-none"
-          >
-            {conversation.map((message) => {
-              if (message.kind === "version") {
-                const number = ++versionNumber;
-                return (
-                  <li key={`version:${message.id}`} className="self-center">
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        versionTriggerRef.current = event.currentTarget;
-                        setSelectedVersion({ files: message.files, number });
-                        setVersionDialogOpen(true);
-                      }}
-                      className="inline-flex items-center gap-2 rounded-pill border border-border bg-background-subtle px-content py-control text-label font-medium text-muted transition-colors duration-standard hover:border-primary hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
-                    >
-                      <Code2 aria-hidden className="size-4" />
-                      {messages.version.capsule(number)}
-                    </button>
-                  </li>
-                );
-              }
-
-              return (
-                <li
-                  key={`message:${message.id}`}
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-content py-control ${
-                    message.role === ConversationRole.assistant
-                      ? "self-start rounded-es-sm bg-neutral-soft rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
-                      : "self-end rounded-ee-sm bg-primary text-primary-foreground rtl:self-start rtl:rounded-es-sm rtl:rounded-ee-panel"
-                  }`}
-                >
-                  {message.content}
-                </li>
-              );
-            })}
-            {conversation.length === 0 && (
-              <li className="m-auto text-center text-label text-muted">
-                {messages.empty(customerName)}
-              </li>
-            )}
-            {isTyping && (
-              <li
-                role="status"
-                className="flex w-fit items-center gap-1 self-start rounded-panel rounded-es-sm bg-neutral-soft px-content py-control rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
-              >
-                <span className="sr-only">{messages.waiting}</span>
-                <span
-                  aria-hidden
-                  className="size-2 animate-bounce rounded-full bg-muted motion-reduce:animate-none"
-                />
-                <span
-                  aria-hidden
-                  className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.2s] motion-reduce:animate-none"
-                />
-                <span
-                  aria-hidden
-                  className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.4s] motion-reduce:animate-none"
-                />
-              </li>
-            )}
-          </ol>
-        </div>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-1">
-          <div className="flex flex-col gap-control rounded-panel border border-border bg-background-subtle p-control sm:flex-row sm:items-end">
-            <textarea
-              ref={messageInputRef}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" &&
-                  !event.shiftKey &&
-                  !event.nativeEvent.isComposing
-                ) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
-              placeholder={messages.placeholder(customerName)}
-              maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
-              rows={1}
-              disabled={isSending || isSubmittingVersion}
-              aria-label={messages.inputLabel}
-              className="w-full min-w-0 flex-1 resize-y rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
-            />
-            <Button
-              ref={versionActionRef}
-              type="button"
-              variant="ghost"
-              className="text-primary hover:bg-secondary hover:text-secondary-foreground"
-              disabled={isSending || isSubmittingVersion || isCompleted}
-              onClick={(event) => {
-                versionTriggerRef.current = event.currentTarget;
-                setSelectedVersion(null);
-                setVersionError(null);
-                setVersionDialogOpen(true);
-              }}
-            >
-              <Code2 aria-hidden />
-              {messages.version.action}
-            </Button>
-            <Button
-              type="submit"
-              disabled={!draft.trim() || isSending || isSubmittingVersion}
-              aria-label={isSending ? messages.sending : messages.send}
-              className="self-end bg-primary font-bold text-primary-foreground hover:bg-primary/90 sm:self-stretch"
-            >
-              <Send aria-hidden />
-            </Button>
+    <>
+      <Card className="w-full min-w-0 max-w-2xl content:!p-content lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:h-full">
+        {celebrating && (
+          <div aria-hidden className="completion-confetti">
+            {Array.from({ length: 18 }, (_, index) => (
+              <span
+                key={index}
+                style={{
+                  insetInlineStart: `${5 + index * 5}%`,
+                  animationDelay: `${(index % 6) * 0.1}s`,
+                }}
+              />
+            ))}
           </div>
-          {errorMessage && (
-            <p role="alert" className="text-label text-destructive">
-              {errorMessage}
+        )}
+        <CardContent className="lg:min-h-0 lg:flex-1">
+          {isCompleted && (
+            <p
+              role="status"
+              className="mb-control rounded-control bg-success-soft px-content py-control text-label font-bold text-success-foreground"
+            >
+              {completionReward === null
+                ? messages.completedPreviously
+                : messages.completed(completionReward)}
+              <br />
+              {messages.api.versionAfterSuccess}
             </p>
           )}
-          <span className="text-center text-caption text-muted">
-            {messages.aiDisclaimer}
-          </span>
-        </form>
-      </CardContent>
+          <div className="relative min-h-24 lg:flex-1">
+            <ol
+              ref={conversationRef}
+              aria-live="polite"
+              className="flex max-h-96 min-h-24 flex-col gap-control overflow-y-auto rounded-panel border border-border bg-background-subtle p-content lg:absolute lg:inset-0 lg:max-h-none"
+            >
+              {conversation.map((message) => {
+                if (message.kind === "version") {
+                  const number = ++versionNumber;
+                  return (
+                    <li key={`version:${message.id}`} className="self-center">
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          versionTriggerRef.current = event.currentTarget;
+                          setSelectedVersion({ files: message.files, number });
+                          setVersionDialogOpen(true);
+                        }}
+                        className="inline-flex items-center gap-2 rounded-pill border border-border bg-background-subtle px-content py-control text-label font-medium text-muted transition-colors duration-standard hover:border-primary hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+                      >
+                        <Code2 aria-hidden className="size-4" />
+                        {messages.version.capsule(number)}
+                      </button>
+                    </li>
+                  );
+                }
+
+                return (
+                  <li
+                    key={`message:${message.id}`}
+                    className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-content py-control ${
+                      message.role === ConversationRole.assistant
+                        ? "self-start rounded-es-sm bg-neutral-soft rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
+                        : "self-end rounded-ee-sm bg-primary text-primary-foreground rtl:self-start rtl:rounded-es-sm rtl:rounded-ee-panel"
+                    }`}
+                  >
+                    <span>{message.content}</span>
+                    <MessageTimestamp createdAt={message.createdAt} />
+                  </li>
+                );
+              })}
+              {conversation.length === 0 && (
+                <li className="m-auto text-center text-label text-muted">
+                  {messages.empty(customerName)}
+                </li>
+              )}
+              {isTyping && (
+                <li
+                  role="status"
+                  className="flex w-fit items-center gap-1 self-start rounded-panel rounded-es-sm bg-neutral-soft px-content py-control rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
+                >
+                  <span className="sr-only">{messages.waiting}</span>
+                  <span
+                    aria-hidden
+                    className="size-2 animate-bounce rounded-full bg-muted motion-reduce:animate-none"
+                  />
+                  <span
+                    aria-hidden
+                    className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.2s] motion-reduce:animate-none"
+                  />
+                  <span
+                    aria-hidden
+                    className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.4s] motion-reduce:animate-none"
+                  />
+                </li>
+              )}
+            </ol>
+          </div>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-1">
+            <div className="flex flex-col gap-control rounded-panel border border-border bg-background-subtle p-control sm:flex-row sm:items-end">
+              <textarea
+                ref={messageInputRef}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    !event.shiftKey &&
+                    !event.nativeEvent.isComposing
+                  ) {
+                    event.preventDefault();
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                placeholder={messages.placeholder(customerName)}
+                maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
+                rows={1}
+                disabled={isSending || isSubmittingVersion}
+                aria-label={messages.inputLabel}
+                className="w-full min-w-0 flex-1 resize-y rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+              />
+              <Button
+                type="submit"
+                disabled={!draft.trim() || isSending || isSubmittingVersion}
+                aria-label={isSending ? messages.sending : messages.send}
+                className="self-end bg-primary font-bold text-primary-foreground hover:bg-primary/90 sm:self-stretch"
+              >
+                <Send aria-hidden />
+              </Button>
+            </div>
+            {errorMessage && (
+              <p role="alert" className="text-label text-destructive">
+                {errorMessage}
+              </p>
+            )}
+            <span className="text-center text-caption text-muted">
+              {messages.aiDisclaimer}
+            </span>
+          </form>
+        </CardContent>
+      </Card>
+      <CodeVersionSubmissionCard
+        buttonRef={versionActionRef}
+        disabled={isSending || isSubmittingVersion || isCompleted}
+        onOpen={(event) => {
+          versionTriggerRef.current = event.currentTarget;
+          setSelectedVersion(null);
+          setVersionError(null);
+          setVersionDialogOpen(true);
+        }}
+      />
       <CodeVersionDialog
         open={versionDialogOpen}
         onOpenChange={(open) => {
@@ -486,6 +502,6 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         error={versionError}
         returnFocusRef={versionTriggerRef}
       />
-    </Card>
+    </>
   );
 };

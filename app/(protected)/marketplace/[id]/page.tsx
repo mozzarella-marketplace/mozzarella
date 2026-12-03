@@ -64,7 +64,7 @@ const CustomerPage: FC<{
           <p className="grow">{customer.summary}</p>
         </blockquote>
       </article>
-      <div className="grid items-start gap-content lg:flex-1 lg:grid-cols-2 lg:items-stretch">
+      <div className="grid items-start gap-content lg:flex-1 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)_auto] lg:items-stretch">
         <CustomerConversation
           key={`conversation:${customer.id}`}
           customerId={customer.id}
@@ -79,7 +79,7 @@ const CustomerPage: FC<{
             createdAt: version.createdAt.toISOString(),
           }))}
         />
-        <div className="grid min-w-0 gap-content lg:grid-rows-[auto_1fr]">
+        <div className="grid min-w-0 gap-content lg:col-start-2 lg:row-start-1 lg:grid-rows-[auto_1fr]">
           <ProductTipCard key={`product-tip:${customer.id}`} />
           <UserStoryWorkspace
             key={`user-story:${customer.id}`}

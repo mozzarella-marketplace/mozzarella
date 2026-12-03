@@ -90,10 +90,9 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
       <CardHeader>
         <div className="flex items-center justify-between gap-control">
           <CardTitle className="flex items-center gap-2 text-heading font-bold">
-            <ClipboardList
-              aria-hidden
-              className="size-6 shrink-0 text-primary"
-            />
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-secondary text-secondary-foreground">
+              <ClipboardList aria-hidden className="size-5" />
+            </span>
             {messages.userStory.title(customerName)}
           </CardTitle>
           <span role="status" className="sr-only">
@@ -118,7 +117,7 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
             >
               <StatusIcon
                 aria-hidden
-                className={`size-4 ${status === "saving" ? "animate-spin motion-reduce:animate-none" : ""}`}
+                className={`size-5 ${status === "saving" ? "animate-spin motion-reduce:animate-none" : ""}`}
               />
             </span>
           )}
