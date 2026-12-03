@@ -2,8 +2,6 @@ import { headers } from "next/headers";
 import type { FC, ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { defaultLocale } from "@/consts/locales";
 import { getPageUser } from "@/lib/auth/current-user";
 import {
   getLoginUrl,
@@ -23,13 +21,14 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
   }
 
   return (
-    <div className="flex h-dvh w-full flex-col">
+    <div className="flex min-h-dvh w-full flex-col content:h-dvh">
       <SiteHeader balance={user.coins} />
-      <div className="flex min-h-0 w-full grow">
-        <ScrollArea className="size-full" dir={defaultLocale.direction}>
-          <main className="flex min-h-full flex-col">{children}</main>
-        </ScrollArea>
-      </div>
+      <main
+        tabIndex={0}
+        className="flex min-h-0 w-full flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary content:overflow-y-auto"
+      >
+        {children}
+      </main>
       <SiteFooter />
     </div>
   );
