@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        ghost: "hover:bg-muted hover:text-foreground",
+        ghost: "hover:bg-neutral-soft hover:text-foreground",
       },
       size: {
         default: "min-h-9 gap-control px-content py-control",

@@ -11,6 +11,7 @@ import { getActiveCustomer } from "@/lib/marketplace/customers";
 import { prisma } from "@/prisma/prisma";
 import { getMessages } from "@/lib/i18n/messages";
 import { logger } from "@/lib/logging/logger";
+import { codeVersionFilesSchema } from "@/lib/code-version/body";
 
 const CustomerPage: FC<{
   params: Promise<{ id: string }>;
@@ -39,9 +40,10 @@ const CustomerPage: FC<{
   const sessionId = `${user.id}:${customer.id}`;
   let userStory;
   let conversation;
+  let codeVersions;
 
   try {
-    [userStory, conversation] = await Promise.all([
+    const [savedStory, savedMessages, savedVersions] = await Promise.all([
       prisma.userStory.findUnique({
         where: { sessionId },
         select: { content: true, language: true },
@@ -49,9 +51,20 @@ const CustomerPage: FC<{
       prisma.conversationMessage.findMany({
         where: { sessionId },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { id: true, role: true, content: true },
+        select: { id: true, role: true, content: true, createdAt: true },
+      }),
+      prisma.codeVersion.findMany({
+        where: { sessionId },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: { id: true, files: true, createdAt: true },
       }),
     ]);
+    userStory = savedStory;
+    conversation = savedMessages;
+    codeVersions = savedVersions.map((version) => ({
+      ...version,
+      files: codeVersionFilesSchema.parse(version.files),
+    }));
   } catch (error) {
     logger.error("Customer workspace query failed");
     throw error;
@@ -83,7 +96,14 @@ const CustomerPage: FC<{
           key={`conversation:${customer.id}`}
           customerId={customer.id}
           customerName={customer.name}
-          initialMessages={conversation}
+          initialMessages={conversation.map((message) => ({
+            ...message,
+            createdAt: message.createdAt.toISOString(),
+          }))}
+          initialVersions={codeVersions.map((version) => ({
+            ...version,
+            createdAt: version.createdAt.toISOString(),
+          }))}
         />
         <UserStoryWorkspace
           key={`user-story:${customer.id}`}

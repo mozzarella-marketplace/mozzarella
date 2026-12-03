@@ -141,6 +141,43 @@ export const heMessages = {
     error: "לא ניתן לשלוח את ההודעה. נסו שוב.",
     dailyLimit: (count: number) =>
       `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
+    version: {
+      action: "שליחת גרסת קוד",
+      title: "שליחת גרסת קוד ללקוח",
+      description:
+        "הדביקו קוד או העלו את קבצי הפתרו שלכם, ומיד לאחר מכן תקבלו משוב מהלקוח.\nזכרו שהוא אינו יודע לקרוא קוד בעצמו...",
+      inputLabel: (number: number) => `קוד קובץ ${number}`,
+      filenameLabel: "שם הקובץ",
+      fileNumber: (number: number) => `קובץ ${number}`,
+      filesTabs: "קבצי הפתרון",
+      defaultFileName: (number: number) => `קובץ ${number}`,
+      placeholder: "כתבו כאן את הקוד...",
+      addFile: "קובץ חדש",
+      upload: "העלאה",
+      uploadLabel: "העלאת קבצים",
+      uploading: "קוראים קבצים...",
+      removeFile: (number: number) => `הסרת קובץ ${number}`,
+      uploadError: (count: number) =>
+        `לא ניתן לקרוא את הקובץ. יש לבחור קובץ טקסט תקין ב־UTF-8, המכיל עד ${count} תווים.`,
+      emptyUpload: "לא ניתן להעלות קובץ ריק.",
+      limits: (files: number, characters: number) =>
+        `עד ${files} קבצים ועד ${characters} תווי קוד בסך הכול.`,
+      tooManyFiles: (count: number) => `אפשר לצרף עד ${count} קבצים.`,
+      invalidFiles: "יש למלא שמות קבצים תקינים וקוד טקסט תקין.",
+      emptyFiles: "כל הקבצים חייבים להכיל תוכן.",
+      submit: "שליחת פתרון",
+      submitting: "שולחים פתרון...",
+      cancel: "ביטול",
+      close: "סגירה",
+      capsule: (number: number) => `גרסת קוד ${number} נשלחה ללקוח`,
+      viewTitle: (number: number) => `גרסת קוד ${number}`,
+      viewDescription:
+        "הגרסה השמורה לא משתנה. אפשר להשתמש בה כבסיס לגרסה חדשה.",
+      revise: "יצירת פתרון חדש מהגרסה הנוכחית",
+      tooLong: (count: number) =>
+        `הקוד ארוך מדי. אפשר לשלוח עד ${count} תווים בסך הכול.`,
+      error: "לא ניתן לשלוח את הגרסה. נסו שוב.",
+    },
   },
   programmingLanguages: {
     java: "Java",

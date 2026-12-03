@@ -26,6 +26,15 @@ model ConversationMessage {
   @@index([sessionId, createdAt])
 }
 
+model CodeVersion {
+  id        String   @id @default(cuid())
+  sessionId String
+  files     Json
+  createdAt DateTime @default(now())
+
+  @@index([sessionId, createdAt, id])
+}
+
 enum CustomerCategory {
   smallBusiness
   ticketingSystems

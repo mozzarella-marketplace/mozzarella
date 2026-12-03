@@ -4,6 +4,7 @@ import { ConversationRole } from "@/lib/generated/prisma/enums";
 import { requireAuth, AuthError } from "@/lib/auth/current-user";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import { buildCustomerConversationSystemPrompt } from "@/lib/ai/customer-conversation-prompt";
+import { buildConversationHistory } from "@/lib/ai/conversation-history";
 import { conversationProvider } from "@/lib/ai/conversation-provider";
 import { prisma } from "@/prisma/prisma";
 import { getMessages } from "@/lib/i18n/messages";
@@ -14,9 +15,11 @@ import {
   MAX_DAILY_MESSAGES,
 } from "@/consts/conversation";
 import { defaultLocale } from "@/consts/locales";
+import { codeVersionFilesSchema } from "@/lib/code-version/body";
 
 const MAX_REQUEST_BYTES = 4_096;
 const MAX_HISTORY_MESSAGES = 20;
+const MAX_CODE_VERSIONS = 2;
 
 const jsonResponse = (body: object, status: number) =>
   NextResponse.json(body, {
@@ -98,23 +101,31 @@ export const POST = async (
       );
     }
 
-    const history = await prisma.conversationMessage.findMany({
-      where: { sessionId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_HISTORY_MESSAGES,
-      select: { role: true, content: true },
-    });
+    const [history, codeVersions] = await Promise.all([
+      prisma.conversationMessage.findMany({
+        where: { sessionId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: MAX_HISTORY_MESSAGES,
+        select: { id: true, role: true, content: true, createdAt: true },
+      }),
+      prisma.codeVersion.findMany({
+        where: { sessionId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: MAX_CODE_VERSIONS,
+        select: { id: true, files: true, createdAt: true },
+      }),
+    ]);
 
     const result = await conversationProvider.generateReply({
       system: buildCustomerConversationSystemPrompt(customer, defaultLocale),
       messages: [
-        ...history.reverse().map(({ role, content }) => ({
-          role:
-            role === ConversationRole.user
-              ? ConversationRole.user
-              : ConversationRole.assistant,
-          content,
-        })),
+        ...buildConversationHistory(
+          history,
+          codeVersions.map((version) => ({
+            ...version,
+            files: codeVersionFilesSchema.parse(version.files),
+          })),
+        ),
         { role: ConversationRole.user, content: parsedInput.data.message },
       ],
     });
