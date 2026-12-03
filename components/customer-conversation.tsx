@@ -1,13 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState, type FC, type FormEvent } from "react";
-import { MessageCircle, Send } from "lucide-react";
+import { Code2, MessageCircle, Send } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CodeVersionDialog,
+  type CodeVersionDraftFile,
+} from "@/components/code-version-dialog";
 import {
   MAX_CONVERSATION_MESSAGE_LENGTH,
   MAX_DAILY_MESSAGES,
 } from "@/consts/conversation";
+import {
+  codeVersionFilesSchema,
+  type CodeVersionFile,
+} from "@/lib/code-version/body";
 import { ConversationRole } from "@/lib/generated/prisma/enums";
 import { getMessages } from "@/lib/i18n/messages";
 import { z } from "zod";
@@ -16,30 +25,111 @@ type ConversationMessage = {
   id: string;
   role: ConversationRole;
   content: string;
+  createdAt: string;
 };
+
+type CodeVersion = { id: string; files: CodeVersionFile[]; createdAt: string };
+type ConversationItem =
+  | ({ kind: "message" } & ConversationMessage)
+  | ({ kind: "version" } & CodeVersion);
 
 type CustomerConversationProps = {
   customerId: string;
   customerName: string;
   initialMessages: ConversationMessage[];
+  initialVersions: CodeVersion[];
+  initialCompleted: boolean;
 };
 
 const conversationResponseSchema = z.object({
   reply: z.string().optional(),
+  error: z.string().optional(),
 });
+
+const errorResponseSchema = z.object({ error: z.string() });
+
+const codeVersionResponseSchema = z
+  .object({
+    version: z.object({
+      id: z.string(),
+      files: codeVersionFilesSchema,
+      createdAt: z.iso.datetime(),
+    }),
+    review: z.object({
+      id: z.string(),
+      content: z.string().min(1),
+      createdAt: z.iso.datetime(),
+    }),
+    accepted: z.boolean(),
+    rewardCoinsAwarded: z.number().int().nonnegative().nullable(),
+    completionReward: z.number().int().nonnegative().nullable(),
+  })
+  .refine(
+    (result) =>
+      result.accepted === (result.completionReward !== null) &&
+      (result.rewardCoinsAwarded === null ||
+        result.rewardCoinsAwarded === result.completionReward),
+  );
+
+const byCreatedAt = (left: ConversationItem, right: ConversationItem) =>
+  left.createdAt.localeCompare(right.createdAt) ||
+  left.id.localeCompare(right.id);
+
+const createInitialVersionDraft = (name: string): CodeVersionDraftFile[] => [
+  { id: "initial", name, content: "", isPlaceholder: true },
+];
 
 export const CustomerConversation: FC<CustomerConversationProps> = ({
   customerId,
   customerName,
   initialMessages,
+  initialVersions,
+  initialCompleted,
 }) => {
   const messages = getMessages().conversation;
-  const [conversation, setConversation] = useState(initialMessages);
+  const router = useRouter();
+  const [conversation, setConversation] = useState<ConversationItem[]>(() =>
+    [
+      ...initialMessages.map((message) => ({
+        ...message,
+        kind: "message" as const,
+      })),
+      ...initialVersions.map((version) => ({
+        ...version,
+        kind: "version" as const,
+      })),
+    ].sort(byCreatedAt),
+  );
   const [draft, setDraft] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [versionDialogOpen, setVersionDialogOpen] = useState(false);
+  const [selectedVersion, setSelectedVersion] = useState<{
+    files: CodeVersionFile[];
+    number: number;
+  } | null>(null);
+  const [versionDraft, setVersionDraft] = useState<CodeVersionDraftFile[]>(() =>
+    createInitialVersionDraft(messages.version.defaultFileName(1)),
+  );
+  const [isSubmittingVersion, setIsSubmittingVersion] = useState(false);
+  const [versionError, setVersionError] = useState<string | null>(null);
+  const [isCompleted, setIsCompleted] = useState(initialCompleted);
+  const [completionReward, setCompletionReward] = useState<number | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
   const conversationRef = useRef<HTMLOListElement>(null);
+  const messageInputRef = useRef<HTMLTextAreaElement>(null);
+  const versionActionRef = useRef<HTMLButtonElement>(null);
+  const versionTriggerRef = useRef<HTMLElement | null>(null);
+  const pendingVersionRef = useRef<{ id: string; files: string } | null>(null);
+
+  useEffect(() => {
+    if (!celebrating) {
+      return;
+    }
+    const timeout = setTimeout(() => setCelebrating(false), 3500);
+    return () => clearTimeout(timeout);
+  }, [celebrating]);
 
   useEffect(() => {
     if (!isSending) {
@@ -61,7 +151,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
     event.preventDefault();
     const message = draft.trim();
 
-    if (!message || isSending) {
+    if (!message || isSending || isSubmittingVersion) {
       return;
     }
 
@@ -70,7 +160,13 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
 
     setConversation((current) => [
       ...current,
-      { id: messageId, role: ConversationRole.user, content: message },
+      {
+        kind: "message",
+        id: messageId,
+        role: ConversationRole.user,
+        content: message,
+        createdAt: new Date().toISOString(),
+      },
     ]);
     setDraft("");
     setIsSending(true);
@@ -90,7 +186,9 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         setErrorMessage(
           response.status === 429
             ? messages.dailyLimit(MAX_DAILY_MESSAGES)
-            : messages.error,
+            : response.status === 409 && result.success && result.data.error
+              ? result.data.error
+              : messages.error,
         );
         return;
       }
@@ -100,9 +198,11 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
       setConversation((current) => [
         ...current,
         {
+          kind: "message",
           id: crypto.randomUUID(),
           role: ConversationRole.assistant,
           content: reply,
+          createdAt: new Date().toISOString(),
         },
       ]);
       receivedReply = true;
@@ -120,8 +220,100 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
     }
   };
 
+  const handleVersionSubmit = async () => {
+    const files = versionDraft.map(({ name, content }) => ({ name, content }));
+    if (
+      !codeVersionFilesSchema.safeParse(files).success ||
+      isSubmittingVersion ||
+      isSending ||
+      isCompleted
+    ) {
+      return;
+    }
+
+    setIsSubmittingVersion(true);
+    setVersionError(null);
+    const serializedFiles = JSON.stringify(files);
+    if (pendingVersionRef.current?.files !== serializedFiles) {
+      pendingVersionRef.current = {
+        id: crypto.randomUUID(),
+        files: serializedFiles,
+      };
+    }
+    try {
+      const response = await fetch(
+        `/api/conversations/${customerId}/code-versions`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            files,
+            versionId: pendingVersionRef.current.id,
+          }),
+        },
+      );
+      const body: unknown = await response.json();
+      const result = codeVersionResponseSchema.safeParse(body);
+      if (!response.ok || !result.success) {
+        const errorResult = errorResponseSchema.safeParse(body);
+        setVersionError(
+          response.status === 429
+            ? messages.dailyLimit(MAX_DAILY_MESSAGES)
+            : response.status === 409 && errorResult.success
+              ? errorResult.data.error
+              : messages.version.error,
+        );
+        return;
+      }
+      setConversation((current) =>
+        [
+          ...current,
+          { ...result.data.version, kind: "version" as const },
+          {
+            ...result.data.review,
+            role: ConversationRole.assistant,
+            kind: "message" as const,
+          },
+        ].sort(byCreatedAt),
+      );
+      if (result.data.completionReward !== null) {
+        setIsCompleted(true);
+        setCompletionReward(result.data.completionReward);
+        setCelebrating(result.data.rewardCoinsAwarded !== null);
+        if (versionTriggerRef.current === versionActionRef.current) {
+          versionTriggerRef.current = messageInputRef.current;
+        }
+        router.refresh();
+      }
+      pendingVersionRef.current = null;
+      setVersionDraft(
+        createInitialVersionDraft(messages.version.defaultFileName(1)),
+      );
+      setVersionDialogOpen(false);
+    } catch {
+      setVersionError(messages.version.error);
+    } finally {
+      setIsSubmittingVersion(false);
+    }
+  };
+
+  let versionNumber = 0;
+
   return (
     <Card className="w-full min-w-0 max-w-2xl content:!p-content lg:h-full">
+      {celebrating && (
+        <div aria-hidden className="completion-confetti">
+          {Array.from({ length: 18 }, (_, index) => (
+            <span
+              key={index}
+              style={{
+                insetInlineStart: `${5 + index * 5}%`,
+                animationDelay: `${(index % 6) * 0.1}s`,
+              }}
+            />
+          ))}
+        </div>
+      )}
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-heading font-bold">
           <MessageCircle aria-hidden className="size-6 text-primary" />
@@ -129,24 +321,58 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         </CardTitle>
       </CardHeader>
       <CardContent className="lg:min-h-0 lg:flex-1">
+        {isCompleted && (
+          <p
+            role="status"
+            className="mb-control rounded-control bg-success-soft px-content py-control text-label font-bold text-success-foreground"
+          >
+            {completionReward === null
+              ? messages.completedPreviously
+              : messages.completed(completionReward)}
+            <br />
+            {messages.api.versionAfterSuccess}
+          </p>
+        )}
         <div className="relative min-h-24 lg:flex-1">
           <ol
             ref={conversationRef}
             aria-live="polite"
             className="flex max-h-96 min-h-24 flex-col gap-control overflow-y-auto rounded-panel border border-border bg-background-subtle p-content lg:absolute lg:inset-0 lg:max-h-none"
           >
-            {conversation.map((message) => (
-              <li
-                key={message.id}
-                className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-content py-control ${
-                  message.role === ConversationRole.assistant
-                    ? "self-start rounded-es-sm bg-neutral-soft rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
-                    : "self-end rounded-ee-sm bg-primary text-primary-foreground rtl:self-start rtl:rounded-es-sm rtl:rounded-ee-panel"
-                }`}
-              >
-                {message.content}
-              </li>
-            ))}
+            {conversation.map((message) => {
+              if (message.kind === "version") {
+                const number = ++versionNumber;
+                return (
+                  <li key={`version:${message.id}`} className="self-center">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        versionTriggerRef.current = event.currentTarget;
+                        setSelectedVersion({ files: message.files, number });
+                        setVersionDialogOpen(true);
+                      }}
+                      className="inline-flex items-center gap-2 rounded-pill border border-border bg-background-subtle px-content py-control text-label font-medium text-muted transition-colors duration-standard hover:border-primary hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+                    >
+                      <Code2 aria-hidden className="size-4" />
+                      {messages.version.capsule(number)}
+                    </button>
+                  </li>
+                );
+              }
+
+              return (
+                <li
+                  key={`message:${message.id}`}
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-content py-control ${
+                    message.role === ConversationRole.assistant
+                      ? "self-start rounded-es-sm bg-neutral-soft rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
+                      : "self-end rounded-ee-sm bg-primary text-primary-foreground rtl:self-start rtl:rounded-es-sm rtl:rounded-ee-panel"
+                  }`}
+                >
+                  {message.content}
+                </li>
+              );
+            })}
             {conversation.length === 0 && (
               <li className="m-auto text-center text-label text-muted">
                 {messages.empty(customerName)}
@@ -177,6 +403,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         <form onSubmit={handleSubmit} className="flex flex-col gap-1">
           <div className="flex flex-col gap-control rounded-panel border border-border bg-background-subtle p-control sm:flex-row sm:items-end">
             <textarea
+              ref={messageInputRef}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
@@ -192,13 +419,29 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
               placeholder={messages.placeholder(customerName)}
               maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
               rows={1}
-              disabled={isSending}
+              disabled={isSending || isSubmittingVersion}
               aria-label={messages.inputLabel}
               className="w-full min-w-0 flex-1 resize-y rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
             />
             <Button
+              ref={versionActionRef}
+              type="button"
+              variant="ghost"
+              className="text-primary hover:bg-secondary hover:text-secondary-foreground"
+              disabled={isSending || isSubmittingVersion || isCompleted}
+              onClick={(event) => {
+                versionTriggerRef.current = event.currentTarget;
+                setSelectedVersion(null);
+                setVersionError(null);
+                setVersionDialogOpen(true);
+              }}
+            >
+              <Code2 aria-hidden />
+              {messages.version.action}
+            </Button>
+            <Button
               type="submit"
-              disabled={!draft.trim() || isSending}
+              disabled={!draft.trim() || isSending || isSubmittingVersion}
               aria-label={isSending ? messages.sending : messages.send}
               className="self-end bg-primary font-bold text-primary-foreground hover:bg-primary/90 sm:self-stretch"
             >
@@ -215,6 +458,34 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
           </span>
         </form>
       </CardContent>
+      <CodeVersionDialog
+        open={versionDialogOpen}
+        onOpenChange={(open) => {
+          if (!isSubmittingVersion) {
+            setVersionDialogOpen(open);
+          }
+        }}
+        selectedVersion={selectedVersion}
+        files={versionDraft}
+        onFilesChange={setVersionDraft}
+        onRevise={() => {
+          if (selectedVersion && !isCompleted) {
+            setVersionDraft(
+              selectedVersion.files.map((file) => ({
+                ...file,
+                id: crypto.randomUUID(),
+              })),
+            );
+            setSelectedVersion(null);
+            setVersionError(null);
+          }
+        }}
+        onSubmit={handleVersionSubmit}
+        isSubmitting={isSubmittingVersion}
+        isCompleted={isCompleted}
+        error={versionError}
+        returnFocusRef={versionTriggerRef}
+      />
     </Card>
   );
 };

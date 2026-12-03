@@ -1,28 +1,28 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ConversationRole } from "@/lib/generated/prisma/enums";
+import { ConversationRole, SessionStatus } from "@/lib/generated/prisma/enums";
 import { requireAuth, AuthError } from "@/lib/auth/current-user";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import { buildCustomerConversationSystemPrompt } from "@/lib/ai/customer-conversation-prompt";
+import { buildConversationHistory } from "@/lib/ai/conversation-history";
 import { conversationProvider } from "@/lib/ai/conversation-provider";
+import {
+  countDailyConversationActivity,
+  getConversationCustomer,
+  getRecentConversation,
+} from "@/lib/conversation/queries";
 import { prisma } from "@/prisma/prisma";
 import { getMessages } from "@/lib/i18n/messages";
 import { logger } from "@/lib/logging/logger";
 import { readJsonBody } from "@/lib/http/json-body";
+import { jsonResponse } from "@/lib/http/json-response";
 import {
   MAX_CONVERSATION_MESSAGE_LENGTH,
   MAX_DAILY_MESSAGES,
 } from "@/consts/conversation";
 import { defaultLocale } from "@/consts/locales";
+import { getOrCreateSession } from "@/lib/session/session";
 
 const MAX_REQUEST_BYTES = 4_096;
-const MAX_HISTORY_MESSAGES = 20;
-
-const jsonResponse = (body: object, status: number) =>
-  NextResponse.json(body, {
-    status,
-    headers: { "Cache-Control": "no-store" },
-  });
 
 const conversationBodySchema = z.object({
   message: z.string().trim().min(1).max(MAX_CONVERSATION_MESSAGE_LENGTH),
@@ -62,61 +62,31 @@ export const POST = async (
       return jsonResponse({ error: messages.invalidRequest }, 400);
     }
 
-    const customer = await prisma.customer.findFirst({
-      where: { id: parsedCustomerId.data, isActive: true },
-      select: {
-        name: true,
-        role: true,
-        businessName: true,
-        city: true,
-        summary: true,
-        topic: true,
-        difficulty: true,
-        personality: true,
-        speakingStyle: true,
-        problemBrief: true,
-      },
-    });
+    const customer = await getConversationCustomer(parsedCustomerId.data);
 
     if (!customer) {
       return jsonResponse({ error: messages.notFound }, 404);
     }
 
-    const sessionId = `${user.id}:${parsedCustomerId.data}`;
-    const dayStart = new Date();
-    dayStart.setUTCHours(0, 0, 0, 0);
-    const dailyMessageCount = await prisma.conversationMessage.count({
-      where: {
-        sessionId: { startsWith: `${user.id}:` },
-        role: ConversationRole.user,
-        createdAt: { gte: dayStart },
-      },
-    });
-
-    if (dailyMessageCount >= MAX_DAILY_MESSAGES) {
+    const session = await getOrCreateSession(user.id, parsedCustomerId.data);
+    if (session.status === SessionStatus.closed) {
+      return jsonResponse({ error: messages.sessionClosed }, 409);
+    }
+    const sessionId = session.id;
+    const dailyActivity = await countDailyConversationActivity(user.id);
+    if (dailyActivity >= MAX_DAILY_MESSAGES) {
       return jsonResponse(
         { error: messages.dailyLimit(MAX_DAILY_MESSAGES) },
         429,
       );
     }
 
-    const history = await prisma.conversationMessage.findMany({
-      where: { sessionId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: MAX_HISTORY_MESSAGES,
-      select: { role: true, content: true },
-    });
+    const { history, codeVersions } = await getRecentConversation(sessionId);
 
     const result = await conversationProvider.generateReply({
       system: buildCustomerConversationSystemPrompt(customer, defaultLocale),
       messages: [
-        ...history.reverse().map(({ role, content }) => ({
-          role:
-            role === ConversationRole.user
-              ? ConversationRole.user
-              : ConversationRole.assistant,
-          content,
-        })),
+        ...buildConversationHistory(history, codeVersions),
         { role: ConversationRole.user, content: parsedInput.data.message },
       ],
     });

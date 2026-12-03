@@ -13,6 +13,8 @@ model UserStory {
   content   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
 }
 
 model ConversationMessage {
@@ -22,7 +24,20 @@ model ConversationMessage {
   content   String
   createdAt DateTime         @default(now())
 
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+
   @@index([sessionId, createdAt])
+}
+
+model CodeVersion {
+  id        String   @id @default(cuid())
+  sessionId String
+  files     Json
+  createdAt DateTime @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId, createdAt, id])
 }
 
 enum CustomerCategory {
@@ -34,6 +49,12 @@ enum CustomerCategory {
 enum ConversationRole {
   user
   assistant
+}
+
+enum SessionStatus {
+  inProgress
+  success
+  closed
 }
 
 enum DifficultyLevel {
@@ -62,6 +83,8 @@ model Customer {
   createdAt     DateTime         @default(now()) @map("created_at")
   updatedAt     DateTime         @default(now()) @updatedAt @map("updated_at")
   tags          CustomerTag[]
+
+  sessions Session[]
 
   @@index([isActive])
   @@map("customers")
@@ -92,17 +115,35 @@ model User {
   keycloakUserId     String               @unique @map("keycloak_user_id")
   classId            String               @map("class_id")
   userId             String               @map("user_id")
+  coins              Int                  @default(0)
   class              Class                @relation(fields: [classId], references: [classId], onDelete: Restrict, onUpdate: Cascade)
   productTipProgress ProductTipProgress[]
+  sessions           Session[]
 
   @@unique([classId, userId])
   @@index([classId])
   @@map("users")
 }
 
+model Session {
+  id         String        @id @default(cuid())
+  userId     String
+  customerId String        @db.Uuid
+  status     SessionStatus @default(inProgress)
+
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  customer  Customer              @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  userStory UserStory?
+  messages  ConversationMessage[]
+  versions  CodeVersion[]
+
+  @@unique([userId, customerId])
+}
+
 model Class {
   id      String @id @default(cuid())
   classId String @unique @map("class_id")
+
   users   User[]
 
   @@map("classes")

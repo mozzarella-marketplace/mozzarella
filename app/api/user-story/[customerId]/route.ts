@@ -1,19 +1,15 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
+import { SessionStatus } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/prisma/prisma";
 import { logger } from "@/lib/logging/logger";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import { AuthError, requireAuth } from "@/lib/auth/current-user";
 import { readJsonBody } from "@/lib/http/json-body";
+import { jsonResponse } from "@/lib/http/json-response";
 import { getMessages } from "@/lib/i18n/messages";
+import { getOrCreateSession } from "@/lib/session/session";
 
 const MAX_REQUEST_BYTES = 65_536;
-
-const jsonResponse = (body: object, status: number) =>
-  NextResponse.json(body, {
-    status,
-    headers: { "Cache-Control": "no-store" },
-  });
 
 const saveUserStoryBodySchema = z.object({
   content: z.string().trim().max(MAX_REQUEST_BYTES),
@@ -63,7 +59,11 @@ export const PUT = async (
     }
 
     const { content } = parsed.data;
-    const sessionId = `${user.id}:${customer.id}`;
+    const session = await getOrCreateSession(user.id, customer.id);
+    if (session.status === SessionStatus.closed) {
+      return jsonResponse({ error: messages.sessionClosed }, 409);
+    }
+    const sessionId = session.id;
     const userStory = await prisma.userStory.upsert({
       where: { sessionId },
       update: { content },

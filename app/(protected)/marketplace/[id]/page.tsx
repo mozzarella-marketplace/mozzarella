@@ -10,9 +10,8 @@ import { UserStoryWorkspace } from "@/components/user-story-workspace";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { getActiveCustomer } from "@/lib/marketplace/customers";
-import { prisma } from "@/prisma/prisma";
 import { getMessages } from "@/lib/i18n/messages";
-import { logger } from "@/lib/logging/logger";
+import { getSessionWorkspace } from "@/lib/session/session";
 
 const CustomerPage: FC<{
   params: Promise<{ id: string }>;
@@ -39,26 +38,8 @@ const CustomerPage: FC<{
 
   const { marketplace } = getMessages();
   const customerFirstName = customer.name.trim().split(/\s+/)[0];
-  const sessionId = `${user.id}:${customer.id}`;
-  let userStory;
-  let conversation;
-
-  try {
-    [userStory, conversation] = await Promise.all([
-      prisma.userStory.findUnique({
-        where: { sessionId },
-        select: { content: true },
-      }),
-      prisma.conversationMessage.findMany({
-        where: { sessionId },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { id: true, role: true, content: true },
-      }),
-    ]);
-  } catch (error) {
-    logger.error("Customer workspace query failed");
-    throw error;
-  }
+  const { userStory, conversation, codeVersions, completion } =
+    await getSessionWorkspace(user.id, customer.id);
 
   return (
     <section className="mx-auto flex w-full max-w-content flex-1 flex-col gap-content px-page-inline py-section">
@@ -89,7 +70,15 @@ const CustomerPage: FC<{
           key={`conversation:${customer.id}`}
           customerId={customer.id}
           customerName={customerFirstName}
-          initialMessages={conversation}
+          initialCompleted={completion}
+          initialMessages={conversation.map((message) => ({
+            ...message,
+            createdAt: message.createdAt.toISOString(),
+          }))}
+          initialVersions={codeVersions.map((version) => ({
+            ...version,
+            createdAt: version.createdAt.toISOString(),
+          }))}
         />
         <div className="grid min-w-0 gap-content lg:grid-rows-[auto_1fr]">
           <ProductTipCard key={`product-tip:${customer.id}`} />

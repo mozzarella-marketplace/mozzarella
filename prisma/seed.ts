@@ -106,7 +106,10 @@ const seedCustomers = async () => {
 
     for (const [customerId, slugs] of Object.entries(seedCustomerTagSlugs)) {
       await transaction.customerTag.deleteMany({
-        where: { customerId, tag: { slug: { in: seedTags.map((tag) => tag.slug) } } },
+        where: {
+          customerId,
+          tag: { slug: { in: seedTags.map((tag) => tag.slug) } },
+        },
       });
       for (const slug of slugs) {
         await transaction.customerTag.create({

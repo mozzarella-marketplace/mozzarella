@@ -5,9 +5,7 @@ import { Leaf } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
 import { LogoutButton } from "./logout-button";
 
-const DEMO_BASIL_LEAF_BALANCE = 240;
-
-export const SiteHeader: FC = () => {
+export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
   const { app, navigation, marketplace } = getMessages();
 
   return (
@@ -49,7 +47,7 @@ export const SiteHeader: FC = () => {
         <div className="ms-auto flex items-center gap-control">
           <span className="inline-flex items-center gap-1 rounded-pill bg-success-soft px-3 py-1 text-label font-bold text-success-foreground">
             <Leaf aria-hidden="true" className="size-4 shrink-0 fill-current" />
-            {marketplace.basilLeaves(DEMO_BASIL_LEAF_BALANCE)}
+            {marketplace.basilLeaves(balance)}
           </span>
           <LogoutButton />
         </div>
