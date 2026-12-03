@@ -163,7 +163,7 @@ const addConversationScene = (
     .call(() => onStepChange(0), [], startsAt)
     .to(
       getProgressSelector(0),
-      { scaleX: 1, duration: 3.6, ease: "none" },
+      { scaleX: 1, duration: 5.1, ease: "none" },
       startsAt,
     );
 
@@ -250,7 +250,7 @@ const addConversationScene = (
     .to(
       getSceneSelector(0),
       { autoAlpha: 0, y: -24, duration: 0.3, ease: "power2.in" },
-      startsAt + 3.35,
+      startsAt + 4.85,
     );
 };
 
@@ -265,7 +265,7 @@ const addDiscoveryScene = (
     .call(() => onStepChange(1), [], startsAt + 0.1)
     .to(
       getProgressSelector(1),
-      { scaleX: 1, duration: 3.5, ease: "none" },
+      { scaleX: 1, duration: 5, ease: "none" },
       startsAt + 0.1,
     );
 
@@ -315,7 +315,7 @@ const addDiscoveryScene = (
     .to(
       getSceneSelector(1),
       { autoAlpha: 0, y: -20, duration: 0.3, ease: "power2.in" },
-      startsAt + 3.35,
+      startsAt + 4.85,
     );
 };
 
@@ -446,9 +446,9 @@ export const createIntroAnimation = (
     getComputedStyle(root).direction === "rtl" ? travel : -travel;
   const logo = root.querySelector<HTMLElement>(introSelectors.logo);
   const conversationStart = logo ? logoPrologueDuration : 0;
-  const discoveryStart = conversationStart + 3.5;
-  const solutionStart = conversationStart + 7;
-  const callToActionStart = conversationStart + 9;
+  const discoveryStart = conversationStart + 5;
+  const solutionStart = conversationStart + 10;
+  const callToActionStart = conversationStart + 12;
   const timeline = gsap.timeline({ paused: true });
   let idleAnimation: gsap.core.Tween | undefined;
   let idleStarted = false;
@@ -460,7 +460,7 @@ export const createIntroAnimation = (
     .addLabel("discovery", discoveryStart)
     .addLabel("solution", solutionStart)
     .addLabel("call-to-action", callToActionStart)
-    .addLabel("hold", conversationStart + 10.5);
+    .addLabel("hold", conversationStart + 13.5);
 
   const context = gsap.context(() => {
     if (logo) {
