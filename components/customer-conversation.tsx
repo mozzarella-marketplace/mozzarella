@@ -143,10 +143,16 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
   const [completionReward, setCompletionReward] = useState<number | null>(null);
   const [celebrating, setCelebrating] = useState(false);
   const conversationRef = useRef<HTMLOListElement>(null);
-  const messageInputRef = useRef<HTMLTextAreaElement>(null);
+  const completionStatusRef = useRef<HTMLParagraphElement>(null);
   const versionActionRef = useRef<HTMLButtonElement>(null);
   const versionTriggerRef = useRef<HTMLElement | null>(null);
   const pendingVersionRef = useRef<{ id: string; files: string } | null>(null);
+
+  useEffect(() => {
+    if (initialCompleted) {
+      setIsCompleted(true);
+    }
+  }, [initialCompleted]);
 
   useEffect(() => {
     if (!celebrating) {
@@ -176,7 +182,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
     event.preventDefault();
     const message = draft.trim();
 
-    if (!message || isSending || isSubmittingVersion) {
+    if (!message || isSending || isSubmittingVersion || isCompleted) {
       return;
     }
 
@@ -208,6 +214,9 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
       );
 
       if (!response.ok || !result.success || !result.data.reply) {
+        if (response.status === 409) {
+          router.refresh();
+        }
         setErrorMessage(
           response.status === 429
             ? messages.dailyLimit(MAX_DAILY_MESSAGES)
@@ -305,9 +314,6 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         setIsCompleted(true);
         setCompletionReward(result.data.completionReward);
         setCelebrating(result.data.rewardCoinsAwarded !== null);
-        if (versionTriggerRef.current === versionActionRef.current) {
-          versionTriggerRef.current = messageInputRef.current;
-        }
         router.refresh();
       }
       pendingVersionRef.current = null;
@@ -343,14 +349,14 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         <CardContent className="lg:min-h-0 lg:flex-1">
           {isCompleted && (
             <p
+              ref={completionStatusRef}
               role="status"
+              tabIndex={-1}
               className="mb-control rounded-control bg-success-soft px-content py-control text-label font-bold text-success-foreground"
             >
               {completionReward === null
                 ? messages.completedPreviously
                 : messages.completed(completionReward)}
-              <br />
-              {messages.api.versionAfterSuccess}
             </p>
           )}
           <div className="relative min-h-24 lg:flex-1">
@@ -424,7 +430,6 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
           <form onSubmit={handleSubmit} className="flex flex-col gap-1">
             <div className="flex flex-col gap-control rounded-panel border border-border bg-background-subtle p-control sm:flex-row sm:items-end">
               <textarea
-                ref={messageInputRef}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => {
@@ -437,16 +442,25 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
                     event.currentTarget.form?.requestSubmit();
                   }
                 }}
-                placeholder={messages.placeholder(customerName)}
+                placeholder={
+                  isCompleted
+                    ? messages.api.conversationCompleted
+                    : messages.placeholder(customerName)
+                }
                 maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
                 rows={1}
-                disabled={isSending || isSubmittingVersion}
+                disabled={isSending || isSubmittingVersion || isCompleted}
                 aria-label={messages.inputLabel}
                 className="w-full min-w-0 flex-1 resize-y rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
               />
               <Button
                 type="submit"
-                disabled={!draft.trim() || isSending || isSubmittingVersion}
+                disabled={
+                  !draft.trim() ||
+                  isSending ||
+                  isSubmittingVersion ||
+                  isCompleted
+                }
                 aria-label={isSending ? messages.sending : messages.send}
                 className="self-end bg-primary font-bold text-primary-foreground hover:bg-primary/90 sm:self-stretch"
               >
@@ -477,6 +491,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
       />
       <CodeVersionDialog
         open={versionDialogOpen}
+        customerName={customerName}
         onOpenChange={(open) => {
           if (!isSubmittingVersion) {
             setVersionDialogOpen(open);
@@ -501,7 +516,11 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         isSubmitting={isSubmittingVersion}
         isCompleted={isCompleted}
         error={versionError}
-        returnFocusRef={versionTriggerRef}
+        returnFocusRef={
+          isCompleted && !selectedVersion
+            ? completionStatusRef
+            : versionTriggerRef
+        }
       />
     </>
   );

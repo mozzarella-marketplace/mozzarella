@@ -123,6 +123,7 @@ export const heMessages = {
       invalidRequest: "ההודעה אינה תקינה",
       notFound: "הלקוח אינו זמין",
       sessionClosed: "המשימה נסגרה ולא ניתן לערוך אותה.",
+      conversationCompleted: "השיחה הסתיימה כי המשימה הושלמה.",
       versionAlreadySubmitted:
         "הגרסה כבר נשלחה. יש לרענן את העמוד כדי לראות את המשוב.",
       versionAfterSuccess: "המשימה הושלמה ואי אפשר לשלוח גרסאות קוד נוספות.",
@@ -147,17 +148,17 @@ export const heMessages = {
       `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
     version: {
       action: "שליחת גרסת קוד",
-      title: "שליחת גרסת קוד ללקוח",
+      title: (customerName: string) => `שליחת גרסת קוד ל${customerName}`,
       submissionPrompt: (customerName: string) =>
         `מוכנים לשלוח את הגרסה שלכם ל${customerName}?`,
       description:
-        "הדביקו קוד או העלו את קבצי הפתרו שלכם, ומיד לאחר מכן תקבלו משוב מהלקוח.\nזכרו שהוא אינו יודע לקרוא קוד בעצמו...",
+        "הדביקו כאן את הקוד או העלו את קבצי הפתרון. הלקוח לא קורא קוד, אבל יכול להגיב לתוצאה.",
       inputLabel: (number: number) => `קוד קובץ ${number}`,
       filenameLabel: "שם הקובץ",
       fileNumber: (number: number) => `קובץ ${number}`,
       filesTabs: "קבצי הפתרון",
       defaultFileName: (number: number) => `קובץ ${number}`,
-      placeholder: "כתבו כאן את הקוד...",
+      placeholder: "הדביקו את הקוד שלכם כאן",
       addFile: "קובץ חדש",
       upload: "העלאה",
       uploadLabel: "העלאת קבצים",

@@ -72,6 +72,9 @@ export const POST = async (
     if (session.status === SessionStatus.closed) {
       return jsonResponse({ error: messages.sessionClosed }, 409);
     }
+    if (session.status === SessionStatus.success) {
+      return jsonResponse({ error: messages.conversationCompleted }, 409);
+    }
     const sessionId = session.id;
     const dailyActivity = await countDailyConversationActivity(user.id);
     if (dailyActivity >= MAX_DAILY_MESSAGES) {
@@ -108,22 +111,48 @@ export const POST = async (
     }
     const reply = result.reply;
 
-    await prisma.$transaction([
-      prisma.conversationMessage.create({
+    const status = await prisma.$transaction(async (transaction) => {
+      // Serialize message saves with successful version reviews.
+      const available = await transaction.session.updateMany({
+        where: { id: sessionId, status: SessionStatus.inProgress },
+        data: { status: SessionStatus.inProgress },
+      });
+      if (available.count === 0) {
+        const currentSession = await transaction.session.findUniqueOrThrow({
+          where: { id: sessionId },
+          select: { status: true },
+        });
+        return currentSession.status;
+      }
+
+      await transaction.conversationMessage.create({
         data: {
           sessionId,
           role: ConversationRole.user,
           content: parsedInput.data.message,
         },
-      }),
-      prisma.conversationMessage.create({
+      });
+      await transaction.conversationMessage.create({
         data: {
           sessionId,
           role: ConversationRole.assistant,
           content: reply.trim(),
         },
-      }),
-    ]);
+      });
+      return SessionStatus.inProgress;
+    });
+
+    if (status !== SessionStatus.inProgress) {
+      return jsonResponse(
+        {
+          error:
+            status === SessionStatus.success
+              ? messages.conversationCompleted
+              : messages.sessionClosed,
+        },
+        409,
+      );
+    }
 
     return jsonResponse({ reply: reply.trim() }, 200);
   } catch (error) {

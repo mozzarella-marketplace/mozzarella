@@ -39,6 +39,10 @@ const fileTabsClassName =
   "flex min-w-0 gap-1 overflow-x-auto border-b border-border";
 const fileTabClassName =
   "inline-flex max-w-40 shrink-0 items-center gap-2 rounded-t-control border-b-2 border-transparent px-content py-control text-label text-muted hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=active]:border-primary data-[state=active]:font-bold data-[state=active]:text-primary disabled:opacity-60";
+const placeholderDirectionClassName =
+  defaultLocale.direction === "rtl"
+    ? "placeholder:[direction:rtl] placeholder:text-right"
+    : "placeholder:[direction:ltr] placeholder:text-left";
 
 const CodeFileView: FC<{ file: CodeVersionFile }> = ({ file }) => {
   const highlighted = useMemo(
@@ -123,6 +127,7 @@ const SavedVersionView: FC<{
 export const CodeVersionDialog: FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  customerName: string;
   selectedVersion: VersionView | null;
   files: CodeVersionDraftFile[];
   onFilesChange: (files: CodeVersionDraftFile[]) => void;
@@ -135,6 +140,7 @@ export const CodeVersionDialog: FC<{
 }> = ({
   open,
   onOpenChange,
+  customerName,
   selectedVersion,
   files,
   onFilesChange,
@@ -315,7 +321,7 @@ export const CodeVersionDialog: FC<{
               >
                 {selectedVersion
                   ? messages.viewTitle(selectedVersion.number)
-                  : messages.title}
+                  : messages.title(customerName)}
               </Dialog.Title>
               <Dialog.Close asChild>
                 <Button
@@ -369,7 +375,7 @@ export const CodeVersionDialog: FC<{
                   <Button
                     type="button"
                     variant="ghost"
-                    className="gap-1 px-2"
+                    className="!gap-1 !border-border !px-2"
                     disabled={busy || files.length >= MAX_CODE_VERSION_FILES}
                     onClick={() => {
                       const id = crypto.randomUUID();
@@ -430,31 +436,30 @@ export const CodeVersionDialog: FC<{
                           {messages.fileNumber(index + 1)}
                         </legend>
                         <div className="flex flex-wrap items-end gap-control">
-                          <label className="flex min-w-0 flex-1 flex-col gap-1 text-label">
-                            {messages.filenameLabel}
-                            <input
-                              dir="auto"
-                              value={file.name}
-                              onChange={(event) =>
-                                onFilesChange(
-                                  files.map((item) =>
-                                    item.id === file.id
-                                      ? {
-                                          ...item,
-                                          name: event.target.value,
-                                          isPlaceholder: false,
-                                        }
-                                      : item,
-                                  ),
-                                )
-                              }
-                              disabled={busy}
-                              className="w-full rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
-                            />
-                          </label>
+                          <input
+                            dir="auto"
+                            aria-label={messages.filenameLabel}
+                            value={file.name}
+                            onChange={(event) =>
+                              onFilesChange(
+                                files.map((item) =>
+                                  item.id === file.id
+                                    ? {
+                                        ...item,
+                                        name: event.target.value,
+                                        isPlaceholder: false,
+                                      }
+                                    : item,
+                                ),
+                              )
+                            }
+                            disabled={busy}
+                            className="min-w-0 flex-1 rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+                          />
                           <Button
                             type="button"
                             variant="ghost"
+                            className="!py-4"
                             disabled={busy || files.length === 1}
                             aria-label={messages.removeFile(index + 1)}
                             onClick={() => {
@@ -507,7 +512,7 @@ export const CodeVersionDialog: FC<{
                             autoCorrect="off"
                             wrap="off"
                             disabled={busy}
-                            className="w-full resize-y rounded-control border border-border bg-background-subtle px-content py-control text-start font-mono text-code focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+                            className={`w-full resize-y rounded-control border border-border bg-background-subtle px-content py-control text-start font-mono text-code focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 ${placeholderDirectionClassName}`}
                           />
                         </label>
                         <p
