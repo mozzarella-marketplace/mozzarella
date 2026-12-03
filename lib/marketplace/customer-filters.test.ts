@@ -88,13 +88,13 @@ test("combines tag filters with search text", () => {
   );
 });
 
-test("keeps completion status when customers are filtered and shuffled", (context) => {
+test("keeps completed customers last when customers are filtered and shuffled", (context) => {
   context.mock.method(Math, "random", () => 0);
   const completed = { ...pool, isCompleted: true };
   const available = { ...bakery, isCompleted: false };
 
   const result = filterCustomers(
-    shuffleCustomers([completed, available]),
+    shuffleCustomers([available, completed]),
     noFilters,
   );
   assert.deepEqual(
