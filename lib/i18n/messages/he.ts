@@ -41,7 +41,7 @@ export const heMessages = {
     },
   },
   brand: {
-    copyright: "© מוצרלה (Mozzarella) • ערך קודם קוד",
+    copyright: (year: number) => `© ${year} מוצרלה (Mozzarella) • ערך קודם קוד`,
   },
   navigation: {
     label: "ניווט ראשי",
