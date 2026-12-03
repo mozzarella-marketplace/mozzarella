@@ -37,9 +37,12 @@ export const CustomerCard: FC<{ customer: CustomerSummary }> = ({
             <bdi>{customer.rewardCoins}</bdi>
           </p>
         </div>
-        <blockquote className="flex grow items-center gap-control rounded-panel border border-primary/20 bg-background-subtle px-content py-control">
-          <Quote aria-hidden className="size-5 shrink-0 text-primary" />
-          <p>{customer.summary}</p>
+        <blockquote className="relative flex grow items-center rounded-panel border border-primary/20 bg-background-subtle px-content py-control">
+          <Quote
+            aria-hidden
+            className="absolute -top-2 -start-2 size-5 text-primary"
+          />
+          <p className="grow">{customer.summary}</p>
         </blockquote>
         <div className="flex items-center justify-between gap-control">
           <p className="inline-flex min-w-0 items-center gap-1 text-caption font-semibold">

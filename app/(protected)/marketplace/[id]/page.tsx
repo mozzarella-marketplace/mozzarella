@@ -56,9 +56,12 @@ const CustomerPage: FC<{
             </p>
           </div>
         </div>
-        <blockquote className="flex items-start gap-control rounded-panel border border-primary/20 bg-secondary px-content py-control md:w-1/2">
-          <Quote aria-hidden className="size-5 shrink-0 text-primary" />
-          <p>{customer.summary}</p>
+        <blockquote className="relative flex items-center rounded-panel border border-primary/20 bg-secondary px-content py-control md:w-1/2">
+          <Quote
+            aria-hidden
+            className="absolute -top-2 -start-2 size-5 text-primary"
+          />
+          <p className="grow">{customer.summary}</p>
         </blockquote>
       </article>
       <div className="grid items-start gap-content lg:flex-1 lg:grid-cols-2 lg:items-stretch">
