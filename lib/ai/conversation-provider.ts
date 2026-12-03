@@ -8,6 +8,7 @@ export type ConversationMessage = {
 export type ConversationProviderInput = {
   system: string;
   messages: ConversationMessage[];
+  outputSchema?: Record<string, unknown>;
 };
 
 export type ConversationProviderResult =
@@ -19,6 +20,7 @@ export type ConversationProviderResult =
         | "upstream_error"
         | "invalid_response"
         | "response_limit"
+        | "refused"
         | "empty_response";
       status?: number;
     };

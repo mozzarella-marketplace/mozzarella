@@ -100,6 +100,7 @@ export const POST = async (
         upstream_error: "AI provider returned an unsuccessful response",
         invalid_response: "AI provider returned an invalid response",
         response_limit: "AI provider response reached the token limit",
+        refused: "AI provider refused the request",
         empty_response: "AI provider returned no text response",
       } as const;
 

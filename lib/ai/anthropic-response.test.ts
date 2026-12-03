@@ -19,3 +19,15 @@ test("reports truncated and malformed Anthropic responses", () => {
   );
   assert.deepEqual(parseAnthropicResponse(null), { kind: "invalid" });
 });
+
+test("does not treat a refusal as a review even if it contains valid JSON", () => {
+  const refusal = {
+    stop_reason: "refusal",
+    content: [{ type: "text", text: '{"accepted":true,"reply":"Done"}' }],
+  };
+  assert.deepEqual(parseAnthropicResponse(refusal, true), { kind: "refused" });
+  assert.deepEqual(parseAnthropicResponse(refusal), {
+    kind: "reply",
+    reply: '{"accepted":true,"reply":"Done"}',
+  });
+});

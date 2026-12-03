@@ -1,11 +1,17 @@
 import { z } from "zod";
 
-const codeReviewSchema = z
-  .object({
-    accepted: z.boolean(),
-    reply: z.string().trim().min(1),
-  })
-  .strict();
+const codeReviewFormatSchema = z.strictObject({
+  accepted: z.boolean(),
+  reply: z.string(),
+});
+
+export const codeReviewOutputSchema = z.toJSONSchema(codeReviewFormatSchema, {
+  target: "openapi-3.0",
+});
+
+const codeReviewSchema = codeReviewFormatSchema.extend({
+  reply: z.string().trim().min(1),
+});
 
 export type CodeReview = z.infer<typeof codeReviewSchema>;
 

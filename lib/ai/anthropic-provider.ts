@@ -17,6 +17,7 @@ export const anthropicConversationProvider: ConversationProvider = {
   generateReply: async ({
     system,
     messages,
+    outputSchema,
   }): Promise<ConversationProviderResult> => {
     let response: Response;
 
@@ -33,6 +34,11 @@ export const anthropicConversationProvider: ConversationProvider = {
           max_tokens: ANTHROPIC_CONFIG.maxOutputTokens,
           system,
           messages,
+          ...(outputSchema && {
+            output_config: {
+              format: { type: "json_schema", schema: outputSchema },
+            },
+          }),
         }),
         signal: AbortSignal.timeout(ANTHROPIC_CONFIG.timeoutMs),
       });
@@ -56,7 +62,7 @@ export const anthropicConversationProvider: ConversationProvider = {
       return { kind: "failure", reason: "invalid_response" };
     }
 
-    const parsed = parseAnthropicResponse(body);
+    const parsed = parseAnthropicResponse(body, outputSchema !== undefined);
 
     if (parsed.kind !== "reply") {
       return {
@@ -64,9 +70,11 @@ export const anthropicConversationProvider: ConversationProvider = {
         reason:
           parsed.kind === "truncated"
             ? "response_limit"
-            : parsed.kind === "invalid"
-              ? "invalid_response"
-              : "empty_response",
+            : parsed.kind === "refused"
+              ? "refused"
+              : parsed.kind === "invalid"
+                ? "invalid_response"
+                : "empty_response",
       };
     }
 

@@ -8,7 +8,7 @@ import {
 } from "@/lib/ai/customer-conversation-prompt";
 import { buildConversationHistory } from "@/lib/ai/conversation-history";
 import { conversationProvider } from "@/lib/ai/conversation-provider";
-import { parseCodeReview } from "@/lib/ai/code-review";
+import { codeReviewOutputSchema, parseCodeReview } from "@/lib/ai/code-review";
 import {
   countDailyConversationActivity,
   getConversationCustomer,
@@ -131,6 +131,7 @@ export const POST = async (
       system:
         buildCustomerConversationSystemPrompt(customer, defaultLocale) +
         codeReviewInstructions,
+      outputSchema: codeReviewOutputSchema,
       messages: [
         ...buildConversationHistory(history, codeVersions),
         {
