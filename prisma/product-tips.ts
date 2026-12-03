@@ -1,5 +1,3 @@
-// Reviewed product-thinking tips for high-school beginners. Keys are stable identifiers; never reuse one for
-// different content. Display order is the array position spaced by 10, so new tips can be inserted between.
 export const productTipSpacing = 10;
 
 export const heProductTips = [
