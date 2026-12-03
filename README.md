@@ -41,7 +41,7 @@ The customer workspace shows one product-thinking tip at the top of the user-sto
 **Content.** The reviewed Hebrew bank lives in `prisma/product-tips.ts`. Each tip has a stable `key`, a short `title`, a one- or two-sentence `body`, and one practical `action` for the current customer. Tip text is database content, separate from the UI strings in `lib/i18n/`. To change the bank:
 
 - Edit a tip's text in `prisma/product-tips.ts` and rerun `npm run db:seed`. Keep the key, which identifies the tip.
-- Add a tip by inserting it in the array; display order is the array position spaced by 10.
+- Add a tip by inserting it in the array; display order is the array position spaced by 10. Reseeding moves existing tips and their student cursors together. If an unseeded tip occupies a required position, the tip seed fails without changing the bank; move that tip first.
 - Retire a tip by setting `is_active = false` in the database. The seed never re-enables a disabled tip, so it stays retired after reruns.
 - Never reuse a key for different content.
 

@@ -2,7 +2,8 @@ import { z } from "zod";
 import { defaultLocale } from "../consts/locales";
 import customerData from "./customers.json";
 import { customerProblemBriefSchema } from "../lib/customer-problem";
-import { heProductTips, productTipSpacing } from "./product-tips";
+import { heProductTips } from "./product-tips";
+import { seedProductTips } from "./seed-product-tips";
 import { prisma } from "./prisma";
 import {
   CustomerCategory,
@@ -91,37 +92,16 @@ const seedCustomers = async () => {
   );
 };
 
-// Upserts by stable key so reruns never duplicate tips. Activation state and student rotation progress are left
-// untouched, so a tip disabled in the database stays disabled and no student's cycle is reset.
-const seedProductTips = async () => {
-  const locale = defaultLocale.code;
-
-  for (const [index, tip] of heProductTips.entries()) {
-    const displayOrder = (index + 1) * productTipSpacing;
-
-    await prisma.productTip.upsert({
-      where: { locale_key: { locale, key: tip.key } },
-      create: { ...tip, locale, displayOrder },
-      update: {
-        title: tip.title,
-        body: tip.body,
-        action: tip.action,
-        displayOrder,
-      },
-    });
-  }
-};
-
 const seed = async () => {
   await seedCustomers();
-  await seedProductTips();
+  await seedProductTips(prisma, defaultLocale.code, heProductTips);
 };
 
 seed()
 
   .catch(() => {
     logger.error(
-      "Seed failed; check catalog validation and database availability",
+      "Seed failed; check catalog validation, tip ordering conflicts, and database availability",
     );
     process.exitCode = 1;
   })
