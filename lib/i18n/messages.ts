@@ -1,11 +1,12 @@
 import { defaultLocale } from "@/consts/locales";
-import type { Locale } from "@/types/locale";
+import type { Locale, LocaleCode } from "@/consts/locales";
 import { heMessages, type Messages } from "./messages/he";
 
-const messagesByLocale: Partial<Record<Locale, Messages>> = {
+export type { Messages };
+
+const messagesByLocale: Partial<Record<LocaleCode, Messages>> = {
   he: heMessages,
 };
 
-export function getMessages(locale: Locale = defaultLocale): Messages {
-  return messagesByLocale[locale] ?? messagesByLocale[defaultLocale]!;
-}
+export const getMessages = (locale: Locale = defaultLocale): Messages =>
+  messagesByLocale[locale.code] ?? messagesByLocale[defaultLocale.code]!;

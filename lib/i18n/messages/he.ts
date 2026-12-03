@@ -1,7 +1,272 @@
 export const heMessages = {
   app: {
-    title: "Mozzarella",
-    description: "Mozzarella learning platform for basic programming",
+    title: "מוצרלה",
+    description: "לומדים לתכנת דרך שיחה עם לקוחות ופתרון בעיות מהעולם האמיתי",
+    error: {
+      title: "לא ניתן לטעון את העמוד כרגע",
+      description: "ייתכן שיש תקלה זמנית. נסה שוב בעוד רגע.",
+      retry: "נסה שוב",
+    },
+    notFound: {
+      title: "העמוד לא נמצא",
+      description: "נראה שהעמוד שחיפשת לא קיים או הועבר למקום אחר.",
+      backToMarketplace: "חזרה למרקטפלייס",
+    },
+  },
+  login: {
+    brandName: "מוצרלה",
+    form: {
+      classCode: "קוד כיתה",
+      codeLengthHint: "4 תווים",
+      studentCode: "קוד תלמיד",
+      submit: "למרקטפלייס",
+      submitting: "מתחברים...",
+    },
+    validation: {
+      required: "שדה חובה",
+      length: "קוד בעל 4 תווים",
+      format: "מספרים ואותיות A-F בלבד",
+    },
+  },
+  auth: {
+    logout: {
+      submit: "התנתקות",
+      submitting: "מתנתקים...",
+      unavailable: "לא ניתן להשלים את ההתנתקות כרגע. נסו שוב.",
+    },
+    login: {
+      invalidInput: "מזהה משתמש וכיתה חייבים להכיל בדיוק ארבע תווים",
+      invalidCredentials: "קוד הכיתה או קוד התלמיד שגויים",
+      unavailable: "התחברות אינה זמינה כרגע",
+    },
+  },
+  brand: {
+    copyright: (year: number) => `© ${year} מוצרלה (Mozzarella) • ערך קודם קוד`,
+  },
+  navigation: {
+    label: "ניווט ראשי",
+    marketplace: "מרקטפלייס",
+    factoryShop: "חנות המפעל",
+  },
+  factoryShop: {
+    comingSoon: "בקרוב",
+    headline: "משהו טוב מתבשל כאן",
+  },
+  marketplace: {
+    status: "המרקטפלייס פתוח",
+    opportunities: (count: number) => `• ${count} הזדמנויות רלוונטיות`,
+    title: "לקוחות מחכים לפתרונות שלך",
+    allCompletedTitle: "כל המשימות הושלמו!",
+    searchLabel: "חיפוש לקוחות",
+    searchPlaceholder: "חיפוש לקוח או תחום עניין…",
+    filtersLabel: "סינון לפי תחומי עניין",
+    allFilter: (count: number) => `הכל (${count})`,
+    basilLeaves: (count: number) => `${count} עלי בזיליקום`,
+    customerByline: (role: string, businessName: string, city: string) =>
+      `${role}, ${businessName} • ${city}`,
+    talkAction: (name: string) => `לדבר עם ${name}`,
+    completed: "הושלם",
+    missionReward: "תגמול המשימה",
+    review: "לצפייה ולמידה",
+    reviewAction: (name: string, reward: number) =>
+      `צפייה במשימה שהושלמה עם ${name}, תגמול המשימה ${reward} עלי בזיליקום`,
+    loading: "הלקוחות נטענים…",
+    emptyState: {
+      title: "אין כרגע לקוחות זמינים",
+      description: "לקוחות חדשים יצטרפו בקרוב. כדאי לחזור לכאן מאוחר יותר.",
+    },
+    searchEmptyState: {
+      title: "לא נמצאו לקוחות",
+      description: "אפשר לנסות מילת חיפוש או תחום אחרים.",
+    },
+    intro: {
+      label: "ברוכים הבאים למוצרלה",
+      title: "קודם אנשים. אחר כך קוד.",
+      description:
+        "פוגשים לקוח מדומה, מגלים בשיחה מה הוא באמת צריך, ובונים פתרון בקוד.",
+      skip: "ישר ללקוחות",
+      pause: "השהיית האנימציה",
+      resume: "המשך האנימציה",
+      continue: "בואו נכיר לקוחות",
+      customerName: "נועה",
+      customerRole: "בעלת פיצרייה",
+      developerName: "אתם",
+      developerRole: "המפתחים",
+      customerMessage: "אני כל הזמן מתבלבלת בחשבון…",
+      developerMessage: "מה צריך לחשב בכל הזמנה?",
+      insight: "הבנתי! מחיר × כמות.",
+      need: "מה באמת צריך?",
+      result: "בדיוק מה שהייתי צריכה!",
+      codeLabel: "מהרעיון לקוד",
+      code: "total = price * quantity;",
+      resultLabel: "בעיה אמיתית. פתרון שלכם.",
+      steps: [
+        {
+          label: "פוגשים",
+          title: "הכול מתחיל בשיחה.",
+          description: "פוגשים לקוח. שואלים. מקשיבים.",
+        },
+        {
+          label: "מגלים",
+          title: "ופתאום, הכול מתחבר.",
+          description: "מגלים את הבעיה שבאמת צריך לפתור.",
+        },
+        {
+          label: "פותרים",
+          title: "עכשיו לקוד יש משמעות.",
+          description: "הופכים את מה שהבנתם לפתרון שעובד.",
+        },
+      ],
+    },
+    pedagogy: {
+      quote: "קוד הוא עול. הערך שהוא מייצר הוא נכס.",
+      attribution: "קורי דוקטורוב, עיתונאי וסופר מדע בדיוני",
+      waitingCount: (count: number) => `${count} לקוחות ממתינים לך`,
+    },
+  },
+  conversation: {
+    api: {
+      invalidRequest: "ההודעה אינה תקינה",
+      notFound: "הלקוח אינו זמין",
+      sessionClosed: "המשימה נסגרה ולא ניתן לערוך אותה.",
+      conversationCompleted: "השיחה הסתיימה כי המשימה הושלמה.",
+      versionAlreadySubmitted:
+        "הגרסה כבר נשלחה. יש לרענן את העמוד כדי לראות את המשוב.",
+      versionAfterSuccess: "המשימה הושלמה ואי אפשר לשלוח גרסאות קוד נוספות.",
+      unavailable: "השיחה אינה זמינה כרגע. נסו שוב בעוד רגע.",
+      dailyLimit: (count: number) =>
+        `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
+    },
+    title: (customerName: string) => `שיחה עם ${customerName}`,
+    empty: (customerName: string) =>
+      `ספרו ל${customerName} מה תרצו להבין על הבעיה.`,
+    placeholder: (customerName: string) => `כתבו הודעה ל${customerName}...`,
+    inputLabel: "הודעה ללקוח",
+    aiDisclaimer: "בינה מלאכותית עלולה לטעות — בדיוק כמו בני אדם.",
+    send: "שליחה",
+    sending: "שולחים...",
+    waiting: "הלקוח חושב...",
+    completed: (coins: number) =>
+      `הלקוח מרוצה! המשימה הושלמה וזכיתם ב־${coins} עלי בזיליקום.`,
+    completedPreviously: "הלקוח מרוצה! המשימה הושלמה.",
+    error: "לא ניתן לשלוח את ההודעה. נסו שוב.",
+    dailyLimit: (count: number) =>
+      `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
+    version: {
+      action: "שליחת גרסת קוד",
+      title: (customerName: string) => `שליחת גרסת קוד ל${customerName}`,
+      submissionPrompt: (customerName: string) =>
+        `מוכנים לשלוח את הגרסה שלכם ל${customerName}?`,
+      description:
+        "הדביקו כאן את הקוד או העלו את קבצי הפתרון. הלקוח לא קורא קוד, אבל יכול להגיב לתוצאה.",
+      inputLabel: (number: number) => `קוד קובץ ${number}`,
+      filenameLabel: "שם הקובץ",
+      fileNumber: (number: number) => `קובץ ${number}`,
+      filesTabs: "קבצי הפתרון",
+      defaultFileName: (number: number) => `קובץ ${number}`,
+      placeholder: "הדביקו את הקוד שלכם כאן",
+      addFile: "קובץ חדש",
+      upload: "העלאה",
+      uploadLabel: "העלאת קבצים",
+      uploading: "קוראים קבצים...",
+      removeFile: (number: number) => `הסרת קובץ ${number}`,
+      uploadError: (count: number) =>
+        `לא ניתן לקרוא את הקובץ. יש לבחור קובץ טקסט תקין ב־UTF-8, המכיל עד ${count} תווים.`,
+      emptyUpload: "לא ניתן להעלות קובץ ריק.",
+      limits: (files: number, characters: number) =>
+        `עד ${files} קבצים ועד ${characters} תווי קוד בסך הכול.`,
+      tooManyFiles: (count: number) => `אפשר לצרף עד ${count} קבצים.`,
+      invalidFiles: "יש למלא שמות קבצים תקינים וקוד טקסט תקין.",
+      emptyFiles: "כל הקבצים חייבים להכיל תוכן.",
+      submit: "שליחת פתרון",
+      submitting: "שולחים פתרון...",
+      cancel: "ביטול",
+      close: "סגירה",
+      capsule: (number: number) => `גרסת קוד ${number} נשלחה ללקוח`,
+      viewTitle: (number: number) => `גרסת קוד ${number}`,
+      viewDescription:
+        "הגרסה השמורה לא משתנה. אפשר להשתמש בה כבסיס לגרסה חדשה.",
+      viewCompletedDescription:
+        "הגרסה השמורה לא משתנה. המשימה הושלמה ולא ניתן לשלוח גרסאות נוספות.",
+      revise: "יצירת פתרון חדש מהגרסה הנוכחית",
+      tooLong: (count: number) =>
+        `הקוד ארוך מדי. אפשר לשלוח עד ${count} תווים בסך הכול.`,
+      error: "לא ניתן לשלוח את הגרסה. נסו שוב.",
+    },
+  },
+  userStory: {
+    api: {
+      invalidRequest: "בקשת השמירה אינה תקינה",
+      notFound: "הלקוח אינו זמין",
+      sessionClosed: "המשימה נסגרה ולא ניתן לערוך אותה.",
+      unavailable: "נדרשת התחברות או ששירות ההתחברות אינו זמין",
+      saveFailed: "לא ניתן לשמור את סיפור המשתמש כרגע",
+    },
+    title: (customerName: string) => `מה הבנתי מ${customerName} עד כה`,
+    label: "סיפור המשתמש",
+    placeholder: (customerName: string) =>
+      `כתבו כאן את סיפור המשתמש שגיבשתם עם ${customerName}...`,
+    retry: "השמירה נכשלה, ניסיון נוסף",
+    status: {
+      idle: "אין תוכן לשמירה",
+      pending: "שינויים ממתינים לשמירה",
+      saving: "שומר...",
+      saved: "נשמר בהצלחה",
+      error: "שמירה נכשלה",
+    },
+    editor: {
+      toolbar: "עיצוב טקסט",
+      bold: "מודגש",
+      italic: "נטוי",
+      underline: "קו תחתון",
+      strike: "קו חוצה",
+      changeAlignment: (alignment: string) =>
+        `שינוי יישור טקסט (כרגע: ${alignment})`,
+      alignments: {
+        start: "יישור לתחילת השורה",
+        center: "מרכוז",
+        end: "יישור לסוף השורה",
+        justify: "יישור לשני הצדדים",
+      },
+      textStyles: {
+        fontFamily: {
+          label: "גופן",
+          options: { default: "גופן רגיל", serif: "סריף", mono: "קוד" },
+        },
+        fontSize: {
+          label: "גודל טקסט",
+          options: {
+            small: "קטן",
+            default: "גודל רגיל",
+            large: "גדול",
+            huge: "ענק",
+          },
+        },
+        color: {
+          label: "צבע טקסט",
+          options: {
+            default: "צבע רגיל",
+            primary: "כחול כהה",
+            red: "אדום",
+            green: "ירוק",
+            brown: "חום",
+          },
+        },
+      },
+    },
+  },
+  productTip: {
+    label: "חשיבה מוצרית",
+    actionLabel: "נסו עכשיו:",
+    loading: "הטיפ נטען…",
+    empty: "אין כרגע טיפים זמינים. כדאי לחזור לכאן מאוחר יותר.",
+    error: "לא הצלחנו לטעון טיפ.",
+    retry: "ניסיון נוסף",
+    api: {
+      invalidRequest: "הבקשה אינה תקינה",
+      unavailable: "נדרשת התחברות או ששירות ההתחברות אינו זמין",
+      deliveryFailed: "לא ניתן לטעון טיפ כרגע",
+    },
   },
 } as const;
 

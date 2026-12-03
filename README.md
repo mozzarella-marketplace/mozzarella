@@ -2,7 +2,7 @@
 
 Mozzarella (מוצרלה) is a learning platform for basic programming. Students begin with a real-world problem from a simulated customer, clarify the need through conversation, express it as a user story, and then build and test a solution with code.
 
-The platform is aimed primarily at high-school students learning introductory C# or Java, including variables, conditions, loops, methods, input/output, problem decomposition, and algorithmic thinking.
+The platform is aimed primarily at high-school students learning introductory programming, including variables, conditions, loops, methods, input/output, problem decomposition, and algorithmic thinking. It is not tied to a specific programming language.
 
 ## Stack
 
@@ -15,13 +15,114 @@ The platform is aimed primarily at high-school students learning introductory C#
 
 ## Setup
 
+Set the required server-only `ANTHROPIC_API_KEY` in `.env.local` before running the application or building it. Missing, empty, or whitespace-only values fail startup validation. CI uses a fake placeholder only for checks that do not call Anthropic; deployments require a real key. Never commit the key or expose it with a `NEXT_PUBLIC_` prefix.
+
+Copy `.env.example` to `.env.local` and set `DATABASE_URL` (and `DIRECT_URL`, when the provider pools connections) before installing, because `npm install` generates the Prisma Client. `.env.local` is ignored by Git and must never contain values that are committed or shared. Environment variables are validated centrally by `lib/config/env.ts`.
+
 ```bash
 npm install
+npm run db:migrate
+npm run db:seed
 ```
 
-Copy `.env.example` to `.env.local` only when local deployment configuration is needed. `.env.local` is ignored by Git and must never contain values that are committed or shared. Environment variables are validated centrally by `lib/config/env.ts`.
+## Database
+
+Mozzarella stores its data in PostgreSQL through Prisma ORM. The schema, migrations, seed, and runtime Prisma Client entry point (`prisma/prisma.ts`) live in `prisma/`. `prisma.config.ts` loads `DIRECT_URL` from `.env.local` for the Prisma CLI, which needs an unpooled connection for migrations. The runtime Prisma Client reads the pooled `DATABASE_URL` directly and does not go through `prisma.config.ts`. The generated client lives in `lib/generated/prisma/` (ignored by Git) and is used through `prisma/prisma.ts`.
+
+- `npm run db:migrate` creates and applies migrations during development.
+- `npm run db:deploy` applies committed migrations to a deployed database.
+- `npm run db:seed` validates and inserts or updates the 20 Hebrew customer scenarios in `prisma/customers.json` and their interest tags. Fixed UUIDs keep reruns from creating duplicates. It marks only the 16 legacy seed examples inactive, preserving their records and conversations; unrelated customers and non-seed tags are unchanged. All catalog changes run in one transaction. It also inserts or updates the product-thinking tips from `prisma/product-tips.ts`; stable tip keys keep reruns from creating duplicates.
+- `npm run db:reset` prompts for confirmation, deletes all application database data, reapplies migrations, and seeds the mock customers. Use only with a development database; `DIRECT_URL` and `DATABASE_URL` must point to the same database. Keycloak is unchanged. Run `npm run keycloak:setup` afterward to restore the example classes and student mappings.
+
+## Product thinking tips
+
+The customer workspace shows one product-thinking tip at the top of the user-story card. Tips teach introductory product-management habits, such as discovery, problem vs. solution, user stories, acceptance criteria, edge cases, MVP and measuring success.
+
+**Content.** The reviewed Hebrew bank lives in `prisma/product-tips.ts`. Each tip has a stable `key`, a short `title`, a one- or two-sentence `body`, and one practical `action` for the current customer. Tip text is database content, separate from the UI strings in `lib/i18n/`. To change the bank:
+
+- Edit a tip's text in `prisma/product-tips.ts` and rerun `npm run db:seed`. Keep the key, which identifies the tip.
+- Add a tip by inserting it in the array; display order is the array position spaced by 10. Reseeding moves existing tips and their student cursors together. If an unseeded tip occupies a required position, the tip seed fails without changing the bank; move that tip first.
+- Retire a tip by setting `is_active = false` in the database. The seed never re-enables a disabled tip, so it stays retired after reruns.
+- Never reuse a key for different content.
+
+**Rotation.** Each student has one cursor per locale in `product_tip_progress`, holding the display order of the last tip they received. A visit shows the next active tip after the cursor, then wraps to the first. As a result:
+
+- Each student sees every active tip once before any repeats, and never the same tip twice in a row while at least two tips are active.
+- Disabled or deleted tips are skipped, and a tip inserted before the cursor appears in the next cycle.
+- With exactly one active tip it is shown every time, because non-repetition is impossible. With no active tips, the card shows an unavailable state.
+- Students progress independently, and progress persists across sessions and devices.
+
+**Delivery.** The card requests a tip with `POST /api/product-tips/next` after it mounts in the browser:
+
+- Server renders and Next.js prefetches never advance a student's rotation, and typing, saving and rerenders don't request again.
+- The endpoint uses the session's student and the server's locale, never browser input. It rejects cross-origin requests and responds with `Cache-Control: no-store`.
+- A transaction locks the student's cursor, so concurrent visits receive different tips.
+
+**Deployment.** Run `npm run db:deploy` to create the tables, then `npm run db:seed` to load or update the bank. Reseeding never resets students' rotation progress.
+
+## Customer scenarios
+
+Each catalog entry includes the customer profile, a concise business request, and a structured `problemBrief` stored in the `customers.problem_brief` JSONB column. Its inputs, outputs, rules, and concrete examples define the complete scope of one short console program. The conversation API validates and supplies this brief to the simulated customer on every request, so requirements remain consistent as the student discovers them through conversation. Responses are in Hebrew. Marketplace cards show the business topic, difficulty, and reward, without naming the programming technique; detailed briefs stay on the server.
+
+All 20 catalog entries also include `problemBrief.background`: a short `currentWorkflow` and `painPoint` in Hebrew. This context explains how the customer handles the task today without adding requirements to the programming task. The seed requires a complete background for every catalog entry, while the runtime still accepts older briefs without one.
+
+Each customer also has a distinct voice, stored in the `customers.personality` and `customers.speaking_style` columns. `personality` describes who the customer is as a person, beyond their role and workplace; `speakingStyle` describes how they talk, including their familiarity with computers. The conversation prompt keeps both consistent for the whole conversation and states that they change only how the customer says things, never the requirements, difficulty, or how much is revealed. Both columns are nullable for older customers, which then use a natural, neutral voice; the seed requires a distinct personality and speaking style for every catalog entry. Write a voice as character traits and speech habits, not biography, and avoid habits such as volunteering examples, which would change how gradually requirements are revealed.
+
+Shared character instructions and code-version context prompts live in `lib/ai/customer-conversation-prompt.ts`. They keep the customer in character, use everyday Hebrew, reveal relevant requirements as the student asks, and prevent invented personal facts, extra features, code, and programming-technique hints. A customer focuses feedback on expected behavior without volunteering execution details, but must answer truthfully if asked and never claim to have executed or tested the student's program.
+
+Rewards are fixed by difficulty: `beginner` earns 80 coins, `intermediate` 130, and `advanced` 180. The catalog progresses from fixed output and arithmetic to decisions, repeated data processing, and recursive problem solving. These teaching categories are documentation for maintainers, not student-facing scenario text. Example inputs are literal console contents except the explicitly described no-input cases; each example includes its expected output and explanation. All tasks assume valid input within their stated bounds.
+
+After pulling this change, run `npm run db:deploy`, `npx prisma generate`, and `npm run db:seed`, then restart the development server. This preserves existing user data. To edit a seeded scenario, update its JSON entry while retaining its UUID and rerun the seed.
+
+## Authentication
+
+Authentication uses the app-owned Class ID + User ID form and Keycloak 26.8.0 Direct Access Grants. Each identifier is exactly four hexadecimal characters; the server normalizes both to uppercase and submits `<CLASS_ID>-<USER_ID>` as both username and password to the confidential `nextjs` client, requesting the `openid` scope required by UserInfo (not profile or email scopes). Keycloak authenticates the credentials, and the server calls the OIDC UserInfo endpoint to obtain the verified subject. The app grants access only when that subject maps to an existing `User` row; it does not create users or trust browser-supplied class membership.
+
+Configure `KEYCLOAK_ISSUER`, `KEYCLOAK_CLIENT_ID`, and `KEYCLOAK_CLIENT_SECRET` in ignored `.env.local`. Keep them server-only; never prefix them with `NEXT_PUBLIC_`. The local issuer is `http://localhost:8080/realms/mozzarella`, and the client ID is `nextjs`. Never commit or share client credentials. Rotate any client secret previously exposed during development, and update `.env.local` and the Vercel environment settings.
+
+To use a future Railway-hosted Keycloak, change these environment values to its public HTTPS issuer and client credentials; no application-code changes are required. The Keycloak image imports the realm on first startup and preserves it on later starts. See [Keycloak deployment setup](Keycloak/README.md#future-railway-connection) for service, database, hostname, and proxy configuration.
+
+After successful credential authentication, the server verifies the Keycloak subject through UserInfo, maps it to the existing app `User`, and places Keycloak access and refresh tokens in `HttpOnly` cookies. Browser JavaScript cannot read the tokens; the UI receives only a success response. Keycloak controls token expiry and refresh. Protected server operations validate the access token through UserInfo and use the refresh grant when needed. `POST /api/auth/logout` revokes the Keycloak refresh session and clears both cookies. HTTPS deployments set the cookies' `Secure` flag. Login and logout require a same-origin `Origin` header. The database stores user identity mapping and class membership, not authentication sessions. Use `requireAuth()` in route handlers or server actions that can update cookies when refresh-token rotation occurs; `getCurrentUser()` checks the current access token without refreshing it.
+
+Apply the committed migrations with `npm run db:deploy` before deploying. Populate the `users` mapping through a reviewed server-side provisioning process; unmapped Keycloak subjects are denied. Create each class before its users: `users.class_id` references the unique `classes.class_id`, and classes with users cannot be deleted. Authentication also requires an existing class. The class-link migration rejects orphaned user mappings; review and correct those mappings before applying it rather than deleting users or inventing classes automatically. Keycloak's realm brute-force protection is enabled.
+
+The header's logout button calls `POST /api/auth/logout` and returns to login on success. While the request is pending, the button is disabled; failed requests show a localized error and allow retrying.
+
+Pages under `app/(protected)/` share an authenticated layout; their public URLs do not include the route-group name. Unauthenticated visitors redirect to `/login?returnTo=...`. Login and session-refresh redirects omit the parameter when the validated destination is exactly `/`; home URLs with a query or fragment still preserve it. Middleware forwards the current pathname and query through an overwritten internal request header so the server layout can preserve the destination. The login page stays outside the group. After login, or when already authenticated, users return to the validated `returnTo` destination (default `/`). Only internal page paths are accepted; external URLs, malformed paths, login, API, and Next.js asset destinations fall back to `/` to prevent open redirects and auth loops.
+
+Page checks use `getPageUser(returnTo)`, which sends browsers with an expired or rejected access token and a remaining refresh cookie through `/api/auth/session?returnTo=...`. That route verifies or refreshes the Keycloak session and writes rotated cookies before returning to the destination. Invalid sessions clear both cookies and redirect to login while preserving `returnTo`; service failures return a non-cacheable `503` rather than redirecting in a loop. These redirects reuse the app's Keycloak tokens. URL fragments are not sent to the server, so automatic capture preserves the pathname and query, not the fragment. This restores navigation, not unsaved form state.
+
+Customer list and detail loaders independently use this page-aware guard before querying data. Navigating through the logo or marketplace links with an expired session therefore refreshes the session (or redirects to login), even when Next.js reuses the protected layout.
+
+The shared layout is a navigation guard, not an authorization boundary for data or mutations: layouts can be reused during client navigation. Server Components and their data-access functions must independently call the read-only `getCurrentUser()` and enforce any required ownership or class checks before fetching protected data; use `getPageUser(returnTo)` when a page needs the refresh redirect. Do not call `requireAuth()` during Server Component rendering: it may write cookies. Use it in API handlers and server actions, which support cookie writes; state-changing handlers must also enforce same-origin requests. Currently the only authenticated API operation is the session verification/refresh route, which already calls `requireAuth()`. Login and logout remain callable without authentication so users can establish a session or clear invalid cookies.
+
+Authentication network and database failures are logged without tokens or user content and reported as unavailable, not as rejected credentials. Page-rendering failures show a localized retry screen without exposing exception details. If login fails after Keycloak issues tokens, the app attempts to revoke that new session; cleanup failures are logged. The app revokes a previous Keycloak session only after the new token cookies have been set successfully.
+
+Malformed input returns `400`, oversized input `413`, rejected credentials a generic `401`, and unavailable services a generic `503`; all responses are non-cacheable. The password-equals-identifier scheme has limited entropy, so keep Keycloak brute-force protection enabled and provision accounts carefully.
 
 ## Local development
+
+For local authentication, follow the [container setup](Keycloak/README.md#local-setup) using OrbStack or another Docker-compatible runtime. Compose runs Keycloak and two separate PostgreSQL containers with persistent storage. Fill the eight values in `Keycloak/.env` using `Keycloak/.env.example`, then set application `DATABASE_URL` and `DIRECT_URL` in `.env.local` to the `APP_POSTGRES_*` credentials on `localhost:5432` (URL-encode the password). Run:
+
+```bash
+npm run keycloak:setup
+```
+
+The demo flow is the authenticated customer marketplace: customer cards come from active database records, with search and interest-tag filters. Completed cards are marked for the current student and remain available for review and learning. Selecting a card opens the customer conversation and user-story workspace. Students can interview the simulated customer through Anthropic's Claude API, then format, save, and reload a user-story draft. Set the server-only `ANTHROPIC_API_KEY` in `.env.local` to enable conversations, then restart `npm run dev`; the key is never sent to the browser. One session links each student and customer to their draft, messages, and code versions. Sessions start in progress and become successful when a review is accepted. After success, students can review the conversation but cannot send messages or further code versions. The closed status is reserved for unfinished sessions. Conversation messages are stored in the application database and sent to Anthropic to generate replies; students are warned not to submit personal information. Each student can send up to 30 messages per UTC day. The draft is one evolving document per student/customer, not multiple attempts or a version history.
+
+User-story edits save automatically after a short pause, including when a draft is cleared. The workspace shows pending, saving, saved, and error states; a failed save can be retried. Leaving the page triggers a pending save, and the browser warns before closing or reloading while changes remain unsaved. Concurrent edits in different tabs are not merged.
+
+Apply migrations with `npm run db:deploy` after updating the code, then restart the development server to load the regenerated Prisma Client. The session migration preserves unmatched legacy records unchanged and keeps them hidden from students; their foreign keys are marked `NOT VALID` until the records are reconciled. New writes must reference a valid session. The migration refuses multiple drafts mapping to the same student and customer. The user-coins migration initializes each existing balance from the current rewards of their successful sessions.
+
+Sending a conversation message immediately adds it to the chat and clears the input. If the customer has not replied after 500 ms, a three-dot typing indicator appears until the reply arrives. Failed requests remove the unsaved message, restore the input for retry, and show an error.
+
+Students can also send code as a version using the action beside the chat send button. A version can contain up to 20 named, non-empty files, pasted or uploaded as UTF-8 text, with up to 32,768 code characters in total. Files are edited and reviewed in separate tabs. Each version is stored unchanged for that student and customer, appears as a separate capsule in the conversation, and can be reopened. Before the session succeeds, a saved version can also be copied into a new revision without changing the original. Existing single-file versions appear as a file named `code`. Code is not executed. The viewer highlights recognizable Java or C# where possible and otherwise shows plain text; no language is requested or stored for versions. Each version is sent to Anthropic for an immediate review against the customer's requirements; code and filenames are sent to the provider, so students should not include personal or sensitive information. The AI assesses code without running it and can make mistakes. An accepted version marks the session successful and credits the customer's current reward to the student's stored coin balance once; later reward changes do not alter past earnings. The conversation remains open, but further versions cannot be sent. Code versions (including older versions) and chat messages count toward the 30-message daily limit. If a review fails, the version is not saved and the student can retry. If a version was saved but its response was lost, retrying it prompts the student to refresh to see the saved version and review.
+
+The conversation and user-story workspace sit side by side on desktop screens (1,024 px and wider) and stack on smaller screens.
+
+On the first marketplace visit in a browser, an introduction floats over the darkened home: a customer conversation, a lightbulb moment, and a working solution. The original cheese-and-braces logo stretches and settles into the header before the story starts. The sequence lasts about 12 seconds, then holds on a centered action button with a gentle idle float. Selecting it animates the objects away and removes the scrim to reveal the home. A GSAP timeline coordinates the overlapping scenes, spring-like settling, and word reveals; the animation module is loaded only when the introduction is shown. Visitors can skip or pause it, and playback (including the idle motion) pauses while the tab is hidden. Reduced-motion preferences show a static summary with manual continuation. Continuing or dismissing stores the marker `mozzarella:welcome:v1` in localStorage, so the introduction is shared across accounts in that browser. If storage is blocked, an in-memory marker still prevents repeats during client navigation. To replay it during development, remove that key from the site's localStorage and reload the marketplace.
+
+This local-only command starts Compose, waits for the imported realm and application database, applies application migrations to the configured database, seeds marketplace customers, creates two example classes and five students, and writes the local issuer/client secret into ignored `.env.local` without printing secrets. It preserves existing passwords and unrelated accounts and refuses conflicting mappings. Restart the app afterward. Examples are for development only: class `B001` has students `1001`, `1002`, `1003`; class `B002` has students `2001`, `2002`. New example accounts use `<CLASS_ID>-<USER_ID>` as username and password. Reruns reuse the marked example accounts; they do not reset passwords. Do not point the application database configuration at a production database when running this command.
 
 ```bash
 npm run dev
@@ -37,6 +138,9 @@ Open [http://localhost:3000](http://localhost:3000) in a browser.
 - `npm run format` formats the repository with Oxfmt.
 - `npm run format:check` checks formatting without changing files.
 - `npm run typecheck` runs the strict TypeScript check.
+- `npm test` checks bounded JSON request parsing, login input regression cases, and product-tip rotation and delivery.
+- `npm run test:db` checks product-tip delivery against a real database: per-student cycling, concurrent deliveries, disabled tips, and zero- or one-tip banks. It is not part of CI. Run it only against a disposable development database, with `DATABASE_URL` and the other required variables set in the shell; it creates and removes its own test data.
+- `postinstall` runs `prisma generate` so the Prisma Client matches the schema.
 
 ## Continuous integration
 
@@ -44,8 +148,10 @@ GitHub Actions runs dependency installation, formatting, Oxlint, TypeScript, and
 
 ## Vercel
 
-Connect the GitHub repository to Vercel without adding a `vercel.json` file. Use `main` as the Production Branch; pushes to `dev` and other branches receive Vercel Preview Deployments automatically. Set `NEXT_PUBLIC_APP_URL` in Vercel's Production environment to the production URL when one is available. Leave it unset for Preview deployments unless each preview needs its own canonical metadata URL.
+Connect the GitHub repository to Vercel without adding a `vercel.json` file. Use `main` as the Production Branch; pushes to `dev` and other branches receive Vercel Preview Deployments automatically. Set `DATABASE_URL` and `DIRECT_URL` in every Vercel environment, and run `npm run db:deploy` against a database before deploying code that depends on new migrations. Set `NEXT_PUBLIC_APP_URL` in Vercel's Production environment to the production URL when one is available. Leave it unset for Preview deployments unless each preview needs its own canonical metadata URL.
+
+Web Analytics is enabled in the Vercel project. Deploy and visit the site to collect page views. Content blockers can prevent visits from being recorded.
 
 ## Architecture
 
-The App Router owns routes under `app/` and API handlers under `app/api/`. Shared constants live in `consts/`, shared types in `types/`, environment configuration in `lib/config/`, translations in `lib/i18n/`, and application/server logging in `lib/logging/`. Frontend conventions and engineering rules are documented in `STYLE.md` and `AGENTS.md`.
+The App Router owns routes under `app/` and API handlers under `app/api/`. Shared constants live in `consts/`, shared types in `types/`, environment configuration in `lib/config/`, database access and Prisma schema in `prisma/`, translations in `lib/i18n/`, and application/server logging in `lib/logging/`. Frontend conventions and engineering rules are documented in `STYLE.md` and `AGENTS.md`.

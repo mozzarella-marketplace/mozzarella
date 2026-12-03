@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model UserStory {
+  id        String   @id @default(cuid())
+  sessionId String   @unique
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+}
+
+model ConversationMessage {
+  id        String           @id @default(cuid())
+  sessionId String
+  role      ConversationRole
+  content   String
+  createdAt DateTime         @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId, createdAt])
+}
+
+model CodeVersion {
+  id        String   @id @default(cuid())
+  sessionId String
+  files     Json
+  createdAt DateTime @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+
+  @@index([sessionId, createdAt, id])
+}
+
+enum CustomerCategory {
+  smallBusiness
+  ticketingSystems
+  managementAndData
+}
+
+enum ConversationRole {
+  user
+  assistant
+}
+
+enum SessionStatus {
+  inProgress
+  success
+  closed
+}
+
+enum DifficultyLevel {
+  beginner
+  intermediate
+  advanced
+}
+
+model Customer {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String
+  role          String
+  businessName  String           @map("business_name")
+  city          String
+  avatar        String
+  category      CustomerCategory
+  domain        String
+  difficulty    DifficultyLevel
+  rewardCoins   Int              @map("reward_coins")
+  topic         String
+  summary       String
+  personality   String?
+  speakingStyle String?          @map("speaking_style")
+  problemBrief  Json?            @map("problem_brief")
+  isActive      Boolean          @default(true) @map("is_active")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @default(now()) @updatedAt @map("updated_at")
+  tags          CustomerTag[]
+
+  sessions Session[]
+
+  @@index([isActive])
+  @@map("customers")
+}
+
+model Tag {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String        @unique
+  label     String
+  customers CustomerTag[]
+
+  @@map("tags")
+}
+
+model CustomerTag {
+  customerId String   @map("customer_id") @db.Uuid
+  tagId      String   @map("tag_id") @db.Uuid
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([customerId, tagId])
+  @@index([tagId])
+  @@map("customer_tags")
+}
+
+model User {
+  id                 String               @id @default(cuid())
+  keycloakUserId     String               @unique @map("keycloak_user_id")
+  classId            String               @map("class_id")
+  userId             String               @map("user_id")
+  coins              Int                  @default(0)
+  class              Class                @relation(fields: [classId], references: [classId], onDelete: Restrict, onUpdate: Cascade)
+  productTipProgress ProductTipProgress[]
+  sessions           Session[]
+
+  @@unique([classId, userId])
+  @@index([classId])
+  @@map("users")
+}
+
+model Session {
+  id         String        @id @default(cuid())
+  userId     String
+  customerId String        @db.Uuid
+  status     SessionStatus @default(inProgress)
+
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  customer  Customer              @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  userStory UserStory?
+  messages  ConversationMessage[]
+  versions  CodeVersion[]
+
+  @@unique([userId, customerId])
+}
+
+model Class {
+  id      String @id @default(cuid())
+  classId String @unique @map("class_id")
+
+  users   User[]
+
+  @@map("classes")
+}
+
+model ProductTip {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key          String
+  locale       String
+  title        String
+  body         String
+  action       String
+  isActive     Boolean  @default(true) @map("is_active")
+  displayOrder Int      @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([locale, key])
+  @@unique([locale, displayOrder])
+  @@map("product_tips")
+}
+
+// One rotation cursor per student and locale: the display order of the last delivered tip.
+model ProductTipProgress {
+  userId           String   @map("user_id")
+  locale           String
+  lastDisplayOrder Int?     @map("last_display_order")
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at")
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, locale])
+  @@map("product_tip_progress")
+}

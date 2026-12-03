@@ -26,6 +26,7 @@ This document defines Mozzarella's permanent frontend conventions. Product scree
 ## Typography
 
 - Choose a legible Hebrew typeface with a clear, contemporary shape and a complete Latin character set.
+- The interface uses Heebo (Hebrew and Latin subsets), loaded with `next/font` in `app/layout.tsx` and exposed through the centralized `--font-heebo` variable. Heebo is not a separate "Heebo Rounded" font; the logo uses an outlined rounded wordmark from the supplied reference.
 - Establish a small type scale with distinct roles for headings, body text, labels, and code.
 - Keep body text comfortable to read and avoid using condensed or decorative faces for instructional content.
 
@@ -73,6 +74,14 @@ This document defines Mozzarella's permanent frontend conventions. Product scree
 - Icons should support nearby text or have an accessible label; do not use icons as decoration when they add noise.
 - Keep icon sizing and stroke weight consistent within a context.
 
+## Brand assets
+
+- Use `public/logo-horizontal.svg` in the navigation header and `public/logo-vertical.svg` on the login page. These transparent SVGs contain outlined lettering, so the logos do not depend on installed fonts.
+- Brand artwork uses deep navy `#0F172A`, cheese yellow `#FBBF24`, and orange `#F97316`. These asset colors do not change the application theme tokens.
+- `public/favicon.svg` is a simplified symbol on a white rounded square. Browser metadata also provides PNG exports at 16, 32, 48, 192, and 512 pixels; `public/favicon.png` is the 512-pixel export. `public/apple-touch-icon.png` is the 180-pixel Apple home-screen icon. Regenerate PNGs from the SVG when changing the icon.
+- Preserve each logo's aspect ratio and show the complete artwork without clipping or stretching.
+- The horizontal Hebrew logo places the cheese-brace symbol on the right and the wordmark on the left; never mirror the lettering.
+
 ## Visual direction
 
 Mozzarella should feel like a modern learning marketplace: curious, welcoming, and grounded in real-world work. Product screens should make choosing a problem feel inviting while keeping the student's thinking and progress central. Prefer clear surfaces, purposeful color, strong hierarchy, and small moments of warmth over gamification-heavy decoration or a generic dashboard aesthetic.
@@ -84,3 +93,4 @@ Mozzarella should feel like a modern learning marketplace: curious, welcoming, a
 - Keep shared primitives focused and composable. Create shared UI components when multiple product surfaces need the same behavior or accessibility contract; do not build a component library speculatively.
 - Keep product rules out of presentational components and keep server/client boundaries explicit.
 - Do not read environment variables or emit application logs from presentational components. Keep deployment configuration and logging in their dedicated server-side boundaries.
+- Learning cards that teach alongside a task, such as the product-thinking tip, sit at the top of the workspace they support. They use the `accent-soft` background with an inline-start `accent` border, a heading beside a Lucide icon, and non-italic body text, so emphasis never depends on color alone. Give the card an accessible label, keep it non-modal and non-sticky, and never animate or rotate it on a timer.
