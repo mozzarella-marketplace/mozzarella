@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { CustomerSummary } from "@/types/customer";
-import { filterCustomers, getCustomerTags } from "./customer-filters";
+import {
+  filterCustomers,
+  getCustomerTags,
+  shuffleCustomers,
+} from "./customer-filters";
 
 const createCustomer = (
   overrides: Partial<CustomerSummary> & Pick<CustomerSummary, "id">,
@@ -33,6 +37,18 @@ const customers = [bakery, pool, library];
 const noFilters = { query: "", tagSlugs: new Set<string>() };
 
 const ids = (result: CustomerSummary[]) => result.map(({ id }) => id);
+
+test("shuffles customers without changing the original list", (context) => {
+  context.mock.method(Math, "random", () => 0);
+
+  assert.deepEqual(ids(shuffleCustomers(customers)), [
+    "pool",
+    "library",
+    "bakery",
+  ]);
+  assert.deepEqual(ids(customers), ["bakery", "pool", "library"]);
+  assert.deepEqual(shuffleCustomers([]), []);
+});
 
 test("returns every customer when no filters are set", () => {
   assert.deepEqual(ids(filterCustomers(customers, noFilters)), [

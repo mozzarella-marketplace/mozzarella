@@ -5,6 +5,20 @@ export type CustomerFilters = {
   tagSlugs: ReadonlySet<string>;
 };
 
+export const shuffleCustomers = (customers: CustomerSummary[]) => {
+  const shuffled = [...customers];
+
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [
+      shuffled[swapIndex],
+      shuffled[index],
+    ];
+  }
+
+  return shuffled;
+};
+
 const matchesQuery = (customer: CustomerSummary, normalizedQuery: string) =>
   [
     customer.name,

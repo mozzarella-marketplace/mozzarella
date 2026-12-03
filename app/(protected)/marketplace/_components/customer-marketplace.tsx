@@ -6,6 +6,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import {
   filterCustomers,
   getCustomerTags,
+  shuffleCustomers,
 } from "@/lib/marketplace/customer-filters";
 import type { CustomerSummary } from "@/types/customer";
 import { CustomerCard } from "./customer-card";
@@ -38,17 +39,35 @@ export const CustomerMarketplace: FC<{
 }> = ({ customers }) => {
   const { marketplace } = getMessages();
   const [query, setQuery] = useState("");
+  const [customerOrder, setCustomerOrder] = useState<string[] | null>(null);
   const [selectedTagSlugs, setSelectedTagSlugs] = useState<ReadonlySet<string>>(
     new Set(),
   );
 
   const tags = useMemo(() => getCustomerTags(customers), [customers]);
-  const visibleCustomers = useMemo(
-    () => filterCustomers(customers, { query, tagSlugs: selectedTagSlugs }),
-    [customers, query, selectedTagSlugs],
-  );
+  const visibleCustomers = useMemo(() => {
+    const filtered = filterCustomers(customers, {
+      query,
+      tagSlugs: selectedTagSlugs,
+    });
 
-  const toggleTag = (slug: string) =>
+    if (!customerOrder) return filtered;
+
+    const positions = new Map(customerOrder.map((id, index) => [id, index]));
+    return filtered.sort(
+      (first, second) =>
+        (positions.get(first.id) ?? customerOrder.length) -
+        (positions.get(second.id) ?? customerOrder.length),
+    );
+  }, [customers, query, selectedTagSlugs, customerOrder]);
+
+  const reshuffle = () =>
+    setCustomerOrder(
+      shuffleCustomers(customers).map((customer) => customer.id),
+    );
+
+  const toggleTag = (slug: string) => {
+    reshuffle();
     setSelectedTagSlugs((current) => {
       const next = new Set(current);
 
@@ -58,6 +77,7 @@ export const CustomerMarketplace: FC<{
 
       return next;
     });
+  };
 
   return (
     <div className="flex flex-col gap-section">
@@ -71,7 +91,10 @@ export const CustomerMarketplace: FC<{
           >
             <FilterChip
               isSelected={selectedTagSlugs.size === 0}
-              onClick={() => setSelectedTagSlugs(new Set())}
+              onClick={() => {
+                reshuffle();
+                setSelectedTagSlugs(new Set());
+              }}
             >
               {marketplace.allFilter(customers.length)}
             </FilterChip>
@@ -99,7 +122,10 @@ export const CustomerMarketplace: FC<{
               id="customer-search"
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                reshuffle();
+                setQuery(event.target.value);
+              }}
               placeholder={marketplace.searchPlaceholder}
               className="w-full rounded-tile border border-border bg-background py-control ps-11 pe-content text-label shadow-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             />

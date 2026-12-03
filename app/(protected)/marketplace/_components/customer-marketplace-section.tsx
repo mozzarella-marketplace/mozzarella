@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import { connection } from "next/server";
+import { shuffleCustomers } from "@/lib/marketplace/customer-filters";
 import { getActiveCustomers } from "@/lib/marketplace/customers";
 import { CustomerEmptyState } from "./customer-empty-state";
 import { CustomerMarketplace } from "./customer-marketplace";
@@ -21,7 +22,7 @@ export const CustomerMarketplaceSection: FC = async () => {
         </>
       ) : (
         <>
-          <CustomerMarketplace customers={customers} />
+          <CustomerMarketplace customers={shuffleCustomers(customers)} />
           <PedagogyBanner
             avatars={customers.map((customer) => customer.avatar)}
           />
