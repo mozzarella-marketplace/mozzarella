@@ -16,18 +16,18 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
   const isMarketplaceActive = isActivePath("/marketplace");
   const isFactoryShopActive = isActivePath("/factory-shop");
   const getNavigationLinkClassName = (isActive: boolean) =>
-    `block rounded-control px-3 py-1.5 transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
+    `flex min-h-10 items-center justify-center rounded-control px-3 py-1.5 text-center font-medium transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
       isActive
-        ? "bg-primary text-primary-foreground hover:bg-primary/90"
-        : "text-muted hover:bg-secondary"
+        ? "bg-background text-primary shadow-panel hover:bg-background"
+        : "text-muted hover:bg-background hover:text-foreground"
     }`;
 
   return (
     <header className="border-b border-border bg-background">
-      <div className="mx-auto flex max-w-content flex-wrap items-center gap-x-section gap-y-control px-page-inline py-control">
+      <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1fr)_auto] items-center gap-x-control gap-y-control px-page-inline py-control content:grid-cols-[1fr_auto_1fr] content:gap-x-section">
         <Link
           href="/marketplace"
-          className="w-48 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="col-start-1 row-start-1 w-28 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-[24rem]:w-32 content:w-40"
         >
           <Image
             src="/logo-horizontal.svg"
@@ -38,9 +38,12 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
             className="h-auto w-full"
           />
         </Link>
-        <nav aria-label={navigation.label}>
-          <ul className="flex flex-wrap items-center gap-1 text-label font-medium">
-            <li>
+        <nav
+          aria-label={navigation.label}
+          className="col-span-full row-start-2 w-full max-w-md justify-self-center content:col-span-1 content:col-start-2 content:row-start-1 content:w-auto"
+        >
+          <ul className="flex items-center gap-1 rounded-control bg-neutral-soft px-1 py-0.5 text-label content:w-fit">
+            <li className="flex-1 content:flex-none">
               <Link
                 href="/marketplace"
                 aria-current={isMarketplaceActive ? "page" : undefined}
@@ -49,7 +52,7 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
                 {navigation.marketplace}
               </Link>
             </li>
-            <li>
+            <li className="flex-1 content:flex-none">
               <Link
                 href="/factory-shop"
                 aria-current={isFactoryShopActive ? "page" : undefined}
@@ -60,10 +63,23 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
             </li>
           </ul>
         </nav>
-        <div className="ms-auto flex items-center gap-control">
-          <span className="inline-flex items-center gap-1 rounded-control bg-success-soft px-3 py-1 text-label font-bold text-success-foreground">
-            <Leaf aria-hidden="true" className="size-4 shrink-0 fill-current" />
-            {marketplace.basilLeaves(balance)}
+        <div className="col-start-2 row-start-1 flex items-center justify-self-end gap-control content:col-start-3">
+          <span className="inline-flex items-center gap-1.5 rounded-tile border border-success/50 bg-success-soft px-2.5 py-1 text-label font-bold text-success-foreground content:gap-2 content:px-3">
+            <span
+              aria-hidden="true"
+              className="flex size-7 shrink-0 items-center justify-center rounded-control bg-background/70"
+            >
+              <Leaf className="size-4 fill-current" />
+            </span>
+            <bdi aria-hidden="true" className="content:hidden">
+              {balance}
+            </bdi>
+            <span className="hidden content:inline">
+              {marketplace.basilLeaves(balance)}
+            </span>
+            <span className="sr-only content:hidden">
+              {marketplace.basilLeaves(balance)}
+            </span>
           </span>
           <LogoutButton />
         </div>
