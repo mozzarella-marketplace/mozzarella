@@ -146,9 +146,11 @@ export const heMessages = {
     send: "שליחה",
     sending: "שולחים...",
     waiting: "הלקוח חושב...",
-    completed: (coins: number) =>
-      `הלקוח מרוצה! המשימה הושלמה וזכיתם ב־${coins} עלי בזיליקום.`,
-    completedPreviously: "הלקוח מרוצה! המשימה הושלמה.",
+    completed: (customerName: string, coins: number) =>
+      `${customerName} מרוצה! המשימה הושלמה וזכיתם ב־${coins} עלי בזיליקום.`,
+    completedPreviously: (customerName: string) =>
+      `${customerName} מרוצה! המשימה הושלמה.`,
+    findNextCustomer: "למציאת לקוח נוסף",
     error: "לא ניתן לשלוח את ההודעה. נסו שוב.",
     dailyLimit: (count: number) =>
       `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,

@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type FC, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FC,
+  type FormEvent,
+  type RefObject,
+} from "react";
 import { Code2, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -35,12 +42,14 @@ type ConversationItem =
   | ({ kind: "message" } & ConversationMessage)
   | ({ kind: "version" } & CodeVersion);
 
-type CustomerConversationProps = {
+export type CustomerConversationProps = {
   customerId: string;
   customerName: string;
   initialMessages: ConversationMessage[];
   initialVersions: CodeVersion[];
-  initialCompleted: boolean;
+  isCompleted: boolean;
+  onComplete: (reward: number) => void;
+  completionStatusRef: RefObject<HTMLParagraphElement | null>;
 };
 
 const conversationResponseSchema = z.object({
@@ -109,7 +118,9 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
   customerName,
   initialMessages,
   initialVersions,
-  initialCompleted,
+  isCompleted,
+  onComplete,
+  completionStatusRef,
 }) => {
   const messages = getMessages().conversation;
   const router = useRouter();
@@ -139,20 +150,11 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
   );
   const [isSubmittingVersion, setIsSubmittingVersion] = useState(false);
   const [versionError, setVersionError] = useState<string | null>(null);
-  const [isCompleted, setIsCompleted] = useState(initialCompleted);
-  const [completionReward, setCompletionReward] = useState<number | null>(null);
   const [celebrating, setCelebrating] = useState(false);
   const conversationRef = useRef<HTMLOListElement>(null);
-  const completionStatusRef = useRef<HTMLParagraphElement>(null);
   const versionActionRef = useRef<HTMLButtonElement>(null);
   const versionTriggerRef = useRef<HTMLElement | null>(null);
   const pendingVersionRef = useRef<{ id: string; files: string } | null>(null);
-
-  useEffect(() => {
-    if (initialCompleted) {
-      setIsCompleted(true);
-    }
-  }, [initialCompleted]);
 
   useEffect(() => {
     if (!celebrating) {
@@ -334,8 +336,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         ].sort(byCreatedAt),
       );
       if (result.data.completionReward !== null) {
-        setIsCompleted(true);
-        setCompletionReward(result.data.completionReward);
+        onComplete(result.data.completionReward);
         setCelebrating(result.data.rewardCoinsAwarded !== null);
         router.refresh();
       }
@@ -377,18 +378,6 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
           </div>
         )}
         <CardContent className="lg:min-h-0 lg:flex-1">
-          {isCompleted && (
-            <p
-              ref={completionStatusRef}
-              role="status"
-              tabIndex={-1}
-              className="mb-control rounded-control bg-success-soft px-content py-control text-label font-bold text-success-foreground"
-            >
-              {completionReward === null
-                ? messages.completedPreviously
-                : messages.completed(completionReward)}
-            </p>
-          )}
           <div className="relative min-h-24 lg:flex-1">
             <ol
               ref={conversationRef}
