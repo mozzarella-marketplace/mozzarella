@@ -22,7 +22,7 @@ import {
 import { ProgrammingLanguage } from "@/lib/generated/prisma/enums";
 import { getMessages } from "@/lib/i18n/messages";
 
-type SaveStatus = "idle" | "saving" | "saved" | "error";
+type SaveStatus = "idle" | "saving" | "saved" | "error" | "closed";
 
 type UserStoryWorkspaceProps = {
   customerId: string;
@@ -61,7 +61,9 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
         body: JSON.stringify({ content, language: language ?? null }),
       });
 
-      setStatus(response.ok ? "saved" : "error");
+      setStatus(
+        response.ok ? "saved" : response.status === 409 ? "closed" : "error",
+      );
     } catch {
       setStatus("error");
     }
@@ -172,6 +174,11 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
         {status === "error" && (
           <span role="alert" className="text-label text-destructive">
             {messages.userStory.status.error}
+          </span>
+        )}
+        {status === "closed" && (
+          <span role="alert" className="text-label text-destructive">
+            {messages.userStory.api.sessionClosed}
           </span>
         )}
       </CardFooter>

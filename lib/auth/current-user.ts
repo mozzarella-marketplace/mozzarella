@@ -18,6 +18,7 @@ export type CurrentUser = {
   id: string;
   classId: string;
   userId: string;
+  coins: number;
 };
 
 const findUserByAccessToken = async (
@@ -61,7 +62,7 @@ const findUserByAccessToken = async (
         keycloakUserId: subject.subject,
         class: { is: {} },
       },
-      select: { id: true, classId: true, userId: true },
+      select: { id: true, classId: true, userId: true, coins: true },
     });
   } catch {
     logger.error("Application session user lookup failed");

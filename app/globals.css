@@ -124,6 +124,43 @@ body {
   line-height: var(--token-font-line-height-body);
 }
 
+.completion-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.completion-confetti span {
+  position: absolute;
+  top: -1rem;
+  width: 0.5rem;
+  height: 0.75rem;
+  background: var(--color-primary);
+  animation: completion-confetti-fall 2.8s ease-in forwards;
+}
+
+.completion-confetti span:nth-child(3n + 1) {
+  background: var(--color-accent);
+}
+
+.completion-confetti span:nth-child(3n + 2) {
+  background: var(--color-success);
+}
+
+@keyframes completion-confetti-fall {
+  to {
+    transform: translateY(105dvh) rotate(720deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .completion-confetti {
+    display: none;
+  }
+}
+
 /* Tiptap renders its placeholder as a data attribute on the empty first paragraph. */
 .tiptap p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);

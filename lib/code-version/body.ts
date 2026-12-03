@@ -30,7 +30,7 @@ export const codeVersionFilesSchema = z
   .refine((files) => files.every((file) => file.content.trim().length > 0));
 
 export const codeVersionBodySchema = z
-  .object({ files: codeVersionFilesSchema })
+  .object({ versionId: z.uuid(), files: codeVersionFilesSchema })
   .strict();
 
 export type CodeVersionFile = z.infer<typeof codeVersionFileSchema>;

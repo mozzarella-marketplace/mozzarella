@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FC, type FormEvent } from "react";
 import { Code2, MessageCircle, Send } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -37,31 +38,56 @@ type CustomerConversationProps = {
   customerName: string;
   initialMessages: ConversationMessage[];
   initialVersions: CodeVersion[];
+  initialCompleted: boolean;
 };
 
 const conversationResponseSchema = z.object({
   reply: z.string().optional(),
+  error: z.string().optional(),
 });
 
-const codeVersionResponseSchema = z.object({
-  version: z.object({
-    id: z.string(),
-    files: codeVersionFilesSchema,
-    createdAt: z.iso.datetime(),
-  }),
-});
+const errorResponseSchema = z.object({ error: z.string() });
+
+const codeVersionResponseSchema = z
+  .object({
+    version: z.object({
+      id: z.string(),
+      files: codeVersionFilesSchema,
+      createdAt: z.iso.datetime(),
+    }),
+    review: z.object({
+      id: z.string(),
+      content: z.string().min(1),
+      createdAt: z.iso.datetime(),
+    }),
+    accepted: z.boolean(),
+    rewardCoinsAwarded: z.number().int().nonnegative().nullable(),
+    completionReward: z.number().int().nonnegative().nullable(),
+  })
+  .refine(
+    (result) =>
+      result.accepted === (result.completionReward !== null) &&
+      (result.rewardCoinsAwarded === null ||
+        result.rewardCoinsAwarded === result.completionReward),
+  );
 
 const byCreatedAt = (left: ConversationItem, right: ConversationItem) =>
   left.createdAt.localeCompare(right.createdAt) ||
   left.id.localeCompare(right.id);
+
+const createInitialVersionDraft = (name: string): CodeVersionDraftFile[] => [
+  { id: "initial", name, content: "", isPlaceholder: true },
+];
 
 export const CustomerConversation: FC<CustomerConversationProps> = ({
   customerId,
   customerName,
   initialMessages,
   initialVersions,
+  initialCompleted,
 }) => {
   const messages = getMessages().conversation;
+  const router = useRouter();
   const [conversation, setConversation] = useState<ConversationItem[]>(() =>
     [
       ...initialMessages.map((message) => ({
@@ -83,18 +109,27 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
     files: CodeVersionFile[];
     number: number;
   } | null>(null);
-  const [versionDraft, setVersionDraft] = useState<CodeVersionDraftFile[]>([
-    {
-      id: "initial",
-      name: messages.version.defaultFileName(1),
-      content: "",
-      isPlaceholder: true,
-    },
-  ]);
+  const [versionDraft, setVersionDraft] = useState<CodeVersionDraftFile[]>(() =>
+    createInitialVersionDraft(messages.version.defaultFileName(1)),
+  );
   const [isSubmittingVersion, setIsSubmittingVersion] = useState(false);
   const [versionError, setVersionError] = useState<string | null>(null);
+  const [isCompleted, setIsCompleted] = useState(initialCompleted);
+  const [completionReward, setCompletionReward] = useState<number | null>(null);
+  const [celebrating, setCelebrating] = useState(false);
   const conversationRef = useRef<HTMLOListElement>(null);
+  const messageInputRef = useRef<HTMLTextAreaElement>(null);
+  const versionActionRef = useRef<HTMLButtonElement>(null);
   const versionTriggerRef = useRef<HTMLElement | null>(null);
+  const pendingVersionRef = useRef<{ id: string; files: string } | null>(null);
+
+  useEffect(() => {
+    if (!celebrating) {
+      return;
+    }
+    const timeout = setTimeout(() => setCelebrating(false), 3500);
+    return () => clearTimeout(timeout);
+  }, [celebrating]);
 
   useEffect(() => {
     if (!isSending) {
@@ -151,7 +186,9 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         setErrorMessage(
           response.status === 429
             ? messages.dailyLimit(MAX_DAILY_MESSAGES)
-            : messages.error,
+            : response.status === 409 && result.success && result.data.error
+              ? result.data.error
+              : messages.error,
         );
         return;
       }
@@ -188,40 +225,70 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
     if (
       !codeVersionFilesSchema.safeParse(files).success ||
       isSubmittingVersion ||
-      isSending
+      isSending ||
+      isCompleted
     ) {
       return;
     }
 
     setIsSubmittingVersion(true);
     setVersionError(null);
+    const serializedFiles = JSON.stringify(files);
+    if (pendingVersionRef.current?.files !== serializedFiles) {
+      pendingVersionRef.current = {
+        id: crypto.randomUUID(),
+        files: serializedFiles,
+      };
+    }
     try {
       const response = await fetch(
         `/api/conversations/${customerId}/code-versions`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ files }),
+          body: JSON.stringify({
+            files,
+            versionId: pendingVersionRef.current.id,
+          }),
         },
       );
-      const result = codeVersionResponseSchema.safeParse(await response.json());
+      const body: unknown = await response.json();
+      const result = codeVersionResponseSchema.safeParse(body);
       if (!response.ok || !result.success) {
-        setVersionError(messages.version.error);
+        const errorResult = errorResponseSchema.safeParse(body);
+        setVersionError(
+          response.status === 429
+            ? messages.dailyLimit(MAX_DAILY_MESSAGES)
+            : response.status === 409 && errorResult.success
+              ? errorResult.data.error
+              : messages.version.error,
+        );
         return;
       }
       setConversation((current) =>
-        [...current, { ...result.data.version, kind: "version" as const }].sort(
-          byCreatedAt,
-        ),
+        [
+          ...current,
+          { ...result.data.version, kind: "version" as const },
+          {
+            ...result.data.review,
+            role: ConversationRole.assistant,
+            kind: "message" as const,
+          },
+        ].sort(byCreatedAt),
       );
-      setVersionDraft([
-        {
-          id: "initial",
-          name: messages.version.defaultFileName(1),
-          content: "",
-          isPlaceholder: true,
-        },
-      ]);
+      if (result.data.completionReward !== null) {
+        setIsCompleted(true);
+        setCompletionReward(result.data.completionReward);
+        setCelebrating(result.data.rewardCoinsAwarded !== null);
+        if (versionTriggerRef.current === versionActionRef.current) {
+          versionTriggerRef.current = messageInputRef.current;
+        }
+        router.refresh();
+      }
+      pendingVersionRef.current = null;
+      setVersionDraft(
+        createInitialVersionDraft(messages.version.defaultFileName(1)),
+      );
       setVersionDialogOpen(false);
     } catch {
       setVersionError(messages.version.error);
@@ -234,6 +301,19 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
 
   return (
     <Card className="w-full min-w-0 max-w-2xl">
+      {celebrating && (
+        <div aria-hidden className="completion-confetti">
+          {Array.from({ length: 18 }, (_, index) => (
+            <span
+              key={index}
+              style={{
+                insetInlineStart: `${5 + index * 5}%`,
+                animationDelay: `${(index % 6) * 0.1}s`,
+              }}
+            />
+          ))}
+        </div>
+      )}
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-heading font-bold">
           <MessageCircle aria-hidden className="size-6 text-primary" />
@@ -241,6 +321,18 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         </CardTitle>
       </CardHeader>
       <CardContent>
+        {isCompleted && (
+          <p
+            role="status"
+            className="mb-control rounded-control bg-success-soft px-content py-control text-label font-bold text-success-foreground"
+          >
+            {completionReward === null
+              ? messages.completedPreviously
+              : messages.completed(completionReward)}
+            <br />
+            {messages.api.versionAfterSuccess}
+          </p>
+        )}
         <ol
           ref={conversationRef}
           aria-live="polite"
@@ -308,6 +400,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         </ol>
         <form onSubmit={handleSubmit} className="flex flex-col gap-control">
           <textarea
+            ref={messageInputRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -338,10 +431,11 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
             </span>
             <div className="flex flex-wrap gap-control">
               <Button
+                ref={versionActionRef}
                 type="button"
                 variant="ghost"
                 className="text-primary hover:bg-secondary hover:text-secondary-foreground"
-                disabled={isSending || isSubmittingVersion}
+                disabled={isSending || isSubmittingVersion || isCompleted}
                 onClick={(event) => {
                   versionTriggerRef.current = event.currentTarget;
                   setSelectedVersion(null);
@@ -375,7 +469,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         files={versionDraft}
         onFilesChange={setVersionDraft}
         onRevise={() => {
-          if (selectedVersion) {
+          if (selectedVersion && !isCompleted) {
             setVersionDraft(
               selectedVersion.files.map((file) => ({
                 ...file,
@@ -388,6 +482,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         }}
         onSubmit={handleVersionSubmit}
         isSubmitting={isSubmittingVersion}
+        isCompleted={isCompleted}
         error={versionError}
         returnFocusRef={versionTriggerRef}
       />

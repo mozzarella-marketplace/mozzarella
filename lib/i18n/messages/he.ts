@@ -126,6 +126,10 @@ export const heMessages = {
     api: {
       invalidRequest: "ההודעה אינה תקינה",
       notFound: "הלקוח אינו זמין",
+      sessionClosed: "המשימה נסגרה ולא ניתן לערוך אותה.",
+      versionAlreadySubmitted:
+        "הגרסה כבר נשלחה. יש לרענן את העמוד כדי לראות את המשוב.",
+      versionAfterSuccess: "המשימה הושלמה ואי אפשר לשלוח גרסאות קוד נוספות.",
       unavailable: "השיחה אינה זמינה כרגע. נסו שוב בעוד רגע.",
       dailyLimit: (count: number) =>
         `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
@@ -138,6 +142,9 @@ export const heMessages = {
     send: "שליחה",
     sending: "שולחים...",
     waiting: "הלקוח חושב...",
+    completed: (coins: number) =>
+      `הלקוח מרוצה! המשימה הושלמה וזכיתם ב־${coins} עלי בזיליקום.`,
+    completedPreviously: "הלקוח מרוצה! המשימה הושלמה.",
     error: "לא ניתן לשלוח את ההודעה. נסו שוב.",
     dailyLimit: (count: number) =>
       `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
@@ -173,6 +180,8 @@ export const heMessages = {
       viewTitle: (number: number) => `גרסת קוד ${number}`,
       viewDescription:
         "הגרסה השמורה לא משתנה. אפשר להשתמש בה כבסיס לגרסה חדשה.",
+      viewCompletedDescription:
+        "הגרסה השמורה לא משתנה. המשימה הושלמה ולא ניתן לשלוח גרסאות נוספות.",
       revise: "יצירת פתרון חדש מהגרסה הנוכחית",
       tooLong: (count: number) =>
         `הקוד ארוך מדי. אפשר לשלוח עד ${count} תווים בסך הכול.`,
@@ -187,6 +196,7 @@ export const heMessages = {
     api: {
       invalidRequest: "בקשת השמירה אינה תקינה",
       notFound: "הלקוח אינו זמין",
+      sessionClosed: "המשימה נסגרה ולא ניתן לערוך אותה.",
       unavailable: "נדרשת התחברות או ששירות ההתחברות אינו זמין",
       saveFailed: "לא ניתן לשמור את סיפור המשתמש כרגע",
     },

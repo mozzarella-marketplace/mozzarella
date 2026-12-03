@@ -1,6 +1,6 @@
 import { ConversationRole } from "@/lib/generated/prisma/enums";
 import { buildCodeVersionContext } from "@/lib/ai/customer-conversation-prompt";
-import type { CodeVersionFile } from "@/lib/code-version/body";
+import { codeVersionFilesSchema } from "@/lib/code-version/body";
 
 type ConversationMessage = {
   id: string;
@@ -11,7 +11,7 @@ type ConversationMessage = {
 
 type CodeVersion = {
   id: string;
-  files: CodeVersionFile[];
+  files: unknown;
   createdAt: Date;
 };
 
@@ -22,7 +22,10 @@ export const buildConversationHistory = (
   const versionMessages = codeVersions.map((version) => ({
     id: version.id,
     role: ConversationRole.user,
-    content: buildCodeVersionContext(version),
+    content: buildCodeVersionContext({
+      ...version,
+      files: codeVersionFilesSchema.parse(version.files),
+    }),
     createdAt: version.createdAt,
   }));
 

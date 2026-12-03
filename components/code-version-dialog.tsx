@@ -34,6 +34,7 @@ export type CodeVersionDraftFile = CodeVersionFile & {
 };
 type VersionView = { files: CodeVersionFile[]; number: number };
 
+const CODE_INDENT = "    ";
 const fileTabsClassName =
   "flex min-w-0 gap-1 overflow-x-auto border-b border-border";
 const fileTabClassName =
@@ -62,6 +63,63 @@ const CodeFileView: FC<{ file: CodeVersionFile }> = ({ file }) => {
   );
 };
 
+const SavedVersionView: FC<{
+  version: VersionView;
+  isCompleted: boolean;
+  onRevise: () => void;
+}> = ({ version, isCompleted, onRevise }) => {
+  const messages = getMessages().conversation.version;
+
+  return (
+    <>
+      <div className="min-h-0 overflow-y-auto">
+        <Tabs.Root
+          key={version.number}
+          defaultValue="0"
+          dir={defaultLocale.direction}
+        >
+          <Tabs.List
+            aria-label={messages.filesTabs}
+            className={fileTabsClassName}
+          >
+            {version.files.map((file, index) => (
+              <Tabs.Trigger
+                key={index}
+                value={String(index)}
+                className={fileTabClassName}
+              >
+                <FileCode2 aria-hidden className="size-4 shrink-0" />
+                <bdi dir="auto" className="block translate-y-px truncate">
+                  {file.name}
+                </bdi>
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+          {version.files.map((file, index) => (
+            <Tabs.Content
+              key={index}
+              value={String(index)}
+              className="pt-control"
+            >
+              <CodeFileView file={file} />
+            </Tabs.Content>
+          ))}
+        </Tabs.Root>
+      </div>
+      <div className="flex shrink-0 flex-wrap justify-end gap-control border-t border-border pt-control">
+        {!isCompleted && (
+          <Button type="button" variant="ghost" onClick={onRevise}>
+            {messages.revise}
+          </Button>
+        )}
+        <Dialog.Close asChild>
+          <Button type="button">{messages.close}</Button>
+        </Dialog.Close>
+      </div>
+    </>
+  );
+};
+
 export const CodeVersionDialog: FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -71,6 +129,7 @@ export const CodeVersionDialog: FC<{
   onRevise: () => void;
   onSubmit: () => void;
   isSubmitting: boolean;
+  isCompleted: boolean;
   error: string | null;
   returnFocusRef: RefObject<HTMLElement | null>;
 }> = ({
@@ -82,6 +141,7 @@ export const CodeVersionDialog: FC<{
   onRevise,
   onSubmit,
   isSubmitting,
+  isCompleted,
   error,
   returnFocusRef,
 }) => {
@@ -199,16 +259,19 @@ export const CodeVersionDialog: FC<{
     event.preventDefault();
     // insertText preserves the browser's undo history; use controlled insertion
     // when the browser does not support the command.
-    if (document.execCommand("insertText", false, "    ")) {
+    if (document.execCommand("insertText", false, CODE_INDENT)) {
       return;
     }
 
     const { selectionStart, selectionEnd } = event.currentTarget;
     const content =
       file.content.slice(0, selectionStart) +
-      "    " +
+      CODE_INDENT +
       file.content.slice(selectionEnd);
-    pendingCaret.current = { fileId: file.id, position: selectionStart + 4 };
+    pendingCaret.current = {
+      fileId: file.id,
+      position: selectionStart + CODE_INDENT.length,
+    };
     onFilesChange(
       files.map((item) =>
         item.id === file.id ? { ...item, content, isPlaceholder: false } : item,
@@ -269,65 +332,21 @@ export const CodeVersionDialog: FC<{
             </div>
             <Dialog.Description className="mt-2 text-label text-muted">
               {selectedVersion
-                ? messages.viewDescription
+                ? isCompleted
+                  ? messages.viewCompletedDescription
+                  : messages.viewDescription
                 : messages.description}
             </Dialog.Description>
           </div>
           {selectedVersion ? (
-            <>
-              <div className="min-h-0 overflow-y-auto">
-                <Tabs.Root
-                  key={selectedVersion.number}
-                  defaultValue="0"
-                  dir={defaultLocale.direction}
-                >
-                  <Tabs.List
-                    aria-label={messages.filesTabs}
-                    className={fileTabsClassName}
-                  >
-                    {selectedVersion.files.map((file, index) => (
-                      <Tabs.Trigger
-                        key={index}
-                        value={String(index)}
-                        className={fileTabClassName}
-                      >
-                        <FileCode2 aria-hidden className="size-4 shrink-0" />
-                        <bdi
-                          dir="auto"
-                          className="block translate-y-px truncate"
-                        >
-                          {file.name}
-                        </bdi>
-                      </Tabs.Trigger>
-                    ))}
-                  </Tabs.List>
-                  {selectedVersion.files.map((file, index) => (
-                    <Tabs.Content
-                      key={index}
-                      value={String(index)}
-                      className="pt-control"
-                    >
-                      <CodeFileView file={file} />
-                    </Tabs.Content>
-                  ))}
-                </Tabs.Root>
-              </div>
-              <div className="flex shrink-0 flex-wrap justify-end gap-control border-t border-border pt-control">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    focusDraftAfterRevise.current = true;
-                    onRevise();
-                  }}
-                >
-                  {messages.revise}
-                </Button>
-                <Dialog.Close asChild>
-                  <Button type="button">{messages.close}</Button>
-                </Dialog.Close>
-              </div>
-            </>
+            <SavedVersionView
+              version={selectedVersion}
+              isCompleted={isCompleted}
+              onRevise={() => {
+                focusDraftAfterRevise.current = true;
+                onRevise();
+              }}
+            />
           ) : (
             <form
               onSubmit={handleSubmit}

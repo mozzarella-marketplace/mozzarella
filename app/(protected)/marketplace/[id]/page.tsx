@@ -8,10 +8,8 @@ import { UserStoryWorkspace } from "@/components/user-story-workspace";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { getActiveCustomer } from "@/lib/marketplace/customers";
-import { prisma } from "@/prisma/prisma";
 import { getMessages } from "@/lib/i18n/messages";
-import { logger } from "@/lib/logging/logger";
-import { codeVersionFilesSchema } from "@/lib/code-version/body";
+import { getSessionWorkspace } from "@/lib/session/session";
 
 const CustomerPage: FC<{
   params: Promise<{ id: string }>;
@@ -37,38 +35,8 @@ const CustomerPage: FC<{
   }
 
   const { marketplace } = getMessages();
-  const sessionId = `${user.id}:${customer.id}`;
-  let userStory;
-  let conversation;
-  let codeVersions;
-
-  try {
-    const [savedStory, savedMessages, savedVersions] = await Promise.all([
-      prisma.userStory.findUnique({
-        where: { sessionId },
-        select: { content: true, language: true },
-      }),
-      prisma.conversationMessage.findMany({
-        where: { sessionId },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { id: true, role: true, content: true, createdAt: true },
-      }),
-      prisma.codeVersion.findMany({
-        where: { sessionId },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        select: { id: true, files: true, createdAt: true },
-      }),
-    ]);
-    userStory = savedStory;
-    conversation = savedMessages;
-    codeVersions = savedVersions.map((version) => ({
-      ...version,
-      files: codeVersionFilesSchema.parse(version.files),
-    }));
-  } catch (error) {
-    logger.error("Customer workspace query failed");
-    throw error;
-  }
+  const { userStory, conversation, codeVersions, completion } =
+    await getSessionWorkspace(user.id, customer.id);
 
   return (
     <section className="mx-auto flex max-w-content flex-col gap-section px-page-inline py-section">
@@ -96,6 +64,7 @@ const CustomerPage: FC<{
           key={`conversation:${customer.id}`}
           customerId={customer.id}
           customerName={customer.name}
+          initialCompleted={completion}
           initialMessages={conversation.map((message) => ({
             ...message,
             createdAt: message.createdAt.toISOString(),
