@@ -14,7 +14,6 @@ const customerSummarySelection = {
   city: true,
   avatar: true,
   domain: true,
-  difficulty: true,
   rewardCoins: true,
   topic: true,
   summary: true,

@@ -61,7 +61,7 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
           </ul>
         </nav>
         <div className="ms-auto flex items-center gap-control">
-          <span className="inline-flex items-center gap-1 rounded-pill bg-success-soft px-3 py-1 text-label font-bold text-success-foreground">
+          <span className="inline-flex items-center gap-1 rounded-control bg-success-soft px-3 py-1 text-label font-bold text-success-foreground">
             <Leaf aria-hidden="true" className="size-4 shrink-0 fill-current" />
             {marketplace.basilLeaves(balance)}
           </span>

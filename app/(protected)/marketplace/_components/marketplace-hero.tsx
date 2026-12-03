@@ -29,7 +29,6 @@ export const MarketplaceHero: FC<{
         >
           {marketplace.title}
         </h1>
-        <p className="text-muted">{marketplace.subtitle}</p>
         {filters}
       </div>
       {search && <div className="w-full content:max-w-sm">{search}</div>}

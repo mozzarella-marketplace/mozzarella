@@ -26,7 +26,7 @@ const FilterChip: FC<{
       className={`rounded-pill border px-3 py-1 text-caption font-medium transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
         isSelected
           ? "border-primary bg-primary text-primary-foreground"
-          : "border-border bg-background text-muted hover:border-primary hover:text-secondary-foreground"
+          : "border-transparent bg-secondary text-secondary-foreground hover:border-primary"
       }`}
     >
       {children}

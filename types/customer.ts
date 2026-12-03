@@ -1,7 +1,5 @@
 import type { Customer, Tag } from "@/lib/generated/prisma/client";
 
-export type { DifficultyLevel } from "@/lib/generated/prisma/enums";
-
 export type TagSummary = Pick<Tag, "slug" | "label">;
 
 export type CustomerSummary = Pick<
@@ -13,7 +11,6 @@ export type CustomerSummary = Pick<
   | "city"
   | "avatar"
   | "domain"
-  | "difficulty"
   | "rewardCoins"
   | "topic"
   | "summary"

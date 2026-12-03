@@ -56,7 +56,6 @@ export const heMessages = {
     status: "המרקטפלייס פתוח",
     opportunities: (count: number) => `• ${count} הזדמנויות פעילות`,
     title: "לקוחות מחכים לפתרונות שלך",
-    subtitle: "מוצאים בעיה. מדברים עם הלקוח. בונים פתרון.",
     searchLabel: "חיפוש לקוחות",
     searchPlaceholder: "חיפוש לקוח או תחום עניין…",
     filtersLabel: "סינון לפי תחומי עניין",
@@ -64,12 +63,6 @@ export const heMessages = {
     basilLeaves: (count: number) => `${count} עלי בזיליקום`,
     customerByline: (role: string, businessName: string, city: string) =>
       `${role}, ${businessName} • ${city}`,
-    quoted: (text: string) => `״${text}״`,
-    difficulty: {
-      beginner: "מתחילים",
-      intermediate: "מתקדמים",
-      advanced: "מנוסים",
-    },
     talkAction: (name: string) => `לדבר עם ${name}`,
     loading: "הלקוחות נטענים…",
     emptyState: {

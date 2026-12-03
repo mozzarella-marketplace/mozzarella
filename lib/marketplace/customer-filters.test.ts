@@ -16,7 +16,6 @@ const createCustomer = (
   city: "חיפה",
   avatar: "🙂",
   domain: "שירות",
-  difficulty: "beginner",
   rewardCoins: 80,
   topic: "נושא",
   summary: "תיאור",

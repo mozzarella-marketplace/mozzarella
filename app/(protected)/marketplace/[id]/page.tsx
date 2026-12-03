@@ -4,7 +4,6 @@ import { Quote } from "lucide-react";
 import { z } from "zod";
 import { CustomerAvatar } from "@/components/customer-avatar";
 import { CustomerConversation } from "@/components/customer-conversation";
-import { CustomerTags } from "@/components/customer-tags";
 import { ProductTipCard } from "@/components/product-tip-card";
 import { UserStoryWorkspace } from "@/components/user-story-workspace";
 import { getPageUser } from "@/lib/auth/current-user";
@@ -43,22 +42,19 @@ const CustomerPage: FC<{
 
   return (
     <section className="mx-auto flex w-full max-w-content flex-1 flex-col gap-content px-page-inline py-section">
-      <article className="flex flex-col gap-content rounded-panel border border-border bg-background p-content shadow-panel content:p-section md:flex-row md:items-center">
-        <div className="flex min-w-0 flex-col gap-content md:flex-1">
-          <div className="flex items-start gap-control">
-            <CustomerAvatar avatar={customer.avatar} />
-            <div className="flex flex-col gap-1">
-              <h1 className="text-heading font-extrabold">{customer.name}</h1>
-              <p className="text-label text-muted">
-                {marketplace.customerByline(
-                  customer.role,
-                  customer.businessName,
-                  customer.city,
-                )}
-              </p>
-            </div>
+      <article className="flex flex-col gap-control rounded-panel border border-border bg-background p-content shadow-panel md:flex-row md:items-center">
+        <div className="flex min-w-0 items-center gap-control md:flex-1">
+          <CustomerAvatar avatar={customer.avatar} />
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="text-heading font-extrabold">{customer.name}</h1>
+            <p className="text-label text-muted">
+              {marketplace.customerByline(
+                customer.role,
+                customer.businessName,
+                customer.city,
+              )}
+            </p>
           </div>
-          <CustomerTags customer={customer} />
         </div>
         <blockquote className="flex items-start gap-control rounded-panel border border-primary/20 bg-secondary px-content py-control md:w-1/2">
           <Quote aria-hidden className="size-5 shrink-0 text-primary" />
