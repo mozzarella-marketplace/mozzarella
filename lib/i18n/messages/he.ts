@@ -43,6 +43,10 @@ export const heMessages = {
     marketplace: "מרקטפלייס",
     factoryShop: "חנות המפעל",
   },
+  factoryShop: {
+    comingSoon: "בקרוב",
+    headline: "משהו טוב מתבשל כאן",
+  },
   marketplace: {
     status: "המרקטפלייס פתוח",
     opportunities: (count: number) => `• ${count} הזדמנויות פעילות`,
