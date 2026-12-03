@@ -56,6 +56,7 @@ export const heMessages = {
     status: "המרקטפלייס פתוח",
     opportunities: (count: number) => `• ${count} הזדמנויות פעילות`,
     title: "לקוחות מחכים לפתרונות שלך",
+    allCompletedTitle: "כל המשימות הושלמו!",
     searchLabel: "חיפוש לקוחות",
     searchPlaceholder: "חיפוש לקוח או תחום עניין…",
     filtersLabel: "סינון לפי תחומי עניין",
@@ -64,6 +65,9 @@ export const heMessages = {
     customerByline: (role: string, businessName: string, city: string) =>
       `${role}, ${businessName} • ${city}`,
     talkAction: (name: string) => `לדבר עם ${name}`,
+    completed: "הושלם",
+    review: "לצפייה ולמידה",
+    reviewAction: (name: string) => `צפייה במשימה שהושלמה עם ${name}`,
     loading: "הלקוחות נטענים…",
     emptyState: {
       title: "אין כרגע לקוחות זמינים",

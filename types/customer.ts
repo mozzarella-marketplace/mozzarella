@@ -15,3 +15,5 @@ export type CustomerSummary = Pick<
   | "topic"
   | "summary"
 > & { tags: TagSummary[] };
+
+export type MarketplaceCustomer = CustomerSummary & { isCompleted: boolean };

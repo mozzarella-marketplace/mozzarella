@@ -88,6 +88,24 @@ test("combines tag filters with search text", () => {
   );
 });
 
+test("keeps completion status when customers are filtered and shuffled", (context) => {
+  context.mock.method(Math, "random", () => 0);
+  const completed = { ...pool, isCompleted: true };
+  const available = { ...bakery, isCompleted: false };
+
+  const result = filterCustomers(
+    shuffleCustomers([completed, available]),
+    noFilters,
+  );
+  assert.deepEqual(
+    result.map(({ id, isCompleted }) => [id, isCompleted]),
+    [
+      ["bakery", false],
+      ["pool", true],
+    ],
+  );
+});
+
 test("lists each tag once, sorted by label", () => {
   assert.deepEqual(
     getCustomerTags([

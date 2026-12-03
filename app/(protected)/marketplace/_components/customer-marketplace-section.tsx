@@ -24,7 +24,9 @@ export const CustomerMarketplaceSection: FC = async () => {
         <>
           <CustomerMarketplace customers={shuffleCustomers(customers)} />
           <PedagogyBanner
-            avatars={customers.map((customer) => customer.avatar)}
+            avatars={customers
+              .filter((customer) => !customer.isCompleted)
+              .map((customer) => customer.avatar)}
           />
         </>
       )}

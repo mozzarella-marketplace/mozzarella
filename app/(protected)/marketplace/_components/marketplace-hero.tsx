@@ -3,9 +3,10 @@ import { getMessages } from "@/lib/i18n/messages";
 
 export const MarketplaceHero: FC<{
   opportunityCount?: number;
+  allCompleted?: boolean;
   filters?: ReactNode;
   search?: ReactNode;
-}> = ({ opportunityCount, filters, search }) => {
+}> = ({ opportunityCount, allCompleted = false, filters, search }) => {
   const { marketplace } = getMessages();
 
   return (
@@ -27,7 +28,7 @@ export const MarketplaceHero: FC<{
           id="marketplace-title"
           className="text-heading font-extrabold content:text-display"
         >
-          {marketplace.title}
+          {allCompleted ? marketplace.allCompletedTitle : marketplace.title}
         </h1>
         {filters}
       </div>

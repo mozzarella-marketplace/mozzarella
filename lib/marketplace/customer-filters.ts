@@ -5,7 +5,7 @@ export type CustomerFilters = {
   tagSlugs: ReadonlySet<string>;
 };
 
-export const shuffleCustomers = (customers: CustomerSummary[]) => {
+export const shuffleCustomers = <T extends CustomerSummary>(customers: T[]) => {
   const shuffled = [...customers];
 
   for (let index = shuffled.length - 1; index > 0; index--) {
@@ -35,8 +35,8 @@ const matchesTags = (
   tagSlugs: ReadonlySet<string>,
 ) => tagSlugs.size === 0 || customer.tags.some((tag) => tagSlugs.has(tag.slug));
 
-export const filterCustomers = (
-  customers: CustomerSummary[],
+export const filterCustomers = <T extends CustomerSummary>(
+  customers: T[],
   { query, tagSlugs }: CustomerFilters,
 ) => {
   const normalizedQuery = query.trim().toLowerCase();

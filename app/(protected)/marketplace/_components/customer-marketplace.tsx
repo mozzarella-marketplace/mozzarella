@@ -8,7 +8,7 @@ import {
   getCustomerTags,
   shuffleCustomers,
 } from "@/lib/marketplace/customer-filters";
-import type { CustomerSummary } from "@/types/customer";
+import type { MarketplaceCustomer } from "@/types/customer";
 import { CustomerCard } from "./customer-card";
 import { marketplaceGridClassName } from "./marketplace-grid";
 import { MarketplaceHero } from "./marketplace-hero";
@@ -35,9 +35,12 @@ const FilterChip: FC<{
 };
 
 export const CustomerMarketplace: FC<{
-  customers: CustomerSummary[];
+  customers: MarketplaceCustomer[];
 }> = ({ customers }) => {
   const { marketplace } = getMessages();
+  const opportunityCount = customers.filter(
+    (customer) => !customer.isCompleted,
+  ).length;
   const [query, setQuery] = useState("");
   const [customerOrder, setCustomerOrder] = useState<string[] | null>(null);
   const [selectedTagSlugs, setSelectedTagSlugs] = useState<ReadonlySet<string>>(
@@ -82,7 +85,8 @@ export const CustomerMarketplace: FC<{
   return (
     <div className="flex flex-col gap-section">
       <MarketplaceHero
-        opportunityCount={customers.length}
+        opportunityCount={opportunityCount}
+        allCompleted={opportunityCount === 0}
         filters={
           <div
             role="group"

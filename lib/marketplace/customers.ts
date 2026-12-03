@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { logger } from "@/lib/logging/logger";
-import type { CustomerSummary } from "@/types/customer";
+import { SessionStatus } from "@/lib/generated/prisma/enums";
+import type { CustomerSummary, MarketplaceCustomer } from "@/types/customer";
 
 const customerSummarySelection = {
   id: true,
@@ -36,22 +37,34 @@ const toCustomerSummary = ({
 });
 
 const requireCustomerPageUser = async (returnTo: string) => {
-  if (!(await getPageUser(returnTo))) {
+  const user = await getPageUser(returnTo);
+  if (!user) {
     redirect(getLoginUrl(returnTo));
   }
+  return user;
 };
 
-export const getActiveCustomers = async (): Promise<CustomerSummary[]> => {
-  await requireCustomerPageUser("/marketplace");
+export const getActiveCustomers = async (): Promise<MarketplaceCustomer[]> => {
+  const user = await requireCustomerPageUser("/marketplace");
 
   try {
     const customers = await prisma.customer.findMany({
       where: { isActive: true },
-      select: customerSummarySelection,
+      select: {
+        ...customerSummarySelection,
+        sessions: {
+          where: { userId: user.id, status: SessionStatus.success },
+          select: { id: true },
+          take: 1,
+        },
+      },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
 
-    return customers.map(toCustomerSummary);
+    return customers.map(({ sessions, ...customer }) => ({
+      ...toCustomerSummary(customer),
+      isCompleted: sessions.length > 0,
+    }));
   } catch (error) {
     logger.error("Marketplace customer query failed");
     throw error;
