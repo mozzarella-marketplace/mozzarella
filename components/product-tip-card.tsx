@@ -78,32 +78,28 @@ export const ProductTipCard: FC = () => {
 
   return (
     <section
-      aria-labelledby="product-tip-label"
-      className="flex flex-col gap-control rounded-panel border border-primary/30 border-s-4 border-s-primary bg-secondary p-content"
+      aria-label={messages.label}
+      className="flex flex-col gap-control rounded-panel border border-accent/40 border-s-4 border-s-accent bg-accent-soft/50 p-content"
     >
-      <p
-        id="product-tip-label"
-        className="flex items-center gap-2 text-label font-bold text-secondary-foreground"
-      >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-tile bg-primary text-primary-foreground">
-          <Lightbulb aria-hidden className="size-4" />
-        </span>
-        {messages.label}
-      </p>
       <div
         aria-live="polite"
         aria-busy={state.kind === "loading"}
         className="flex flex-col gap-2"
       >
+        <h3 className="flex items-center gap-2 text-title font-bold text-accent-foreground">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-tile bg-accent/50 text-accent-foreground">
+            <Lightbulb aria-hidden className="size-4" />
+          </span>
+          {state.kind === "ready" ? state.tip.title : messages.label}
+        </h3>
         {state.kind === "loading" && (
           <p className="text-muted">{messages.loading}</p>
         )}
         {state.kind === "ready" && (
           <>
-            <h3 className="text-title font-bold">{state.tip.title}</h3>
             <p>{state.tip.body}</p>
             <p className="rounded-control bg-background p-control font-medium">
-              <span className="font-bold text-secondary-foreground">
+              <span className="font-bold text-accent-foreground">
                 {messages.actionLabel}
               </span>{" "}
               {state.tip.action}
