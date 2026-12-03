@@ -9,11 +9,11 @@ const FactoryShopPage: FC = () => {
   return (
     <section className="mx-auto flex w-full max-w-content grow items-center px-page-inline py-section">
       <article
-        className={`${styles.card} relative grid w-full overflow-hidden rounded-panel bg-foreground text-background shadow-floating content:grid-cols-2`}
+        className={`${styles.card} relative grid w-full overflow-hidden rounded-panel border border-border bg-linear-to-bl from-secondary via-background to-accent-soft text-foreground shadow-floating content:grid-cols-2`}
       >
         <div className="relative z-10 flex flex-col items-start justify-center gap-content p-section text-start">
           <span
-            className={`${styles.badge} inline-flex items-center gap-2 rounded-pill border border-accent/40 bg-accent/10 px-4 py-2 text-label font-bold text-accent`}
+            className={`${styles.badge} inline-flex items-center gap-2 rounded-pill border border-accent/40 bg-accent-soft px-4 py-2 text-label font-bold text-accent-foreground`}
           >
             <span
               className="size-2 rounded-pill bg-accent"
@@ -24,7 +24,7 @@ const FactoryShopPage: FC = () => {
           <h1 className={`${styles.heading} font-extrabold`}>
             {navigation.factoryShop}
           </h1>
-          <p className="text-title font-semibold text-accent">
+          <p className="text-title font-semibold text-accent-foreground">
             {factoryShop.headline}
           </p>
         </div>
@@ -44,7 +44,7 @@ const FactoryShopPage: FC = () => {
             <Store className="size-16" strokeWidth={1.5} />
           </div>
           <span
-            className={`${styles.spark} absolute top-10 end-10 flex size-12 items-center justify-center rounded-pill bg-secondary text-secondary-foreground shadow-panel`}
+            className={`${styles.spark} absolute top-10 end-10 flex size-12 items-center justify-center rounded-pill bg-accent-soft text-accent-foreground shadow-panel`}
           >
             <Sparkles className="size-6" />
           </span>
