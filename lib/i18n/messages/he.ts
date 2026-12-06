@@ -44,6 +44,7 @@ export const heMessages = {
   },
   navigation: {
     label: "ניווט ראשי",
+    breadcrumbs: "נתיב ניווט",
     townSquare: "כיכר העיר",
     factoryShop: "חנות המפעל",
   },
