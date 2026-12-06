@@ -141,7 +141,7 @@ export const heMessages = {
       `ספרו ל${customerName} מה תרצו להבין על הבעיה.`,
     placeholder: (customerName: string) => `כתבו הודעה ל${customerName}...`,
     inputLabel: "הודעה ללקוח",
-    aiDisclaimer: "בינה מלאכותית עלולה לטעות — בדיוק כמו בני אדם.",
+    aiDisclaimer: "בינה מלאכותית עלולה לטעות — כמעט כמו בני אדם.",
     send: "שליחה",
     sending: "שולחים...",
     waiting: "הלקוח חושב...",

@@ -88,12 +88,16 @@ export const CustomerWorkspace: FC<{
             </Link>
           </div>
         ) : (
-          <blockquote className="relative flex items-center rounded-panel border border-primary/20 bg-secondary px-content py-control md:w-1/2">
+          <blockquote className="relative flex items-center rounded-panel border border-primary/20 bg-background-subtle px-content py-control md:w-1/2">
             <Quote
               aria-hidden
               className="absolute -top-2 -start-2 size-5 text-primary"
             />
-            <p className="grow">{customer.summary}</p>
+            <p className="grow text-center">{customer.summary}</p>
+            <Quote
+              aria-hidden
+              className="absolute -bottom-2 -end-2 size-5 rotate-180 text-primary"
+            />
           </blockquote>
         )}
       </article>
