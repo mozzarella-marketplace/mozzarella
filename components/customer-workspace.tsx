@@ -40,7 +40,7 @@ export const CustomerWorkspace: FC<{
   }, [completionReward]);
 
   return (
-    <section className="mx-auto flex w-full max-w-content flex-1 flex-col gap-content px-page-inline pt-content pb-section">
+    <section className="mx-auto flex w-full max-w-content flex-1 flex-col gap-content px-page-inline pt-2 pb-section">
       <div className="flex shrink-0 flex-col gap-1">
         <nav aria-label={navigation.breadcrumbs}>
           <ol className="flex min-h-10 min-w-0 flex-wrap items-center gap-2 text-label">
