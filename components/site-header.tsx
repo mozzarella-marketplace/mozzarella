@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Leaf } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
 import { LogoutButton } from "./logout-button";
-import { HeaderLogo } from "./header-logo";
+import { BrandLogo } from "./brand-logo";
 
 export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
   const { navigation, townSquare } = getMessages();
@@ -25,7 +25,10 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1fr)_auto] items-center gap-x-control gap-y-control px-page-inline py-control content:grid-cols-[1fr_auto_1fr] content:gap-x-section">
-        <HeaderLogo />
+        <BrandLogo
+          href="/town-square"
+          className="col-start-1 row-start-1 w-28 min-[24rem]:w-32 content:w-40"
+        />
         <nav
           aria-label={navigation.label}
           className="col-span-full row-start-2 w-full max-w-md justify-self-center content:col-span-1 content:col-start-2 content:row-start-1 content:w-auto"

@@ -1,13 +1,9 @@
 import { LoginForm } from "@/components/forms/login-form";
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand-logo";
 import { redirect } from "next/navigation";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getReturnTo } from "@/lib/auth/return-to";
-import { defaultLocale } from "@/consts/locales";
-import { getMessages } from "@/lib/i18n/messages";
 import type { FC } from "react";
-
-const messages = getMessages(defaultLocale).login;
 
 const LoginPage: FC<{
   searchParams: Promise<{ returnTo?: string | string[] }>;
@@ -25,17 +21,7 @@ const LoginPage: FC<{
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-section bg-background-subtle px-page-inline py-section text-center">
       <header className="flex flex-col items-center">
-        <div className="w-64">
-          <Image
-            src="/logo-horizontal.svg"
-            alt={messages.brandName}
-            width={984}
-            height={244}
-            sizes="256px"
-            priority
-            className="h-auto w-full"
-          />
-        </div>
+        <BrandLogo className="w-64 cursor-default" priority />
       </header>
 
       <section className="relative flex w-full max-w-lg flex-col items-center">

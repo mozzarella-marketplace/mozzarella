@@ -1,13 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FC } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FC,
+  type HTMLAttributes,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getMessages } from "@/lib/i18n/messages";
 import { CheeseLogo } from "./cheese-logo";
-import styles from "./header-logo.module.css";
+import styles from "./brand-logo.module.css";
 
-export const HeaderLogo: FC = () => {
+export const BrandLogo: FC<{
+  href?: string;
+  className: string;
+  priority?: boolean;
+}> = ({ href, className, priority = false }) => {
   const { app } = getMessages();
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suppressClick = useRef(false);
@@ -53,44 +64,48 @@ export const HeaderLogo: FC = () => {
     };
   }, [cancelHold]);
 
-  return (
-    <Link
-      href="/town-square"
-      aria-label={app.title}
-      draggable={false}
-      className={`${styles.logo} relative col-start-1 row-start-1 w-28 shrink-0 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-[24rem]:w-32 content:w-40`}
-      data-cheese-pull={animating}
-      onPointerDown={(event) => {
-        if (event.pointerType !== "mouse" || event.button !== 0) return;
-        suppressClick.current = false;
-        startHold();
-      }}
-      onPointerUp={cancelHold}
-      onPointerLeave={cancelHold}
-      onPointerCancel={cancelHold}
-      onBlur={cancelHold}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") suppressClick.current = false;
-        if (event.key !== " ") return;
+  const controlProps: HTMLAttributes<HTMLElement> & {
+    "data-cheese-pull": boolean;
+  } = {
+    "aria-label": app.title,
+    draggable: false,
+    className: `${styles.logo} relative block shrink-0 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${className}`,
+    "data-cheese-pull": animating,
+    onPointerDown: (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      suppressClick.current = false;
+      startHold();
+    },
+    onPointerUp: cancelHold,
+    onPointerLeave: cancelHold,
+    onPointerCancel: cancelHold,
+    onBlur: cancelHold,
+    onKeyDown: (event) => {
+      if (event.key === "Enter") suppressClick.current = false;
+      if (event.key !== " ") return;
+      event.preventDefault();
+      if (!event.repeat) startHold();
+    },
+    onKeyUp: (event) => {
+      if (event.key === " ") {
         event.preventDefault();
-        if (!event.repeat) startHold();
-      }}
-      onKeyUp={(event) => {
-        if (event.key === " ") {
-          event.preventDefault();
-          cancelHold();
-        }
-      }}
-      onClick={(event) => {
-        if (suppressClick.current) event.preventDefault();
-      }}
-    >
+        cancelHold();
+      }
+    },
+    onClick: (event) => {
+      if (suppressClick.current) event.preventDefault();
+    },
+  };
+
+  const artwork = (
+    <>
       <Image
         src="/logo-horizontal.svg"
         alt=""
         width={984}
         height={244}
         sizes="192px"
+        priority={priority}
         draggable={false}
         className={`${styles.wordmark} h-auto w-full`}
       />
@@ -100,6 +115,16 @@ export const HeaderLogo: FC = () => {
       >
         <CheeseLogo viewBox="0 0 320 212" />
       </span>
+    </>
+  );
+
+  return href ? (
+    <Link href={href} {...controlProps}>
+      {artwork}
     </Link>
+  ) : (
+    <button type="button" {...controlProps}>
+      {artwork}
+    </button>
   );
 };

@@ -14,7 +14,6 @@ export const heMessages = {
     },
   },
   login: {
-    brandName: "מוצרלה",
     form: {
       classCode: "קוד כיתה",
       codeLengthHint: "4 תווים",
