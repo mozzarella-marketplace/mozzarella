@@ -1,15 +1,15 @@
 "use client";
 
 import type { FC } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Leaf } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
 import { LogoutButton } from "./logout-button";
+import { HeaderLogo } from "./header-logo";
 
 export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
-  const { app, navigation, townSquare } = getMessages();
+  const { navigation, townSquare } = getMessages();
   const pathname = usePathname();
   const isActivePath = (path: string) =>
     pathname === path || pathname.startsWith(`${path}/`);
@@ -25,19 +25,7 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1fr)_auto] items-center gap-x-control gap-y-control px-page-inline py-control content:grid-cols-[1fr_auto_1fr] content:gap-x-section">
-        <Link
-          href="/town-square"
-          className="col-start-1 row-start-1 w-28 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-[24rem]:w-32 content:w-40"
-        >
-          <Image
-            src="/logo-horizontal.svg"
-            alt={app.title}
-            width={984}
-            height={244}
-            sizes="192px"
-            className="h-auto w-full"
-          />
-        </Link>
+        <HeaderLogo />
         <nav
           aria-label={navigation.label}
           className="col-span-full row-start-2 w-full max-w-md justify-self-center content:col-span-1 content:col-start-2 content:row-start-1 content:w-auto"

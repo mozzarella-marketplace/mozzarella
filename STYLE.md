@@ -76,10 +76,10 @@ This document defines Mozzarella's permanent frontend conventions. Product scree
 
 ## Brand assets
 
-- Use `public/logo-horizontal.svg` in the navigation header and `public/logo-vertical.svg` on the login page. These transparent SVGs contain outlined lettering, so the logos do not depend on installed fonts.
+- Use `public/logo-horizontal.svg` in the navigation header and `public/logo-vertical.svg` on the login page. The header pairs the horizontal asset's wordmark with the shared `CheeseLogo` symbol at its original coordinates, so the symbol can animate independently. These transparent SVGs contain outlined lettering, so the logos do not depend on installed fonts.
 - Brand artwork uses deep navy `#0F172A`, cheese yellow `#FBBF24`, and orange `#F97316`. These asset colors do not change the application theme tokens.
 - `public/favicon.svg` is a simplified symbol on a white rounded square. Browser metadata also provides PNG exports at 16, 32, 48, 192, and 512 pixels; `public/favicon.png` is the 512-pixel export. `public/apple-touch-icon.png` is the 180-pixel Apple home-screen icon. Regenerate PNGs from the SVG when changing the icon.
-- Preserve each logo's aspect ratio and show the complete artwork without clipping or stretching.
+- Preserve each logo's aspect ratio and show the complete artwork without clipping or stretching, except for the intentional cheese pull in the intro and header long-hold easter egg. The wordmark never stretches; reduced-motion preferences disable the easter egg.
 - The horizontal Hebrew logo places the cheese-brace symbol on the right and the wordmark on the left; never mirror the lettering.
 
 ## Visual direction

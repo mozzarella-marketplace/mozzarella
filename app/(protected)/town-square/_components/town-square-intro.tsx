@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FC } from "react";
 import { ArrowLeft, Pause, Play } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
 import type { createIntroAnimation } from "./town-square-intro-animation";
-import { TownSquareIntroLogo } from "./town-square-intro-logo";
+import { CheeseLogo } from "@/components/cheese-logo";
 import {
   IntroConversationScene,
   IntroDiscoveryScene,
@@ -171,7 +171,7 @@ export const TownSquareIntro: FC = () => {
       <div className={styles.topbar}>
         <div className={styles.brand}>
           <div className={styles.brandMark} data-intro-logo>
-            <TownSquareIntroLogo />
+            <CheeseLogo />
           </div>
           <span className={styles.eyebrow}>{intro.label}</span>
         </div>
