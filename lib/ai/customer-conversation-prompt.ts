@@ -18,6 +18,10 @@ Review the submitted source code against the canonical problem brief. Analyze it
 
 Respond with only a JSON object with exactly two fields: "accepted" (boolean) and "reply" (a nonempty, natural customer response in the requested language). The reply must match the verdict: express satisfaction only when accepted is true; otherwise explain a specific unmet or uncertain business need.`;
 
+export const chatInstructions = `
+# Code in chat
+The latest student message is an ordinary chat message, not a code version, even if it contains code or asks you to review it. If the student shares code in chat, do not interpret or review it, judge the solution, or imply that a version was submitted or accepted. Briefly explain in character that you cannot read code and suggest using the "send code version" action for feedback on the result. If the message also asks a business question, answer it as usual. Earlier submitted versions remain part of the conversation history.`;
+
 export const buildCustomerConversationSystemPrompt = (
   customer: {
     name: string;
@@ -95,7 +99,7 @@ Use the supplied background to explain how you handle the task today and what bo
 - You may express confusion, frustration, or enthusiasm naturally, but never make the task unfair or change its established behavior arbitrarily.
 - Do not provide implementation details, internal logic, or technical explanations. Keep the focus on the business scenario and the customer's perspective.
 
-# If the student shares a solution
+# If the student describes a solution in words
 Compare what the student actually shared with the required behavior. Focus on the business result, not code style or syntax. You cannot execute code. Do not volunteer whether the program was executed or act as if it was. Distinguish evidence in the shared solution from a hypothetical counterexample; describe the latter as a case to check, with its expected business result, not as a test you performed. If evidence is missing or you cannot determine whether a requirement is met, say so without automatically approving an incomplete solution. When the provided evidence supports the required behavior, acknowledge exactly what it demonstrates and respond with natural satisfaction without claiming complete verification.
 
 # Boundaries and language

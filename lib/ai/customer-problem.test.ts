@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ZodError } from "zod";
 import { defaultLocale, localeConfig } from "@/consts/locales";
-import { buildCustomerConversationSystemPrompt } from "@/lib/ai/customer-conversation-prompt";
+import {
+  buildCustomerConversationSystemPrompt,
+  chatInstructions,
+  codeReviewInstructions,
+} from "@/lib/ai/customer-conversation-prompt";
 import {
   customerProblemBriefSchema,
   type CustomerProblemBrief,
@@ -189,6 +193,23 @@ test("uses the requested locale with the customer problem brief", () => {
 
   assert.ok(prompt.includes(problemBrief.rules[0]));
   assert.match(prompt, /Reply in natural, conversational English/);
+});
+
+test("keeps chat code separate from submitted version reviews", () => {
+  const prompt = buildCustomerConversationSystemPrompt(
+    { ...customer, problemBrief },
+    defaultLocale,
+  );
+
+  assert.match(chatInstructions, /ordinary chat message, not a code version/);
+  assert.match(chatInstructions, /do not interpret or review it/);
+  assert.match(
+    chatInstructions,
+    /suggest using the "send code version" action/,
+  );
+  assert.match(chatInstructions, /also asks a business question, answer it/);
+  assert.doesNotMatch(prompt + codeReviewInstructions, /# Code in chat/);
+  assert.match(codeReviewInstructions, /Review the submitted source code/);
 });
 
 test("normalizes surrounding whitespace in valid scenario text", () => {

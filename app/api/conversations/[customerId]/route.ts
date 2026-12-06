@@ -2,7 +2,10 @@ import { z } from "zod";
 import { ConversationRole, SessionStatus } from "@/lib/generated/prisma/enums";
 import { requireAuth, AuthError } from "@/lib/auth/current-user";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
-import { buildCustomerConversationSystemPrompt } from "@/lib/ai/customer-conversation-prompt";
+import {
+  buildCustomerConversationSystemPrompt,
+  chatInstructions,
+} from "@/lib/ai/customer-conversation-prompt";
 import { buildConversationHistory } from "@/lib/ai/conversation-history";
 import { conversationProvider } from "@/lib/ai/conversation-provider";
 import {
@@ -87,7 +90,9 @@ export const POST = async (
     const { history, codeVersions } = await getRecentConversation(sessionId);
 
     const result = await conversationProvider.generateReply({
-      system: buildCustomerConversationSystemPrompt(customer, defaultLocale),
+      system:
+        buildCustomerConversationSystemPrompt(customer, defaultLocale) +
+        chatInstructions,
       messages: [
         ...buildConversationHistory(history, codeVersions),
         { role: ConversationRole.user, content: parsedInput.data.message },
