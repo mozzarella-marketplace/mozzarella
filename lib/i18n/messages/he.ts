@@ -88,7 +88,7 @@ export const heMessages = {
       pause: "השהיית האנימציה",
       resume: "המשך האנימציה",
       continue: "בואו נכיר לקוחות",
-      customerName: "נועה",
+      customerName: "ליבי",
       customerRole: "בעלת פיצרייה",
       developerName: "אתם",
       developerRole: "המפתחים",
@@ -113,7 +113,7 @@ export const heMessages = {
         },
         {
           label: "פותרים",
-          title: "עכשיו לקוד יש משמעות.",
+          title: "עכשיו הקוד מספק ערך.",
           description: "הופכים את מה שהבנתם לפתרון שעובד.",
         },
       ],
