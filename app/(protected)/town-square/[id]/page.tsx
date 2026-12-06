@@ -6,7 +6,7 @@ import { ProductTipCard } from "@/components/product-tip-card";
 import { UserStoryWorkspace } from "@/components/user-story-workspace";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
-import { getActiveCustomer } from "@/lib/marketplace/customers";
+import { getActiveCustomer } from "@/lib/town-square/customers";
 import { getSessionWorkspace } from "@/lib/session/session";
 
 const CustomerPage: FC<{
@@ -19,7 +19,7 @@ const CustomerPage: FC<{
     notFound();
   }
 
-  const returnTo = `/marketplace/${parsedCustomerId.data}`;
+  const returnTo = `/town-square/${parsedCustomerId.data}`;
   const user = await getPageUser(returnTo);
 
   if (!user) {

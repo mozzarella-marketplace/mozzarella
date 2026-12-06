@@ -250,7 +250,7 @@ const setup = async () => {
 
   logger.info("Applying application database migrations");
   await runCommand("npm", ["run", "db:deploy"]);
-  logger.info("Seeding marketplace customers");
+  logger.info("Seeding town-square customers");
   await runCommand("npm", ["run", "db:seed"]);
   const { prisma } = await import("../prisma/prisma");
 

@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useRef, useState, type FC } from "react";
 import { ArrowLeft, Pause, Play } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
-import type { createIntroAnimation } from "./marketplace-intro-animation";
-import { MarketplaceIntroLogo } from "./marketplace-intro-logo";
+import type { createIntroAnimation } from "./town-square-intro-animation";
+import { TownSquareIntroLogo } from "./town-square-intro-logo";
 import {
   IntroConversationScene,
   IntroDiscoveryScene,
   IntroSolutionScene,
-} from "./marketplace-intro-scenes";
-import styles from "./marketplace-intro.module.css";
+} from "./town-square-intro-scenes";
+import styles from "./town-square-intro.module.css";
 
 const introStorageKey = "mozzarella:welcome:v1";
 let dismissedInSession = false;
@@ -46,8 +46,8 @@ const IntroCaption: FC<{ title: string; description: string }> = ({
   );
 };
 
-export const MarketplaceIntro: FC = () => {
-  const { intro } = getMessages().marketplace;
+export const TownSquareIntro: FC = () => {
+  const { intro } = getMessages().townSquare;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const animationRef = useRef<ReturnType<typeof createIntroAnimation> | null>(
     null,
@@ -86,7 +86,7 @@ export const MarketplaceIntro: FC = () => {
     try {
       if (window.localStorage.getItem(introStorageKey) === "true") return;
     } catch {
-      // Storage restrictions must never prevent access to the marketplace.
+      // Storage restrictions must never prevent access to the town square.
     }
 
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -123,7 +123,7 @@ export const MarketplaceIntro: FC = () => {
     let cancelled = false;
 
     // Returning visitors never need to download the animation engine.
-    void import("./marketplace-intro-animation")
+    void import("./town-square-intro-animation")
       .then(({ createIntroAnimation }) => {
         if (cancelled) return;
         const animation = createIntroAnimation(dialog, {
@@ -171,7 +171,7 @@ export const MarketplaceIntro: FC = () => {
       <div className={styles.topbar}>
         <div className={styles.brand}>
           <div className={styles.brandMark} data-intro-logo>
-            <MarketplaceIntroLogo />
+            <TownSquareIntroLogo />
           </div>
           <span className={styles.eyebrow}>{intro.label}</span>
         </div>

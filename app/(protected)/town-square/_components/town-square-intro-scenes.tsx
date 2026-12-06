@@ -1,10 +1,10 @@
 import type { FC } from "react";
 import { Check, CodeXml, Lightbulb, Pizza, Sparkles } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
-import styles from "./marketplace-intro.module.css";
+import styles from "./town-square-intro.module.css";
 
 export const IntroConversationScene: FC = () => {
-  const { intro } = getMessages().marketplace;
+  const { intro } = getMessages().townSquare;
 
   return (
     <div className={styles.chatStage} aria-hidden="true">
@@ -52,7 +52,7 @@ export const IntroConversationScene: FC = () => {
 };
 
 export const IntroDiscoveryScene: FC = () => {
-  const { intro } = getMessages().marketplace;
+  const { intro } = getMessages().townSquare;
 
   return (
     <div className={styles.artStage} aria-hidden="true">
@@ -75,7 +75,7 @@ export const IntroDiscoveryScene: FC = () => {
 };
 
 export const IntroSolutionScene: FC = () => {
-  const { intro } = getMessages().marketplace;
+  const { intro } = getMessages().townSquare;
 
   return (
     <div className={styles.artStage} aria-hidden="true">

@@ -16,4 +16,4 @@ export type CustomerSummary = Pick<
   | "summary"
 > & { tags: TagSummary[] };
 
-export type MarketplaceCustomer = CustomerSummary & { isCompleted: boolean };
+export type TownSquareCustomer = CustomerSummary & { isCompleted: boolean };

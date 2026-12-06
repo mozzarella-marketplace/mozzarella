@@ -3,14 +3,14 @@ import { ArrowRight, BookOpen, CircleCheck, Leaf, Quote } from "lucide-react";
 import Link from "next/link";
 import { CustomerAvatar } from "@/components/customer-avatar";
 import { getMessages } from "@/lib/i18n/messages";
-import type { MarketplaceCustomer } from "@/types/customer";
+import type { TownSquareCustomer } from "@/types/customer";
 
 const goldRewardThreshold = 150;
 
-export const CustomerCard: FC<{ customer: MarketplaceCustomer }> = ({
+export const CustomerCard: FC<{ customer: TownSquareCustomer }> = ({
   customer,
 }) => {
-  const { marketplace } = getMessages();
+  const { townSquare } = getMessages();
   const isGoldReward = customer.rewardCoins >= goldRewardThreshold;
   const completedTextColor = isGoldReward
     ? "text-reward-foreground"
@@ -18,11 +18,11 @@ export const CustomerCard: FC<{ customer: MarketplaceCustomer }> = ({
   return (
     <article className="flex w-full">
       <Link
-        href={`/marketplace/${customer.id}`}
+        href={`/town-square/${customer.id}`}
         aria-label={
           customer.isCompleted
-            ? marketplace.reviewAction(customer.name, customer.rewardCoins)
-            : marketplace.talkAction(customer.name)
+            ? townSquare.reviewAction(customer.name, customer.rewardCoins)
+            : townSquare.talkAction(customer.name)
         }
         className={`flex w-full flex-col gap-content rounded-panel border p-content shadow-panel transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
           customer.isCompleted
@@ -38,7 +38,7 @@ export const CustomerCard: FC<{ customer: MarketplaceCustomer }> = ({
             <div className="flex min-w-0 flex-col gap-1">
               <h2 className="text-title font-bold">{customer.name}</h2>
               <p className="text-label font-medium text-foreground">
-                {marketplace.customerByline(
+                {townSquare.customerByline(
                   customer.role,
                   customer.businessName,
                   customer.city,
@@ -51,7 +51,7 @@ export const CustomerCard: FC<{ customer: MarketplaceCustomer }> = ({
               className={`inline-flex shrink-0 items-center gap-1 rounded-pill bg-background px-3 py-1 text-label font-bold ${completedTextColor}`}
             >
               <CircleCheck aria-hidden className="size-4" />
-              {marketplace.completed}
+              {townSquare.completed}
             </p>
           ) : (
             <p
@@ -79,10 +79,10 @@ export const CustomerCard: FC<{ customer: MarketplaceCustomer }> = ({
             <Leaf aria-hidden className="size-5 shrink-0 fill-current" />
             <div>
               <p className="text-label font-medium">
-                {marketplace.missionReward}
+                {townSquare.missionReward}
               </p>
               <p className="font-bold">
-                {marketplace.basilLeaves(customer.rewardCoins)}
+                {townSquare.basilLeaves(customer.rewardCoins)}
               </p>
             </div>
           </div>
@@ -110,7 +110,7 @@ export const CustomerCard: FC<{ customer: MarketplaceCustomer }> = ({
               className={`inline-flex items-center gap-1 text-label font-bold ${completedTextColor}`}
             >
               <BookOpen aria-hidden className="size-4" />
-              {marketplace.review}
+              {townSquare.review}
               <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
             </span>
           ) : (

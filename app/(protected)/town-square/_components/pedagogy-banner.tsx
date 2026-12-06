@@ -5,7 +5,7 @@ import { getMessages } from "@/lib/i18n/messages";
 const visibleAvatarCount = 4;
 
 export const PedagogyBanner: FC<{ avatars: string[] }> = ({ avatars }) => {
-  const { marketplace } = getMessages();
+  const { townSquare } = getMessages();
 
   return (
     <aside
@@ -21,10 +21,10 @@ export const PedagogyBanner: FC<{ avatars: string[] }> = ({ avatars }) => {
             id="pedagogy-label"
             className="text-title font-bold content:text-heading"
           >
-            {marketplace.pedagogy.quote}
+            {townSquare.pedagogy.quote}
           </blockquote>
           <figcaption className="text-label text-muted">
-            {marketplace.pedagogy.attribution}
+            {townSquare.pedagogy.attribution}
           </figcaption>
         </figure>
       </div>
@@ -40,7 +40,7 @@ export const PedagogyBanner: FC<{ avatars: string[] }> = ({ avatars }) => {
           ))}
         </ul>
         <p className="text-label font-medium text-muted">
-          {marketplace.pedagogy.waitingCount(avatars.length)}
+          {townSquare.pedagogy.waitingCount(avatars.length)}
         </p>
       </div>
     </aside>

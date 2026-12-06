@@ -10,7 +10,7 @@ export const heMessages = {
     notFound: {
       title: "העמוד לא נמצא",
       description: "נראה שהעמוד שחיפשת לא קיים או הועבר למקום אחר.",
-      backToMarketplace: "חזרה למרקטפלייס",
+      backToTownSquare: "חזרה לכיכר העיר",
     },
   },
   login: {
@@ -19,7 +19,7 @@ export const heMessages = {
       classCode: "קוד כיתה",
       codeLengthHint: "4 תווים",
       studentCode: "קוד תלמיד",
-      submit: "למרקטפלייס",
+      submit: "לכיכר העיר",
       submitting: "מתחברים...",
     },
     validation: {
@@ -45,15 +45,15 @@ export const heMessages = {
   },
   navigation: {
     label: "ניווט ראשי",
-    marketplace: "מרקטפלייס",
+    townSquare: "כיכר העיר",
     factoryShop: "חנות המפעל",
   },
   factoryShop: {
     comingSoon: "בקרוב",
     headline: "משהו טוב מתבשל כאן",
   },
-  marketplace: {
-    status: "המרקטפלייס פתוח",
+  townSquare: {
+    status: "השוק פתוח למסחר",
     opportunities: (count: number) => `• ${count} הזדמנויות רלוונטיות`,
     title: "לקוחות מחכים לפתרונות שלך",
     allCompletedTitle: "כל המשימות הושלמו!",

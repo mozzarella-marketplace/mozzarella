@@ -1,28 +1,28 @@
 import type { FC } from "react";
 import { connection } from "next/server";
-import { shuffleCustomers } from "@/lib/marketplace/customer-filters";
-import { getActiveCustomers } from "@/lib/marketplace/customers";
+import { shuffleCustomers } from "@/lib/town-square/customer-filters";
+import { getActiveCustomers } from "@/lib/town-square/customers";
 import { CustomerEmptyState } from "./customer-empty-state";
-import { CustomerMarketplace } from "./customer-marketplace";
-import { MarketplaceHero } from "./marketplace-hero";
+import { TownSquare } from "./town-square";
+import { TownSquareHero } from "./town-square-hero";
 import { PedagogyBanner } from "./pedagogy-banner";
-import { MarketplaceIntro } from "./marketplace-intro";
+import { TownSquareIntro } from "./town-square-intro";
 
-export const CustomerMarketplaceSection: FC = async () => {
+export const TownSquareSection: FC = async () => {
   await connection();
   const customers = await getActiveCustomers();
 
   return (
     <div className="flex flex-col gap-section">
-      <MarketplaceIntro />
+      <TownSquareIntro />
       {customers.length === 0 ? (
         <>
-          <MarketplaceHero opportunityCount={0} />
+          <TownSquareHero opportunityCount={0} />
           <CustomerEmptyState />
         </>
       ) : (
         <>
-          <CustomerMarketplace customers={shuffleCustomers(customers)} />
+          <TownSquare customers={shuffleCustomers(customers)} />
           <PedagogyBanner
             avatars={customers
               .filter((customer) => !customer.isCompleted)

@@ -1,7 +1,7 @@
 import { useId, type FC } from "react";
 
 // The original symbol from public/logo-horizontal.svg, grouped for the cheese pull.
-export const MarketplaceIntroLogo: FC = () => {
+export const TownSquareIntroLogo: FC = () => {
   const gradientId = useId();
 
   return (

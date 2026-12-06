@@ -5,7 +5,7 @@ import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { logger } from "@/lib/logging/logger";
 import { SessionStatus } from "@/lib/generated/prisma/enums";
-import type { CustomerSummary, MarketplaceCustomer } from "@/types/customer";
+import type { CustomerSummary, TownSquareCustomer } from "@/types/customer";
 
 const customerSummarySelection = {
   id: true,
@@ -44,8 +44,8 @@ const requireCustomerPageUser = async (returnTo: string) => {
   return user;
 };
 
-export const getActiveCustomers = async (): Promise<MarketplaceCustomer[]> => {
-  const user = await requireCustomerPageUser("/marketplace");
+export const getActiveCustomers = async (): Promise<TownSquareCustomer[]> => {
+  const user = await requireCustomerPageUser("/town-square");
 
   try {
     const customers = await prisma.customer.findMany({
@@ -66,7 +66,7 @@ export const getActiveCustomers = async (): Promise<MarketplaceCustomer[]> => {
       isCompleted: sessions.length > 0,
     }));
   } catch (error) {
-    logger.error("Marketplace customer query failed");
+    logger.error("Town square customer query failed");
     throw error;
   }
 };
@@ -74,7 +74,7 @@ export const getActiveCustomers = async (): Promise<MarketplaceCustomer[]> => {
 export const getActiveCustomer = async (
   customerId: string,
 ): Promise<CustomerSummary | null> => {
-  await requireCustomerPageUser(`/marketplace/${customerId}`);
+  await requireCustomerPageUser(`/town-square/${customerId}`);
 
   try {
     const customer = await prisma.customer.findFirst({
@@ -84,7 +84,7 @@ export const getActiveCustomer = async (
 
     return customer && toCustomerSummary(customer);
   } catch (error) {
-    logger.error("Marketplace customer detail query failed");
+    logger.error("Town square customer detail query failed");
     throw error;
   }
 };

@@ -15,7 +15,7 @@ This document defines Mozzarella's permanent frontend conventions. Product scree
 - Translation resources live in `lib/i18n/messages/`, with one typed module per locale, such as `he.ts`.
 - Locale metadata and text direction live in `consts/locales.ts`, with the shared locale types in `types/locale.ts`. Hebrew (`he`) is the current default and primary locale; English (`en`) is architecturally supported as a left-to-right locale and receives a message catalog when it becomes an active product locale.
 - Access messages through the i18n helpers. Keep translation lookup separate from components, routes, and application or business logic.
-- Organize message objects by namespace and feature. Use concise, stable lower-case keys such as `app.title` or `marketplace.emptyState.title`; do not use translated sentences as keys.
+- Organize message objects by namespace and feature. Use concise, stable lower-case keys such as `app.title` or `townSquare.emptyState.title`; do not use translated sentences as keys.
 - To add a user-facing string, add its key to the relevant locale resource first, then consume the translated value from the component. Never add a user-facing literal directly to a component, metadata object, error, label, or status.
 - To add a language, add its locale and direction to `consts/locales.ts`, create its resource module under `lib/i18n/messages/`, register it with the message loader, and verify formatting, fallback behavior, and mixed-direction content.
 - The message loader currently falls back to the default Hebrew catalog when a configured locale has no catalog. Do not expose a locale to users until its required messages are translated.
@@ -84,7 +84,7 @@ This document defines Mozzarella's permanent frontend conventions. Product scree
 
 ## Visual direction
 
-Mozzarella should feel like a modern learning marketplace: curious, welcoming, and grounded in real-world work. Product screens should make choosing a problem feel inviting while keeping the student's thinking and progress central. Prefer clear surfaces, purposeful color, strong hierarchy, and small moments of warmth over gamification-heavy decoration or a generic dashboard aesthetic.
+Mozzarella should feel like a modern learning town square: curious, welcoming, and grounded in real-world work. Product screens should make choosing a problem feel inviting while keeping the student's thinking and progress central. Prefer clear surfaces, purposeful color, strong hierarchy, and small moments of warmth over gamification-heavy decoration or a generic dashboard aesthetic.
 
 ## Component conventions
 

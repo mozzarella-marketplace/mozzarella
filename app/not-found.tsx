@@ -12,10 +12,10 @@ const NotFound: FC = () => (
     code="404"
   >
     <Link
-      href="/marketplace"
+      href="/town-square"
       className="rounded-control bg-primary px-content py-control font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
     >
-      {messages.backToMarketplace}
+      {messages.backToTownSquare}
     </Link>
   </StatusPage>
 );

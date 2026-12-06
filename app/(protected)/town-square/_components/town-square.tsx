@@ -7,11 +7,11 @@ import {
   filterCustomers,
   getCustomerTags,
   shuffleCustomers,
-} from "@/lib/marketplace/customer-filters";
-import type { MarketplaceCustomer } from "@/types/customer";
+} from "@/lib/town-square/customer-filters";
+import type { TownSquareCustomer } from "@/types/customer";
 import { CustomerCard } from "./customer-card";
-import { marketplaceGridClassName } from "./marketplace-grid";
-import { MarketplaceHero } from "./marketplace-hero";
+import { townSquareGridClassName } from "./town-square-grid";
+import { TownSquareHero } from "./town-square-hero";
 
 const FilterChip: FC<{
   isSelected: boolean;
@@ -34,10 +34,10 @@ const FilterChip: FC<{
   );
 };
 
-export const CustomerMarketplace: FC<{
-  customers: MarketplaceCustomer[];
+export const TownSquare: FC<{
+  customers: TownSquareCustomer[];
 }> = ({ customers }) => {
-  const { marketplace } = getMessages();
+  const { townSquare } = getMessages();
   const opportunityCount = customers.filter(
     (customer) => !customer.isCompleted,
   ).length;
@@ -84,13 +84,13 @@ export const CustomerMarketplace: FC<{
 
   return (
     <div className="flex flex-col gap-section">
-      <MarketplaceHero
+      <TownSquareHero
         opportunityCount={opportunityCount}
         allCompleted={opportunityCount === 0}
         filters={
           <div
             role="group"
-            aria-label={marketplace.filtersLabel}
+            aria-label={townSquare.filtersLabel}
             className="flex flex-wrap gap-2 pt-2"
           >
             <FilterChip
@@ -100,7 +100,7 @@ export const CustomerMarketplace: FC<{
                 setSelectedTagSlugs(new Set());
               }}
             >
-              {marketplace.allFilter(customers.length)}
+              {townSquare.allFilter(customers.length)}
             </FilterChip>
             {tags.map((tag) => (
               <FilterChip
@@ -116,7 +116,7 @@ export const CustomerMarketplace: FC<{
         search={
           <div className="relative">
             <label htmlFor="customer-search" className="sr-only">
-              {marketplace.searchLabel}
+              {townSquare.searchLabel}
             </label>
             <Search
               aria-hidden="true"
@@ -130,7 +130,7 @@ export const CustomerMarketplace: FC<{
                 reshuffle();
                 setQuery(event.target.value);
               }}
-              placeholder={marketplace.searchPlaceholder}
+              placeholder={townSquare.searchPlaceholder}
               className="w-full rounded-tile border border-border bg-background py-control ps-11 pe-content text-label shadow-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             />
           </div>
@@ -141,15 +141,13 @@ export const CustomerMarketplace: FC<{
           role="status"
           className="flex flex-col items-center gap-control rounded-panel border border-dashed border-border bg-background px-content py-section text-center"
         >
-          <h2 className="font-semibold">
-            {marketplace.searchEmptyState.title}
-          </h2>
+          <h2 className="font-semibold">{townSquare.searchEmptyState.title}</h2>
           <p className="text-muted">
-            {marketplace.searchEmptyState.description}
+            {townSquare.searchEmptyState.description}
           </p>
         </div>
       ) : (
-        <ul className={marketplaceGridClassName}>
+        <ul className={townSquareGridClassName}>
           {visibleCustomers.map((customer) => (
             <li key={customer.id} className="flex">
               <CustomerCard customer={customer} />

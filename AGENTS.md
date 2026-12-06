@@ -126,7 +126,7 @@ API routes belong under `app/api/` when a feature requires them. Validate API in
 - Allowed types are `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`, `build`, `ci`, and `perf`.
 - Use a meaningful lowercase scope when the change clearly belongs to one area, place the emoji after the colon, and write a short imperative description.
 - Keep commits small, focused, and coherent. Do not mix unrelated features, dependency changes, formatting churn, or documentation changes.
-- Examples: `feat(marketplace): ✨ add customer filtering`, `fix(chat): 🐛 prevent empty messages`, `docs(readme): 📝 update setup instructions`.
+- Examples: `feat(town-square): ✨ add customer filtering`, `fix(chat): 🐛 prevent empty messages`, `docs(readme): 📝 update setup instructions`.
 
 ## Documentation ownership
 

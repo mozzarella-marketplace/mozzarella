@@ -27,7 +27,7 @@ export const CustomerWorkspace: FC<{
   initialVersions,
   children,
 }) => {
-  const { marketplace, conversation } = getMessages();
+  const { townSquare, conversation } = getMessages();
   const [completionReward, setCompletionReward] = useState<number | null>(null);
   const completionStatusRef = useRef<HTMLParagraphElement>(null);
   const isCompleted = initialCompleted || completionReward !== null;
@@ -53,7 +53,7 @@ export const CustomerWorkspace: FC<{
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-heading font-extrabold">{customer.name}</h1>
             <p className="text-label text-muted">
-              {marketplace.customerByline(
+              {townSquare.customerByline(
                 customer.role,
                 customer.businessName,
                 customer.city,
@@ -80,7 +80,7 @@ export const CustomerWorkspace: FC<{
               </p>
             </div>
             <Link
-              href="/marketplace"
+              href="/town-square"
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-control bg-primary px-content py-1 text-label font-bold text-primary-foreground transition-colors duration-standard hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
             >
               {conversation.findNextCustomer}

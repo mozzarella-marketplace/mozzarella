@@ -9,11 +9,11 @@ import { getMessages } from "@/lib/i18n/messages";
 import { LogoutButton } from "./logout-button";
 
 export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
-  const { app, navigation, marketplace } = getMessages();
+  const { app, navigation, townSquare } = getMessages();
   const pathname = usePathname();
   const isActivePath = (path: string) =>
     pathname === path || pathname.startsWith(`${path}/`);
-  const isMarketplaceActive = isActivePath("/marketplace");
+  const isTownSquareActive = isActivePath("/town-square");
   const isFactoryShopActive = isActivePath("/factory-shop");
   const getNavigationLinkClassName = (isActive: boolean) =>
     `flex min-h-10 items-center justify-center rounded-control px-3 py-1.5 text-center font-medium transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
@@ -26,7 +26,7 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
     <header className="border-b border-border bg-background">
       <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1fr)_auto] items-center gap-x-control gap-y-control px-page-inline py-control content:grid-cols-[1fr_auto_1fr] content:gap-x-section">
         <Link
-          href="/marketplace"
+          href="/town-square"
           className="col-start-1 row-start-1 w-28 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-[24rem]:w-32 content:w-40"
         >
           <Image
@@ -45,11 +45,11 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
           <ul className="flex items-center gap-1 rounded-control bg-neutral-soft px-1 py-0.5 text-label content:w-fit">
             <li className="flex-1 content:flex-none">
               <Link
-                href="/marketplace"
-                aria-current={isMarketplaceActive ? "page" : undefined}
-                className={getNavigationLinkClassName(isMarketplaceActive)}
+                href="/town-square"
+                aria-current={isTownSquareActive ? "page" : undefined}
+                className={getNavigationLinkClassName(isTownSquareActive)}
               >
-                {navigation.marketplace}
+                {navigation.townSquare}
               </Link>
             </li>
             <li className="flex-1 content:flex-none">
@@ -75,10 +75,10 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
               {balance}
             </bdi>
             <span className="hidden content:inline">
-              {marketplace.basilLeaves(balance)}
+              {townSquare.basilLeaves(balance)}
             </span>
             <span className="sr-only content:hidden">
-              {marketplace.basilLeaves(balance)}
+              {townSquare.basilLeaves(balance)}
             </span>
           </span>
           <LogoutButton />

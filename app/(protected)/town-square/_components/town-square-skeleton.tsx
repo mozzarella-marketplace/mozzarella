@@ -1,18 +1,18 @@
 import type { FC } from "react";
 import { getMessages } from "@/lib/i18n/messages";
-import { marketplaceGridClassName } from "./marketplace-grid";
-import { MarketplaceHero } from "./marketplace-hero";
+import { townSquareGridClassName } from "./town-square-grid";
+import { TownSquareHero } from "./town-square-hero";
 
 const placeholderCardCount = 4;
 const pulseClassName = "animate-pulse motion-reduce:animate-none";
 
-export const MarketplaceSkeleton: FC = () => {
-  const { marketplace } = getMessages();
+export const TownSquareSkeleton: FC = () => {
+  const { townSquare } = getMessages();
 
   return (
     <div role="status" className="flex flex-col gap-section">
-      <span className="sr-only">{marketplace.loading}</span>
-      <MarketplaceHero
+      <span className="sr-only">{townSquare.loading}</span>
+      <TownSquareHero
         filters={
           <div
             aria-hidden="true"
@@ -30,7 +30,7 @@ export const MarketplaceSkeleton: FC = () => {
           />
         }
       />
-      <ul aria-hidden="true" className={marketplaceGridClassName}>
+      <ul aria-hidden="true" className={townSquareGridClassName}>
         {Array.from({ length: placeholderCardCount }, (_, index) => (
           <li
             key={index}
