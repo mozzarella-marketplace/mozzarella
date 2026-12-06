@@ -22,7 +22,11 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
 
   return (
     <div className="flex min-h-dvh w-full flex-col content:h-dvh">
-      <SiteHeader balance={user.coins} />
+      <SiteHeader
+        balance={user.coins}
+        userId={user.userId}
+        classId={user.classId}
+      />
       <main
         tabIndex={0}
         className="flex min-h-0 w-full flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary content:overflow-y-auto"

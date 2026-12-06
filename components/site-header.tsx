@@ -5,10 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Leaf } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
-import { LogoutButton } from "./logout-button";
+import { StudentProfileMenu } from "./student-profile-menu";
 import { BrandLogo } from "./brand-logo";
 
-export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
+export const SiteHeader: FC<{
+  balance: number;
+  userId: string;
+  classId: string;
+}> = ({ balance, userId, classId }) => {
   const { navigation, townSquare } = getMessages();
   const pathname = usePathname();
   const isActivePath = (path: string) =>
@@ -54,7 +58,7 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
             </li>
           </ul>
         </nav>
-        <div className="col-start-2 row-start-1 flex items-center justify-self-end gap-control content:col-start-3">
+        <div className="col-start-2 row-start-1 flex items-center justify-self-end gap-1 rounded-panel bg-neutral-soft p-1 content:col-start-3 content:gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-tile border border-success/50 bg-success-soft px-2.5 py-1 text-label font-bold text-success-foreground content:gap-2 content:px-3">
             <span
               aria-hidden="true"
@@ -72,7 +76,7 @@ export const SiteHeader: FC<{ balance: number }> = ({ balance }) => {
               {townSquare.basilLeaves(balance)}
             </span>
           </span>
-          <LogoutButton />
+          <StudentProfileMenu userId={userId} classId={classId} />
         </div>
       </div>
     </header>

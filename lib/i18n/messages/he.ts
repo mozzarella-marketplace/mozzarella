@@ -28,6 +28,9 @@ export const heMessages = {
     },
   },
   auth: {
+    profile: {
+      label: "פרופיל תלמיד",
+    },
     logout: {
       submit: "התנתקות",
       submitting: "מתנתקים...",
