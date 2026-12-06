@@ -54,22 +54,16 @@ export const CustomerCard: FC<{ customer: TownSquareCustomer }> = ({
               {townSquare.completed}
             </p>
           ) : (
-            <p
-              className={`inline-flex shrink-0 items-center gap-2 text-body font-bold ${
+            <span
+              className={`inline-flex shrink-0 items-center gap-0.5 rounded-tile border px-2.5 py-1 text-label font-bold content:gap-1 content:px-3 ${
                 isGoldReward
-                  ? "text-reward-foreground"
-                  : "text-success-foreground"
+                  ? "border-accent/50 bg-accent-soft text-reward-foreground"
+                  : "border-success/50 bg-success-soft text-success-foreground"
               }`}
             >
-              <span
-                className={`flex size-8 items-center justify-center rounded-control ${
-                  isGoldReward ? "bg-accent-soft" : "bg-success-soft"
-                }`}
-              >
-                <Leaf aria-hidden="true" className="size-4 fill-current" />
-              </span>
+              <Leaf aria-hidden="true" className="size-4 fill-current" />
               <bdi>{customer.rewardCoins}</bdi>
-            </p>
+            </span>
           )}
         </div>
         {customer.isCompleted ? (
