@@ -39,7 +39,7 @@ export const LogoutButton: FC = () => {
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="size-10 rounded-tile border-border bg-background p-2 hover:bg-neutral-soft"
+        className="size-10 rounded-tile border-border bg-background p-2 hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
         onClick={logout}
         disabled={isLoggingOut}
         aria-busy={isLoggingOut}
