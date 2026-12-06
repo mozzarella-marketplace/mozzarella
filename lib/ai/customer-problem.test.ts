@@ -209,7 +209,20 @@ test("keeps chat code separate from submitted version reviews", () => {
   );
   assert.match(chatInstructions, /also asks a business question, answer it/);
   assert.doesNotMatch(prompt + codeReviewInstructions, /# Code in chat/);
-  assert.match(codeReviewInstructions, /Review the submitted source code/);
+  assert.match(codeReviewInstructions, /Analyze the submitted source code/);
+  assert.match(codeReviewInstructions, /internally, without executing it/);
+  assert.match(
+    codeReviewInstructions,
+    /Speak only as the customer who tried to use the solution/,
+  );
+  assert.match(
+    codeReviewInstructions,
+    /describe a concrete business situation, what you did, and the result/,
+  );
+  assert.match(
+    codeReviewInstructions,
+    /Never mention code, source files, lines, variables, programming concepts/,
+  );
 });
 
 test("normalizes surrounding whitespace in valid scenario text", () => {
