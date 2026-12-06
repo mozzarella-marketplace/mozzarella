@@ -1,9 +1,11 @@
 import type { FC } from "react";
+import { ArrowRight, Quote, Search } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
 import { townSquareGridClassName } from "./town-square-grid";
 import { TownSquareHero } from "./town-square-hero";
 
-const placeholderCardCount = 4;
+const placeholderCardCount = 6;
+const placeholderFilterCount = 19;
 const pulseClassName = "animate-pulse motion-reduce:animate-none";
 
 export const TownSquareSkeleton: FC = () => {
@@ -16,18 +18,21 @@ export const TownSquareSkeleton: FC = () => {
         filters={
           <div
             aria-hidden="true"
-            className={`flex gap-2 pt-2 ${pulseClassName}`}
+            className={`flex flex-wrap gap-2 pt-2 ${pulseClassName}`}
           >
-            <div className="h-8 w-20 rounded-control bg-secondary" />
-            <div className="h-8 w-24 rounded-control bg-secondary" />
-            <div className="h-8 w-24 rounded-control bg-secondary" />
+            {Array.from({ length: placeholderFilterCount }, (_, index) => (
+              <div key={index} className="h-7 w-16 rounded-pill bg-secondary" />
+            ))}
           </div>
         }
         search={
           <div
             aria-hidden="true"
-            className={`h-12 rounded-tile bg-background shadow-panel ${pulseClassName}`}
-          />
+            className={`flex h-12 items-center gap-control rounded-tile border border-border bg-background px-content shadow-panel ${pulseClassName}`}
+          >
+            <Search className="size-4 shrink-0 text-muted" />
+            <div className="h-4 w-2/3 rounded-control bg-secondary" />
+          </div>
         }
       />
       <ul aria-hidden="true" className={townSquareGridClassName}>
@@ -36,24 +41,26 @@ export const TownSquareSkeleton: FC = () => {
             key={index}
             className={`flex flex-col gap-content rounded-panel border border-border bg-background p-content shadow-panel ${pulseClassName}`}
           >
-            <div className="flex items-start justify-between gap-control">
-              <div className="flex grow items-center gap-control">
+            <div className="flex items-center justify-between gap-control">
+              <div className="flex min-w-0 flex-1 items-center gap-control">
                 <div className="size-14 shrink-0 rounded-tile bg-secondary" />
-                <div className="flex grow flex-col gap-2">
-                  <div className="h-5 w-1/3 rounded-control bg-secondary" />
-                  <div className="h-4 w-1/2 rounded-control bg-secondary" />
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="h-6 w-3/4 rounded-control bg-secondary" />
+                  <div className="h-4 w-full rounded-control bg-secondary" />
                 </div>
               </div>
-              <div className="h-7 w-24 rounded-pill bg-accent-soft" />
+              <div className="h-8 w-16 shrink-0 rounded-tile border border-success/50 bg-success-soft content:w-18" />
             </div>
-            <div className="flex gap-2">
-              <div className="h-6 w-20 rounded-control bg-neutral-soft" />
-              <div className="h-6 w-16 rounded-control bg-neutral-soft" />
+            <div className="relative flex grow flex-col justify-center gap-2 rounded-panel border border-primary/20 bg-background-subtle px-content py-control">
+              <Quote className="absolute -top-2 -start-2 size-5 text-primary" />
+              <div className="h-4 w-full rounded-control bg-secondary" />
+              <div className="h-4 w-full rounded-control bg-secondary" />
+              <div className="h-4 w-5/6 rounded-control bg-secondary" />
+              <div className="h-4 w-2/3 rounded-control bg-secondary" />
             </div>
-            <div className="h-20 rounded-tile bg-background-subtle" />
-            <div className="flex items-center justify-between">
-              <div className="h-4 w-40 rounded-control bg-neutral-soft" />
-              <div className="h-9 w-28 rounded-control bg-secondary" />
+            <div className="flex items-center justify-between gap-control">
+              <div className="h-4 w-24 rounded-control bg-secondary" />
+              <ArrowRight className="size-4 shrink-0 text-primary rtl:-scale-x-100" />
             </div>
           </li>
         ))}
