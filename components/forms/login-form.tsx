@@ -6,7 +6,7 @@ import { getReturnTo } from "@/lib/auth/return-to";
 import { createLoginSchema, type LoginSchema } from "@/types/schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import type { FC } from "react";
 import { Card } from "../ui/card";
@@ -34,6 +34,8 @@ const getLoginErrorMessage = (status: number) => {
 export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isNavigating, startNavigation] = useTransition();
+  const isBusy = isSubmitting || isNavigating;
   const [serverError, setServerError] = useState("");
   const submissionInProgress = useRef(false);
   const form = useForm<LoginSchema>({
@@ -47,7 +49,7 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
   });
 
   const submitLogin = form.handleSubmit(async (values) => {
-    if (submissionInProgress.current) {
+    if (submissionInProgress.current || isNavigating) {
       return;
     }
 
@@ -71,8 +73,10 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
         return;
       }
 
-      router.replace(getReturnTo(returnTo));
-      router.refresh();
+      startNavigation(() => {
+        router.replace(getReturnTo(returnTo));
+        router.refresh();
+      });
     } catch {
       setServerError(authMessages.unavailable);
     } finally {
@@ -85,7 +89,7 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
     <>
       <Card className="w-full max-w-lg text-start">
         <Form {...form}>
-          <form onSubmit={submitLogin} aria-busy={isSubmitting}>
+          <form onSubmit={submitLogin} aria-busy={isBusy}>
             <div className="flex flex-col gap-content">
               <LoginCodeField
                 Icon={UserGroup}
@@ -141,11 +145,11 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
               />
               <Button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isBusy}
                 size="lg"
                 className="mt-2 w-full font-bold"
               >
-                {isSubmitting
+                {isBusy
                   ? loginMessages.form.submitting
                   : loginMessages.form.submit}
                 <ArrowLeft className="size-6" />
