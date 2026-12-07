@@ -17,9 +17,9 @@ export const TownSquareHero: FC<{
     >
       <div className="w-24 shrink-0 content:w-40">{avatar}</div>
       <div className="flex min-w-0 flex-1 flex-col gap-control">
-        <div className="flex flex-wrap items-center justify-between gap-control">
+        <div className="flex flex-wrap items-end justify-between gap-control">
           <div className="min-w-0 flex-1 basis-64">
-            <p className="mb-2 inline-flex items-center gap-2 rounded-pill border border-success/30 bg-success-soft px-2.5 py-0.5 text-caption font-medium text-success-foreground">
+            <p className="mb-2 inline-flex items-center gap-2 rounded-pill bg-background px-2.5 py-0.5 text-caption font-medium text-foreground">
               <span
                 aria-hidden="true"
                 className="size-2 shrink-0 rounded-pill bg-success motion-safe:animate-pulse"
