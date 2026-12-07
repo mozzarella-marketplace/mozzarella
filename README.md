@@ -159,3 +159,52 @@ Web Analytics is enabled in the Vercel project. Deploy and visit the site to col
 ## Architecture
 
 The App Router owns routes under `app/` and API handlers under `app/api/`. Shared constants live in `consts/`, shared types in `types/`, environment configuration in `lib/config/`, database access and Prisma schema in `prisma/`, translations in `lib/i18n/`, and application/server logging in `lib/logging/`. Frontend conventions and engineering rules are documented in `STYLE.md` and `AGENTS.md`.
+
+## Pixel-art avatars (Phase 1)
+
+**Caprese pixel art is the selected and only avatar direction:** mozzarella, pizza, basil, and tomato. Other concept families and non-pixel treatments have been removed.
+
+`components/pixel-avatar.tsx` renders a transparent, front-facing SVG on a fixed **32 × 40** logical pixel grid. Supply an `AvatarConfiguration` from `types/avatar.ts`:
+
+```tsx
+import { PixelAvatar } from "@/components/pixel-avatar";
+import { defaultAvatarConfiguration } from "@/lib/avatar/defaults";
+
+<PixelAvatar
+  configuration={{
+    ...defaultAvatarConfiguration,
+    body: "pizza",
+    eyes: "happy",
+    mouth: "grin",
+    accessories: ["glasses", "headphones"],
+  }}
+  size={128}
+  label="Student avatar"
+/>;
+```
+
+Use a localized `label` for meaningful avatars; omit it for decorative images. `size` is the width in CSS pixels; height preserves the 4:5 aspect ratio. Use positive widths divisible by 32 for uniform whole-pixel scaling. Other widths remain crisp but have uneven physical pixel widths; do not apply rotation, filters, or fractional transforms. SVG rectangles use integer coordinates, `crispEdges`, and `image-rendering: pixelated`, without raster assets or a background.
+
+**Boundaries and composition.** Validate external configuration with `avatarConfigurationSchema.parse(input)` from `lib/avatar/configuration.ts`; invalid values, missing fields, extra fields, and repeated/unknown accessories are rejected rather than replaced with defaults. Internal callers pass the typed configuration directly. `lib/avatar/compose.ts` resolves component definitions and palette slots, then composes layers in this back-to-front order:
+
+1. Back accessory bands
+2. Ingredient silhouette, shading, arms, and feet
+3. Eyes
+4. Mouth
+5. Ingredient details (mozzarella knot, basil garnish, tomato stem)
+6. Foreground accessories
+
+All four silhouettes share eye anchors at x=11 and x=19, y=18; mouths occupy y=22–24. Art uses a dark outline, stepped silhouettes, restrained shading, and large readable facial features. The ingredient palette is fixed so each food remains recognizable. Configurable parts are the base character, eyes, mouth/expression, and accessories. Each body also defines ear anchors just outside its silhouette: the earrings accessory adds ear tabs and attached hoops there, rather than drawing jewelry on the cheeks. Accessory order is canonical catalog order, independent of selection-array order; later artwork wins where pixels overlap. Identical configurations produce identical markup without randomness or generated IDs.
+
+**Adding components.**
+
+1. Add an entry to the appropriate catalog in `consts/avatar.ts`. A pixel is `[x, y, width, height, colorSlot]`; dimensions must be positive integers and remain inside the grid. Use semantic ingredient palette slots from `types/avatar.ts`, not UI theme colors. Each body supplies its layers and ear anchors. Accessories receive the selected body and may supply both back and foreground layers.
+2. Keep the shared anchors and layer contract. Put each piece in the appropriate layer rather than compensating with per-avatar offsets. Keep the pizza outline balanced and closed, with highlights away from the eyes; the regression test checks the final pixel boundary, not just rectangle bounds.
+3. Options and configuration unions derive from the catalog automatically: adding a base, expression, or accessory does not require renderer or schema changes.
+4. Run the avatar tests, which exercise every catalog option against every base. When integrating the renderer into a product screen, add any user-facing labels to that screen's translation resources.
+
+Focused checks: `node --conditions=react-server --import tsx --test lib/avatar/*.test.ts` and `node --import tsx --test lib/avatar/*.render-test.ts`. Both also run through `npm test`; SVG serialization uses normal React rather than the server-only condition. Tests cover strict validation, all options on all bodies, grid bounds, distinct geometry, independent layers, deterministic accessory ordering, sizing, transparency, and accessibility.
+
+This phase has no store, coins, inventory, purchasing, database schema, or student persistence, and does not replace the current customer/profile avatars.
+
+Development galleries, example configurations, and downloadable style sheets are not included. The reusable renderer, catalog, configuration validation, default configuration, and tests are retained.
