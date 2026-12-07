@@ -13,12 +13,15 @@ import {
 import { env } from "@/lib/config/env";
 import { prisma } from "@/prisma/prisma";
 import { logger } from "@/lib/logging/logger";
+import { getStudentAvatarConfiguration } from "@/lib/avatar/student-configuration";
+import type { AvatarConfiguration } from "@/types/avatar";
 
 export type CurrentUser = {
   id: string;
   classId: string;
   userId: string;
   coins: number;
+  avatarConfiguration: AvatarConfiguration;
 };
 
 const findUserByAccessToken = async (
@@ -54,7 +57,11 @@ const findUserByAccessToken = async (
     throw new AuthError(503, "Authentication service unavailable");
   }
 
-  let user: CurrentUser | null;
+  let user:
+    | (Omit<CurrentUser, "avatarConfiguration"> & {
+        avatarConfiguration: unknown;
+      })
+    | null;
 
   try {
     user = await prisma.user.findUnique({
@@ -62,14 +69,30 @@ const findUserByAccessToken = async (
         keycloakUserId: subject.subject,
         class: { is: {} },
       },
-      select: { id: true, classId: true, userId: true, coins: true },
+      select: {
+        id: true,
+        classId: true,
+        userId: true,
+        coins: true,
+        avatarConfiguration: true,
+      },
     });
   } catch {
     logger.error("Application session user lookup failed");
     throw new AuthError(503, "Authentication service unavailable");
   }
 
-  return { user, invalidToken: false };
+  return {
+    user: user
+      ? {
+          ...user,
+          avatarConfiguration: getStudentAvatarConfiguration(
+            user.avatarConfiguration,
+          ),
+        }
+      : null,
+    invalidToken: false,
+  };
 };
 
 export const getCurrentUser = async (): Promise<CurrentUser | null> => {

@@ -30,6 +30,7 @@ export const heMessages = {
   auth: {
     profile: {
       label: "פרופיל תלמיד",
+      avatarHeading: "הפרופיל שלי",
     },
     logout: {
       submit: "התנתקות",
@@ -57,8 +58,12 @@ export const heMessages = {
   },
   townSquare: {
     status: "השוק פתוח למסחר",
-    opportunities: (count: number) => `• ${count} הזדמנויות רלוונטיות`,
-    title: "לקוחות מחכים לפתרונות שלך",
+    title: (count?: number) =>
+      count === undefined
+        ? "לקוחות מחכים לפתרונות שלך"
+        : count === 1
+          ? "לקוח אחד מחכה לפתרון שלך"
+          : `${count} לקוחות מחכים לפתרונות שלך`,
     allCompletedTitle: "כל המשימות הושלמו!",
     searchLabel: "חיפוש לקוחות",
     searchPlaceholder: "חיפוש לקוח או תחום עניין…",

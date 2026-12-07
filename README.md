@@ -86,7 +86,7 @@ After successful credential authentication, the server verifies the Keycloak sub
 
 Apply the committed migrations with `npm run db:deploy` before deploying. Populate the `users` mapping through a reviewed server-side provisioning process; unmapped Keycloak subjects are denied. Create each class before its users: `users.class_id` references the unique `classes.class_id`, and classes with users cannot be deleted. Authentication also requires an existing class. The class-link migration rejects orphaned user mappings; review and correct those mappings before applying it rather than deleting users or inventing classes automatically. Keycloak's realm brute-force protection is enabled.
 
-The header's compact student-profile dropdown shows the authenticated student's code and class code, with an action to log out. It supports keyboard navigation, Escape, and outside-click dismissal. Logout calls `POST /api/auth/logout` and returns to login on success. While the request is pending, the button is disabled; failed requests stay visible in the dropdown and allow retrying.
+The header's compact student-profile dropdown uses the student's Caprese avatar as its identity indicator and shows the student and class codes, with an action to log out. It supports keyboard navigation, Escape, and outside-click dismissal. Logout calls `POST /api/auth/logout` and returns to login on success. While the request is pending, the button is disabled; failed requests stay visible in the dropdown and allow retrying.
 
 Pages under `app/(protected)/` share an authenticated layout; their public URLs do not include the route-group name. Unauthenticated visitors redirect to `/login?returnTo=...`. Login and session-refresh redirects omit the parameter when the validated destination is exactly `/`; home URLs with a query or fragment still preserve it. Middleware forwards the current pathname and query through an overwritten internal request header so the server layout can preserve the destination. The login page stays outside the group. After login, or when already authenticated, users return to the validated `returnTo` destination (default `/`). Only internal page paths are accepted; external URLs, malformed paths, login, API, and Next.js asset destinations fall back to `/` to prevent open redirects and auth loops.
 
@@ -160,7 +160,7 @@ Web Analytics is enabled in the Vercel project. Deploy and visit the site to col
 
 The App Router owns routes under `app/` and API handlers under `app/api/`. Shared constants live in `consts/`, shared types in `types/`, environment configuration in `lib/config/`, database access and Prisma schema in `prisma/`, translations in `lib/i18n/`, and application/server logging in `lib/logging/`. Frontend conventions and engineering rules are documented in `STYLE.md` and `AGENTS.md`.
 
-## Pixel-art avatars (Phase 1)
+## Student identity and pixel-art avatars
 
 **Caprese pixel art is the selected and only avatar direction:** mozzarella, pizza, basil, and tomato. Other concept families and non-pixel treatments have been removed.
 
@@ -205,6 +205,22 @@ All four silhouettes share eye anchors at x=11 and x=19, y=18; mouths occupy y=2
 
 Focused checks: `node --conditions=react-server --import tsx --test lib/avatar/*.test.ts` and `node --import tsx --test lib/avatar/*.render-test.ts`. Both also run through `npm test`; SVG serialization uses normal React rather than the server-only condition. Tests cover strict validation, all options on all bodies, grid bounds, distinct geometry, independent layers, deterministic accessory ordering, sizing, transparency, and accessibility.
 
-This phase has no store, coins, inventory, purchasing, database schema, or student persistence, and does not replace the current customer/profile avatars.
+**Student identity (Phase 2).** `users.avatar_configuration` stores the configuration as JSONB, not generated SVG. Provisioning a `User` without specifying it assigns the same deterministic mozzarella default as `lib/avatar/defaults.ts`, immediately and without adding an onboarding step. The non-null database default covers all provisioning paths, including local Keycloak setup. The migration backfills existing students without changing their identifiers, balances, or sessions.
+
+Authenticated user reads load and validate the saved configuration through `getStudentAvatarConfiguration` in `lib/avatar/student-configuration.ts`. Missing legacy values use the default; malformed values log a fixed, sanitized error and render the default instead of breaking login or displaying a missing avatar. Reads never overwrite stored configurations, including future customized ones.
+
+Use `components/student-avatar.tsx` wherever a student's identity is displayed. It wraps the Phase 1 renderer, accepts a typed `configuration`, and falls back when it is omitted or null. It defaults to 32 × 40 pixels; `size`, `label`, and `className` follow `PixelAvatar`. The protected layout passes the current configuration to the existing profile dropdown: an avatar-only trigger replaces the generic person icon, and a 96 × 120 preview appears above the student codes. The town-square loader supplies the same saved configuration for a prominent avatar beside the compact heading, search, and filters, including the empty-catalog state. Search sits beside the heading when space permits and wraps below it on narrow screens, where interest filters scroll horizontally rather than wrapping. The SVGs are decorative alongside their labeled student/page context. Customer avatars are unchanged.
+
+The town-square loading skeleton shares the hero's avatar slot and responsive card grid. Its 4:5 avatar placeholder reserves the same space as the saved character before customer data arrives.
+
+Before deploying the application, run `npm run db:deploy` and `npx prisma generate`, then restart the app. No manual account backfill is required. Future customization can validate with `avatarConfigurationSchema` and replace the JSON field without changing authentication or rendering; this phase adds no customization UI or update endpoint.
+
+The focused persistence regression runs both avatar migrations and Prisma writes/reads against a connection-local temporary legacy table, automatically dropped afterward, so it does not change application records:
+
+```bash
+node --env-file=.env.local --conditions=react-server --import tsx --test lib/avatar/student-configuration.db-test.ts
+```
+
+Default assignment, legacy/corrupt fallbacks, and saved-configuration rendering are also covered by `npm test`. No store, coins, inventory, or purchasing functionality is added.
 
 Development galleries, example configurations, and downloadable style sheets are not included. The reusable renderer, catalog, configuration validation, default configuration, and tests are retained.

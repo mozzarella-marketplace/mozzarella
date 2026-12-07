@@ -1,23 +1,20 @@
 "use client";
 
-import {
-  ChevronDown,
-  IdCard,
-  LogOut,
-  UserGroup,
-  UserRound,
-} from "lucide-react";
+import { IdCard, LogOut, UserGroup } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FC } from "react";
 import { Popover } from "radix-ui";
 import { defaultLocale } from "@/consts/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { Button } from "./ui/button";
+import { StudentAvatar } from "./student-avatar";
+import type { AvatarConfiguration } from "@/types/avatar";
 
 export const StudentProfileMenu: FC<{
   userId: string;
   classId: string;
-}> = ({ userId, classId }) => {
+  avatarConfiguration: AvatarConfiguration;
+}> = ({ userId, classId, avatarConfiguration }) => {
   const router = useRouter();
   const { auth, login } = getMessages();
   const messages = auth.logout;
@@ -52,14 +49,13 @@ export const StudentProfileMenu: FC<{
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="size-10 rounded-tile border-border bg-background p-2 text-foreground content:w-auto content:gap-1"
+          className="size-10 rounded-tile border-border bg-background p-0 text-foreground"
           aria-label={auth.profile.label}
           title={auth.profile.label}
         >
-          <UserRound aria-hidden="true" />
-          <ChevronDown
-            aria-hidden="true"
-            className="hidden size-3 text-muted content:block"
+          <StudentAvatar
+            configuration={avatarConfiguration}
+            className="size-auto h-10 w-8"
           />
         </Button>
       </Popover.Trigger>
@@ -71,6 +67,14 @@ export const StudentProfileMenu: FC<{
           className="z-50 w-56 max-w-(--radix-popover-content-available-width) rounded-panel border border-border bg-background p-1 shadow-floating data-[side=bottom]:translate-y-2 data-[side=top]:-translate-y-2"
         >
           <div className="border-b border-border px-content py-control">
+            <h2 className="mb-2 text-center text-label font-medium">
+              {auth.profile.avatarHeading}
+            </h2>
+            <StudentAvatar
+              configuration={avatarConfiguration}
+              size={96}
+              className="mx-auto mb-control block"
+            />
             <dl className="flex flex-col gap-1 text-label">
               <div className="flex items-center justify-between gap-control">
                 <dt className="flex items-center gap-2 text-muted">

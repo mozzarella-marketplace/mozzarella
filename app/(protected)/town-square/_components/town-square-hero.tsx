@@ -2,35 +2,45 @@ import type { ReactNode, FC } from "react";
 import { getMessages } from "@/lib/i18n/messages";
 
 export const TownSquareHero: FC<{
+  avatar: ReactNode;
   opportunityCount?: number;
   allCompleted?: boolean;
   filters?: ReactNode;
   search?: ReactNode;
-}> = ({ opportunityCount, allCompleted = false, filters, search }) => {
+}> = ({ avatar, opportunityCount, allCompleted = false, filters, search }) => {
   const { townSquare } = getMessages();
 
   return (
     <section
       aria-labelledby="town-square-title"
-      className="flex flex-col gap-section rounded-panel border border-border bg-linear-to-bl from-secondary via-background to-secondary p-content content:flex-row content:items-end content:justify-between content:p-section"
+      className="flex items-center gap-content rounded-panel border border-border bg-background bg-linear-to-br from-primary/15 from-[-10%] via-background to-primary/15 to-[110%] p-content shadow-panel content:gap-section content:px-section rtl:bg-linear-to-bl"
     >
-      <div className="flex flex-col gap-control">
-        <p className="inline-flex items-center gap-2 self-start rounded-pill bg-background px-3 py-1 text-caption font-semibold shadow-panel">
-          <span aria-hidden="true" className="size-2 rounded-pill bg-success" />
-          <span className="text-secondary-foreground">{townSquare.status}</span>
-          {opportunityCount !== undefined && (
-            <span>{townSquare.opportunities(opportunityCount)}</span>
+      <div className="w-24 shrink-0 content:w-40">{avatar}</div>
+      <div className="flex min-w-0 flex-1 flex-col gap-control">
+        <div className="flex flex-wrap items-center justify-between gap-control">
+          <div className="min-w-0 flex-1 basis-64">
+            <p className="mb-2 inline-flex items-center gap-2 rounded-pill border border-success/30 bg-success-soft px-2.5 py-0.5 text-caption font-medium text-success-foreground">
+              <span
+                aria-hidden="true"
+                className="size-2 shrink-0 rounded-pill bg-success motion-safe:animate-pulse"
+              />
+              {townSquare.status}
+            </p>
+            <h1
+              id="town-square-title"
+              className="text-heading font-bold text-balance lg:text-page-heading"
+            >
+              {allCompleted
+                ? townSquare.allCompletedTitle
+                : townSquare.title(opportunityCount)}
+            </h1>
+          </div>
+          {search && (
+            <div className="w-full content:w-72 content:shrink-0">{search}</div>
           )}
-        </p>
-        <h1
-          id="town-square-title"
-          className="text-heading font-extrabold content:text-display"
-        >
-          {allCompleted ? townSquare.allCompletedTitle : townSquare.title}
-        </h1>
+        </div>
         {filters}
       </div>
-      {search && <div className="w-full content:max-w-sm">{search}</div>}
     </section>
   );
 };

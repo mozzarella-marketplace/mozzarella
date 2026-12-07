@@ -7,12 +7,14 @@ import { Leaf } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
 import { StudentProfileMenu } from "./student-profile-menu";
 import { BrandLogo } from "./brand-logo";
+import type { AvatarConfiguration } from "@/types/avatar";
 
 export const SiteHeader: FC<{
   balance: number;
   userId: string;
   classId: string;
-}> = ({ balance, userId, classId }) => {
+  avatarConfiguration: AvatarConfiguration;
+}> = ({ balance, userId, classId, avatarConfiguration }) => {
   const { navigation, townSquare } = getMessages();
   const pathname = usePathname();
   const isActivePath = (path: string) =>
@@ -76,7 +78,11 @@ export const SiteHeader: FC<{
               {townSquare.basilLeaves(balance)}
             </span>
           </span>
-          <StudentProfileMenu userId={userId} classId={classId} />
+          <StudentProfileMenu
+            userId={userId}
+            classId={classId}
+            avatarConfiguration={avatarConfiguration}
+          />
         </div>
       </div>
     </header>

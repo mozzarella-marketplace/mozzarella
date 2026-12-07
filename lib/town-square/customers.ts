@@ -6,6 +6,7 @@ import { getLoginUrl } from "@/lib/auth/return-to";
 import { logger } from "@/lib/logging/logger";
 import { SessionStatus } from "@/lib/generated/prisma/enums";
 import type { CustomerSummary, TownSquareCustomer } from "@/types/customer";
+import type { AvatarConfiguration } from "@/types/avatar";
 
 const customerSummarySelection = {
   id: true,
@@ -44,7 +45,10 @@ const requireCustomerPageUser = async (returnTo: string) => {
   return user;
 };
 
-export const getActiveCustomers = async (): Promise<TownSquareCustomer[]> => {
+export const getTownSquareData = async (): Promise<{
+  customers: TownSquareCustomer[];
+  avatarConfiguration: AvatarConfiguration;
+}> => {
   const user = await requireCustomerPageUser("/town-square");
 
   try {
@@ -61,10 +65,13 @@ export const getActiveCustomers = async (): Promise<TownSquareCustomer[]> => {
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
 
-    return customers.map(({ sessions, ...customer }) => ({
-      ...toCustomerSummary(customer),
-      isCompleted: sessions.length > 0,
-    }));
+    return {
+      avatarConfiguration: user.avatarConfiguration,
+      customers: customers.map(({ sessions, ...customer }) => ({
+        ...toCustomerSummary(customer),
+        isCompleted: sessions.length > 0,
+      })),
+    };
   } catch (error) {
     logger.error("Town square customer query failed");
     throw error;

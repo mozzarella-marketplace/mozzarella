@@ -26,6 +26,7 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
         balance={user.coins}
         userId={user.userId}
         classId={user.classId}
+        avatarConfiguration={user.avatarConfiguration}
       />
       <main
         tabIndex={0}

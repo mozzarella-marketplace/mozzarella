@@ -3,12 +3,14 @@
 import { Search } from "lucide-react";
 import { useMemo, useState, type ReactNode, type FC } from "react";
 import { getMessages } from "@/lib/i18n/messages";
+import { StudentAvatar } from "@/components/student-avatar";
 import {
   filterCustomers,
   getCustomerTags,
   shuffleCustomers,
 } from "@/lib/town-square/customer-filters";
 import type { TownSquareCustomer } from "@/types/customer";
+import type { AvatarConfiguration } from "@/types/avatar";
 import { CustomerCard } from "./customer-card";
 import { townSquareGridClassName } from "./town-square-grid";
 import { TownSquareHero } from "./town-square-hero";
@@ -23,7 +25,7 @@ const FilterChip: FC<{
       type="button"
       aria-pressed={isSelected}
       onClick={onClick}
-      className={`rounded-pill border px-3 py-1 text-caption font-medium transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
+      className={`inline-flex shrink-0 items-center rounded-pill border px-3 py-1 text-caption font-medium whitespace-nowrap transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
         isSelected
           ? "border-primary bg-primary text-primary-foreground"
           : "border-transparent bg-secondary text-secondary-foreground hover:border-primary"
@@ -36,7 +38,8 @@ const FilterChip: FC<{
 
 export const TownSquare: FC<{
   customers: TownSquareCustomer[];
-}> = ({ customers }) => {
+  avatarConfiguration: AvatarConfiguration;
+}> = ({ customers, avatarConfiguration }) => {
   const { townSquare } = getMessages();
   const opportunityCount = customers.filter(
     (customer) => !customer.isCompleted,
@@ -85,13 +88,20 @@ export const TownSquare: FC<{
   return (
     <div className="flex flex-col gap-section">
       <TownSquareHero
+        avatar={
+          <StudentAvatar
+            configuration={avatarConfiguration}
+            size={160}
+            className="h-auto w-full"
+          />
+        }
         opportunityCount={opportunityCount}
         allCompleted={opportunityCount === 0}
         filters={
           <div
             role="group"
             aria-label={townSquare.filtersLabel}
-            className="flex flex-wrap gap-2 pt-2"
+            className="-m-1 flex gap-2 overflow-x-auto p-1 content:flex-wrap content:overflow-visible"
           >
             <FilterChip
               isSelected={selectedTagSlugs.size === 0}
@@ -131,7 +141,7 @@ export const TownSquare: FC<{
                 setQuery(event.target.value);
               }}
               placeholder={townSquare.searchPlaceholder}
-              className="w-full rounded-tile border border-border bg-background py-control ps-11 pe-content text-label shadow-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="w-full rounded-control border border-border bg-background py-2 ps-11 pe-content text-label text-foreground shadow-panel transition-colors duration-standard ease-standard placeholder:text-muted hover:border-primary/40 focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
             />
           </div>
         }

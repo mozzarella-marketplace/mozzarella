@@ -15,23 +15,32 @@ export const TownSquareSkeleton: FC = () => {
     <div role="status" className="flex flex-col gap-section">
       <span className="sr-only">{townSquare.loading}</span>
       <TownSquareHero
+        avatar={
+          <div
+            aria-hidden="true"
+            className={`aspect-4/5 w-full rounded-panel bg-secondary ${pulseClassName}`}
+          />
+        }
         filters={
           <div
             aria-hidden="true"
-            className={`flex flex-wrap gap-2 pt-2 ${pulseClassName}`}
+            className={`-m-1 flex gap-2 overflow-x-auto p-1 content:flex-wrap content:overflow-visible ${pulseClassName}`}
           >
             {Array.from({ length: placeholderFilterCount }, (_, index) => (
-              <div key={index} className="h-7 w-16 rounded-pill bg-secondary" />
+              <div
+                key={index}
+                className="h-7 w-16 shrink-0 rounded-pill bg-secondary nth-[3n]:w-20 nth-[3n+2]:w-24"
+              />
             ))}
           </div>
         }
         search={
           <div
             aria-hidden="true"
-            className={`flex h-12 items-center gap-control rounded-tile border border-border bg-background px-content shadow-panel ${pulseClassName}`}
+            className={`flex items-center gap-control rounded-control border border-border bg-background px-content py-2 text-label shadow-panel ${pulseClassName}`}
           >
             <Search className="size-4 shrink-0 text-muted" />
-            <div className="h-4 w-2/3 rounded-control bg-secondary" />
+            <div className="h-lh w-2/3 rounded-control bg-secondary" />
           </div>
         }
       />
@@ -45,8 +54,8 @@ export const TownSquareSkeleton: FC = () => {
               <div className="flex min-w-0 flex-1 items-center gap-control">
                 <div className="size-14 shrink-0 rounded-tile bg-secondary" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="h-6 w-3/4 rounded-control bg-secondary" />
-                  <div className="h-4 w-full rounded-control bg-secondary" />
+                  <div className="h-7 w-3/4 rounded-control bg-secondary" />
+                  <div className="h-10 w-full rounded-control bg-secondary xl:h-5" />
                 </div>
               </div>
               <div className="h-8 w-16 shrink-0 rounded-tile border border-success/50 bg-success-soft content:w-18" />

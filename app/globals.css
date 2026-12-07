@@ -30,6 +30,7 @@
   --token-font-size-body: 1rem;
   --token-font-size-title: 1.125rem;
   --token-font-size-heading: 1.5rem;
+  --token-font-size-page-heading: 2rem;
   --token-font-size-display: 2.25rem;
   --token-font-size-hero: clamp(2.25rem, 4.5vw, 3.5rem);
   --token-font-size-code: 0.875rem;
@@ -91,6 +92,8 @@
   --text-title: var(--token-font-size-title);
   --text-heading: var(--token-font-size-heading);
   --text-heading--line-height: var(--token-font-line-height-heading);
+  --text-page-heading: var(--token-font-size-page-heading);
+  --text-page-heading--line-height: var(--token-font-line-height-heading);
   --text-display: var(--token-font-size-display);
   --text-display--line-height: var(--token-font-line-height-heading);
   --text-code: var(--token-font-size-code);

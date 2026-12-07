@@ -3,6 +3,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PixelAvatar } from "@/components/pixel-avatar";
+import { StudentAvatar } from "@/components/student-avatar";
 import { defaultAvatarConfiguration } from "./defaults";
 import { avatarOptions } from "./options";
 
@@ -50,4 +51,39 @@ test("SVGs have an accessible name when meaningful, and are hidden when decorati
     /aria-label="Student &lt;avatar&gt; &quot;one&quot;"/,
   );
   assert.doesNotMatch(meaningful, /aria-hidden/);
+});
+
+test("student avatars reuse the renderer, fall back when absent, and support display sizes", () => {
+  const fallback = renderToStaticMarkup(
+    createElement(PixelAvatar, {
+      configuration: defaultAvatarConfiguration,
+      size: 32,
+    }),
+  );
+  for (const configuration of [undefined, null, defaultAvatarConfiguration]) {
+    assert.equal(
+      renderToStaticMarkup(createElement(StudentAvatar, { configuration })),
+      fallback,
+    );
+  }
+
+  const configuration = {
+    ...defaultAvatarConfiguration,
+    body: "pizza" as const,
+    accessories: ["glasses" as const],
+  };
+  for (const size of [32, 64, 128]) {
+    const props = {
+      configuration,
+      size,
+      label: "Student",
+      className: "shrink-0",
+    };
+    const student = renderToStaticMarkup(createElement(StudentAvatar, props));
+    assert.equal(
+      student,
+      renderToStaticMarkup(createElement(PixelAvatar, props)),
+    );
+    assert.notEqual(student, fallback);
+  }
 });

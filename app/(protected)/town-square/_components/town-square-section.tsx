@@ -1,7 +1,8 @@
 import type { FC } from "react";
 import { connection } from "next/server";
+import { StudentAvatar } from "@/components/student-avatar";
 import { shuffleCustomers } from "@/lib/town-square/customer-filters";
-import { getActiveCustomers } from "@/lib/town-square/customers";
+import { getTownSquareData } from "@/lib/town-square/customers";
 import { CustomerEmptyState } from "./customer-empty-state";
 import { TownSquare } from "./town-square";
 import { TownSquareHero } from "./town-square-hero";
@@ -10,19 +11,31 @@ import { TownSquareIntro } from "./town-square-intro";
 
 export const TownSquareSection: FC = async () => {
   await connection();
-  const customers = await getActiveCustomers();
+  const { customers, avatarConfiguration } = await getTownSquareData();
 
   return (
     <div className="flex flex-col gap-section">
       <TownSquareIntro />
       {customers.length === 0 ? (
         <>
-          <TownSquareHero opportunityCount={0} />
+          <TownSquareHero
+            opportunityCount={0}
+            avatar={
+              <StudentAvatar
+                configuration={avatarConfiguration}
+                size={160}
+                className="h-auto w-full"
+              />
+            }
+          />
           <CustomerEmptyState />
         </>
       ) : (
         <>
-          <TownSquare customers={shuffleCustomers(customers)} />
+          <TownSquare
+            customers={shuffleCustomers(customers)}
+            avatarConfiguration={avatarConfiguration}
+          />
           <PedagogyBanner
             avatars={customers
               .filter((customer) => !customer.isCompleted)
