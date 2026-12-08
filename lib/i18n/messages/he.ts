@@ -59,6 +59,7 @@ export const heMessages = {
     activeSauce: (name: string) => `הרוטב שלי: ${name}`,
     catalogHeading: "בחירת פריטים",
     categoryLabel: "קטגוריות פריטים",
+    accessoryCategoryLabel: "קטגוריות אביזרים",
     categories: {
       body: "דמויות",
       eyes: "עיניים",
@@ -68,7 +69,7 @@ export const heMessages = {
     },
     accessoryGroups: {
       eyewear: "משקפיים",
-      ears: "אביזרי אוזניים",
+      ears: "אוזניים",
       facialHair: "שיער פנים",
     },
     none: "ללא",

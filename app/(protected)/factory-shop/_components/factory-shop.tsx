@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FC, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Leaf, Store } from "lucide-react";
+import { ArrowDown, Leaf, Store } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { shopPrices, type ShopItem } from "@/consts/shop";
@@ -17,6 +17,8 @@ import type { AvatarConfiguration } from "@/types/avatar";
 
 type ShopCategory = keyof typeof avatarOptions | "sauces";
 type Accessory = (typeof avatarOptions.accessories)[number];
+const accessoryGroupKeys = ["eyewear", "ears", "facialHair"] as const;
+type AccessoryGroup = (typeof accessoryGroupKeys)[number];
 
 const purchaseButtonClassName =
   "bg-success-foreground text-background hover:!bg-success-foreground/90 hover:!text-background";
@@ -149,6 +151,8 @@ export const FactoryShop: FC<{
   const configurationRef = useRef(initialConfiguration);
   const initialConfigurationJson = useRef(JSON.stringify(initialConfiguration));
   const [category, setCategory] = useState<ShopCategory>("body");
+  const [accessoryGroup, setAccessoryGroup] =
+    useState<AccessoryGroup>("eyewear");
   const [hasSaveError, setHasSaveError] = useState(false);
   const [currentBalance, setCurrentBalance] = useState(balance);
   const [ownedItems, setOwnedItems] = useState(initialOwnedItems);
@@ -332,9 +336,8 @@ export const FactoryShop: FC<{
     category === "sauces"
       ? []
       : category === "accessories"
-        ? (["eyewear", "ears", "facialHair"] as const).map((group) => ({
+        ? [accessoryGroup].map((group) => ({
             key: group,
-            label: messages.factoryShop.accessoryGroups[group],
             items: [
               {
                 key: "none",
@@ -361,7 +364,7 @@ export const FactoryShop: FC<{
               ),
             ],
           }))
-        : [{ key: category, label: null, items: catalogItems[category] }];
+        : [{ key: category, items: catalogItems[category] }];
 
   return (
     <section className="mx-auto flex w-full max-w-content grow flex-col gap-section px-page-inline py-section content:min-h-0">
@@ -451,25 +454,57 @@ export const FactoryShop: FC<{
           aria-label={messages.factoryShop.catalogHeading}
           className="flex min-w-0 flex-col gap-content focus:outline-none content:min-h-0"
         >
-          <div
-            role="group"
-            aria-label={messages.factoryShop.categoryLabel}
-            className="sticky top-0 z-10 flex w-full shrink-0 flex-nowrap gap-2 overflow-x-auto rounded-control bg-neutral-soft p-1"
-          >
-            {categoryKeys.map((categoryKey) => (
-              <Button
-                key={categoryKey}
-                type="button"
-                variant={category === categoryKey ? "default" : "ghost"}
-                className={
-                  category === categoryKey ? undefined : "hover:bg-background"
-                }
-                aria-pressed={category === categoryKey}
-                onClick={() => setCategory(categoryKey)}
+          <div className="sticky top-0 z-10 shrink-0 overflow-x-auto bg-background-subtle">
+            <div className="grid min-w-full grid-cols-[repeat(5,max-content)] gap-x-2 gap-y-6 p-1">
+              <div
+                role="group"
+                aria-label={messages.factoryShop.categoryLabel}
+                className="col-span-full grid grid-cols-subgrid rounded-control bg-neutral-soft p-1"
               >
-                {messages.factoryShop.categories[categoryKey]}
-              </Button>
-            ))}
+                {categoryKeys.map((categoryKey) => (
+                  <Button
+                    key={categoryKey}
+                    type="button"
+                    variant={category === categoryKey ? "default" : "ghost"}
+                    className={`justify-self-start ${
+                      category === categoryKey ? "" : "hover:bg-background"
+                    }`}
+                    aria-pressed={category === categoryKey}
+                    onClick={() => setCategory(categoryKey)}
+                  >
+                    {messages.factoryShop.categories[categoryKey]}
+                  </Button>
+                ))}
+              </div>
+              {category === "accessories" && (
+                <div
+                  role="group"
+                  aria-label={messages.factoryShop.accessoryCategoryLabel}
+                  className="relative col-span-2 col-start-4 flex w-fit gap-2 justify-self-start rounded-control bg-neutral-soft p-1"
+                >
+                  <ArrowDown
+                    aria-hidden
+                    className="absolute -top-5 start-8 size-4 text-primary"
+                  />
+                  {accessoryGroupKeys.map((group) => (
+                    <Button
+                      key={group}
+                      type="button"
+                      variant={accessoryGroup === group ? "default" : "ghost"}
+                      className={`!px-3 !py-1 ${
+                        accessoryGroup === group
+                          ? ""
+                          : "text-muted hover:bg-background"
+                      }`}
+                      aria-pressed={accessoryGroup === group}
+                      onClick={() => setAccessoryGroup(group)}
+                    >
+                      {messages.factoryShop.accessoryGroups[group]}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
           <div
             role="region"
@@ -524,9 +559,6 @@ export const FactoryShop: FC<{
             )}
             {catalogGroups.map((group) => (
               <div key={group.key} className="flex flex-col gap-control">
-                {group.label && (
-                  <h3 className="text-title font-semibold">{group.label}</h3>
-                )}
                 <div className={catalogGridClassName}>
                   {group.items.map((item) => {
                     const shopItem =
