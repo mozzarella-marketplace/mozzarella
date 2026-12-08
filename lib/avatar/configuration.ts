@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { avatarOptions } from "./options";
 
-export const avatarConfigurationSchema = z.strictObject({
+export const storedAvatarConfigurationSchema = z.strictObject({
   body: z.enum(avatarOptions.body),
   eyes: z.enum(avatarOptions.eyes),
   mouth: z.enum(avatarOptions.mouth),
@@ -10,3 +10,8 @@ export const avatarConfigurationSchema = z.strictObject({
     .max(avatarOptions.accessories.length)
     .refine((accessories) => new Set(accessories).size === accessories.length),
 });
+
+export const avatarConfigurationSchema = storedAvatarConfigurationSchema.refine(
+  ({ accessories }) =>
+    !accessories.includes("headphones") || !accessories.includes("earrings"),
+);

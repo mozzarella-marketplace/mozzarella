@@ -7,17 +7,25 @@ type AvatarPresentation = {
   size?: number;
   label?: string;
   className?: string;
+  viewBox?: { x: number; y: number; width: number; height: number };
 };
 
 export const PixelAvatarArtwork: FC<
   AvatarPresentation & { artwork: AvatarArtwork }
-> = ({ artwork: { colors, layers }, size = 128, label, className }) => {
+> = ({
+  artwork: { colors, layers },
+  size = 128,
+  label,
+  className,
+  viewBox = { x: 0, y: 0, ...AVATAR_GRID },
+}) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={`0 0 ${AVATAR_GRID.width} ${AVATAR_GRID.height}`}
+      data-pixel-avatar
+      viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
       width={size}
-      height={(size * AVATAR_GRID.height) / AVATAR_GRID.width}
+      height={(size * viewBox.height) / viewBox.width}
       shapeRendering="crispEdges"
       style={{ imageRendering: "pixelated" }}
       className={className}

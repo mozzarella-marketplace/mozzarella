@@ -53,8 +53,101 @@ export const heMessages = {
     factoryShop: "חנות המפעל",
   },
   factoryShop: {
-    comingSoon: "בקרוב",
-    headline: "משהו טוב מתבשל כאן",
+    description: "מעצבים דמות אישית ומתבלים ברטבים סודיים ליצירת חוויה ייחודית",
+    balanceLabel: "בצנצנת הפסטו",
+    previewHeading: "הדמות שלי",
+    activeSauce: (name: string) => `הרוטב שלי: ${name}`,
+    catalogHeading: "בחירת פריטים",
+    categoryLabel: "קטגוריות פריטים",
+    categories: {
+      body: "דמויות",
+      eyes: "עיניים",
+      mouth: "הבעות",
+      accessories: "אביזרים",
+      sauces: "רטבים סודיים",
+    },
+    accessoryGroups: {
+      eyewear: "משקפיים",
+      ears: "אביזרי אוזניים",
+      facialHair: "שיער פנים",
+    },
+    none: "ללא",
+    noAccessoryInGroup: (group: string) => `ללא ${group}`,
+    noSauce: "ללא רוטב",
+    darkMode: "מצב כהה",
+    appearanceError: "שמירת מצב התצוגה נכשלה. אפשר לנסות שוב.",
+    appearanceApi: {
+      invalidRequest: "בקשת השמירה אינה תקינה",
+      unavailable: "נדרשת התחברות או ששירות ההתחברות אינו זמין",
+      saveFailed: "לא ניתן לשמור את מצב התצוגה כרגע",
+      notOwned: "יש לרכוש את הפריט לפני השימוש בו",
+    },
+    items: {
+      body: {
+        mozzarella: "מוצרלה",
+        pizza: "פיצה",
+        basil: "בזיליקום",
+        tomato: "עגבנייה",
+      },
+      eyes: {
+        bright: "פקוחות",
+        relaxed: "רגועות",
+        happy: "שמחות",
+      },
+      mouth: {
+        smile: "חיוך",
+        grin: "צחקוק",
+        calm: "רגוע",
+        surprised: "מופתע",
+      },
+      accessories: {
+        glasses: "משקפיים",
+        headphones: "אוזניות",
+        earrings: "עגילים",
+        mustache: "שפם",
+      },
+    },
+    selectItem: (name: string) => `בחירת ${name}`,
+    removeItem: (name: string) => `הסרת ${name}`,
+    buyItem: (name: string, price: number) =>
+      `רכישת ${name} ב־${price} עלי בזיליקום`,
+    buy: "רכישה",
+    purchasePrice: (price: number) => `רכישה ב־${price}`,
+    buying: "הרכישה מתבצעת…",
+    cancel: "ביטול",
+    close: "סגירה",
+    confirmTitle: (name: string) => `רכישת ${name}`,
+    confirmDescription: (name: string, price: number) =>
+      `לרכוש את הפריט ״${name}״ בעבור ${price} עלי בזיליקום?`,
+    remainingBalance: (balance: number) =>
+      `לאחר הרכישה יישארו בצנצנת הפסטו ${balance} עלי בזיליקום.`,
+    insufficientTitle: "אין מספיק בזיליקום בצנצנת הפסטו",
+    insufficientPrice: (name: string, price: number) =>
+      `הפריט ״${name}״ עולה ${price} עלי בזיליקום.`,
+    insufficientShortfall: (shortfall: number) =>
+      `יש לאסוף ${shortfall} עלי בזיליקום נוספים למימוש הרכישה.`,
+    collectLeaves: "לאיסוף עוד עלים",
+    purchaseFailed: "הרכישה נכשלה. אפשר לנסות שוב.",
+    insufficientBalance: "אין מספיק עלי בזיליקום לרכישה.",
+    avatarSummary: (
+      body: string,
+      eyes: string,
+      mouth: string,
+      accessories: string[],
+    ) =>
+      `הדמות שלי: ${body}, עיניים ${eyes}, הבעה ${mouth}, אביזרים: ${
+        accessories.length ? accessories.join(" ו־") : "ללא"
+      }.`,
+    status: {
+      error: "שמירת המראה נכשל. אפשר לנסות שוב.",
+      retry: "ניסיון נוסף",
+    },
+    api: {
+      invalidRequest: "בקשת השמירה אינה תקינה",
+      unavailable: "נדרשת התחברות או ששירות ההתחברות אינו זמין",
+      saveFailed: "לא ניתן לשמור את המראה כרגע",
+      notOwned: "יש לרכוש את הפריט לפני השימוש בו",
+    },
   },
   townSquare: {
     status: "השוק פתוח למסחר",
@@ -92,7 +185,7 @@ export const heMessages = {
       title: "קודם אנשים. אחר כך קוד.",
       description:
         "פוגשים לקוח מדומה, מגלים בשיחה מה הוא באמת צריך, ובונים פתרון בקוד.",
-      skip: "ישר ללקוחות",
+      skip: "לכיכר העיר",
       pause: "השהיית האנימציה",
       resume: "המשך האנימציה",
       continue: "בואו נכיר לקוחות",

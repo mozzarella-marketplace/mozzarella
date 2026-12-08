@@ -124,10 +124,6 @@ export const avatarBodies = {
       [28, 21, 1, 3, "ink"],
       [27, 24, 3, 1, "ink"],
     ],
-    details: [
-      [14, 8, 3, 2, "gold"],
-      [14, 7, 1, 1, "gold"],
-    ],
   },
   tomato: {
     ears: { left: 4, right: 27, y: 17, color: "tomato" },
@@ -209,6 +205,13 @@ export const avatarMouths = {
   },
 } satisfies Record<string, AvatarLayers>;
 
+export const avatarEarringPixels = (x: number, y: number): AvatarPixel[] => [
+  [x, y + 2, 1, 1, "gold"],
+  [x - 1, y + 3, 1, 2, "gold"],
+  [x + 1, y + 3, 1, 2, "gold"],
+  [x - 1, y + 5, 3, 1, "gold"],
+];
+
 export const avatarAccessories = {
   glasses: () => ({
     accessories: [
@@ -240,10 +243,14 @@ export const avatarAccessories = {
     accessories: [ears.left, ears.right].flatMap((x): AvatarPixel[] => [
       [x - 1, ears.y - 1, 3, 4, "ink"],
       [x, ears.y, 1, 2, ears.color],
-      [x, ears.y + 2, 1, 1, "gold"],
-      [x - 1, ears.y + 3, 1, 2, "gold"],
-      [x + 1, ears.y + 3, 1, 2, "gold"],
-      [x - 1, ears.y + 5, 3, 1, "gold"],
+      ...avatarEarringPixels(x, ears.y),
     ]),
+  }),
+  mustache: () => ({
+    accessories: [
+      [14, 21, 4, 1, "ink"],
+      [12, 22, 3, 1, "ink"],
+      [17, 22, 3, 1, "ink"],
+    ],
   }),
 } satisfies Record<string, AvatarAccessory>;

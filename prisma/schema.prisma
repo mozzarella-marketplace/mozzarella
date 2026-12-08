@@ -116,7 +116,9 @@ model User {
   classId             String               @map("class_id")
   userId              String               @map("user_id")
   coins               Int                  @default(0)
+  appearance          String               @default("default")
   avatarConfiguration Json                 @default("{\"body\":\"mozzarella\",\"eyes\":\"bright\",\"mouth\":\"smile\",\"accessories\":[]}") @map("avatar_configuration")
+  ownedShopItems      String[]             @default([]) @map("owned_shop_items")
   class               Class                @relation(fields: [classId], references: [classId], onDelete: Restrict, onUpdate: Cascade)
   productTipProgress  ProductTipProgress[]
   sessions            Session[]

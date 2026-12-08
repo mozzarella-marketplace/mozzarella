@@ -14,6 +14,7 @@ import { env } from "@/lib/config/env";
 import { prisma } from "@/prisma/prisma";
 import { logger } from "@/lib/logging/logger";
 import { getStudentAvatarConfiguration } from "@/lib/avatar/student-configuration";
+import { appearanceSchema, type Appearance } from "@/lib/appearance/appearance";
 import type { AvatarConfiguration } from "@/types/avatar";
 
 export type CurrentUser = {
@@ -21,6 +22,8 @@ export type CurrentUser = {
   classId: string;
   userId: string;
   coins: number;
+  ownedShopItems: string[];
+  appearance: Appearance;
   avatarConfiguration: AvatarConfiguration;
 };
 
@@ -58,8 +61,9 @@ const findUserByAccessToken = async (
   }
 
   let user:
-    | (Omit<CurrentUser, "avatarConfiguration"> & {
+    | (Omit<CurrentUser, "avatarConfiguration" | "appearance"> & {
         avatarConfiguration: unknown;
+        appearance: string;
       })
     | null;
 
@@ -74,6 +78,8 @@ const findUserByAccessToken = async (
         classId: true,
         userId: true,
         coins: true,
+        ownedShopItems: true,
+        appearance: true,
         avatarConfiguration: true,
       },
     });
@@ -82,15 +88,22 @@ const findUserByAccessToken = async (
     throw new AuthError(503, "Authentication service unavailable");
   }
 
+  if (!user) return { user: null, invalidToken: false };
+
+  const parsedAppearance = appearanceSchema.safeParse(user.appearance);
+  if (!parsedAppearance.success) {
+    logger.error("Application session user appearance is invalid");
+    throw new AuthError(503, "Authentication service unavailable");
+  }
+
   return {
-    user: user
-      ? {
-          ...user,
-          avatarConfiguration: getStudentAvatarConfiguration(
-            user.avatarConfiguration,
-          ),
-        }
-      : null,
+    user: {
+      ...user,
+      appearance: parsedAppearance.data,
+      avatarConfiguration: getStudentAvatarConfiguration(
+        user.avatarConfiguration,
+      ),
+    },
     invalidToken: false,
   };
 };
