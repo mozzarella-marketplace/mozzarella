@@ -372,7 +372,7 @@ export const FactoryShop: FC<{
         <div className="flex min-w-0 items-start gap-control">
           <span
             aria-hidden="true"
-            className="flex size-18 shrink-0 items-center justify-center rounded-tile bg-secondary text-secondary-foreground"
+            className="relative flex size-18 shrink-0 items-center justify-center rounded-tile bg-accent-soft text-accent-foreground shadow-panel"
           >
             <Store className="size-9" />
           </span>
