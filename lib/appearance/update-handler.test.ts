@@ -18,6 +18,7 @@ test("appearance updates are validated and saved for the authenticated student",
     getAuthFailureStatus: () => null,
     saveAppearance: async (id, appearance) => {
       saved.push({ id, appearance });
+      return true;
     },
     logError: () => {
       throw new Error("unexpected log");
@@ -73,8 +74,22 @@ test("appearance updates reject cross-origin requests and report failures safely
       throw new Error("database credentials");
     },
   });
+
   const response = await handle(request({ appearance: "dark" }));
   assert.equal(response.status, 500);
   assert.deepEqual(logged, ["Student appearance update failed"]);
   assert.doesNotMatch(JSON.stringify(await response.json()), /credentials/);
+});
+
+test("rejects dark mode when it is not owned", async () => {
+  const handle = createAppearanceUpdateHandler({
+    isSameOriginRequest: () => true,
+    requireAuth: async () => ({ id: "student-1" }),
+    getAuthFailureStatus: () => null,
+    saveAppearance: async () => false,
+    logError: () => {
+      throw new Error("unexpected log");
+    },
+  });
+  assert.equal((await handle(request({ appearance: "dark" }))).status, 403);
 });

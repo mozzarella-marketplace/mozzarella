@@ -22,6 +22,7 @@ export type CurrentUser = {
   classId: string;
   userId: string;
   coins: number;
+  ownedShopItems: string[];
   appearance: Appearance;
   avatarConfiguration: AvatarConfiguration;
 };
@@ -77,6 +78,7 @@ const findUserByAccessToken = async (
         classId: true,
         userId: true,
         coins: true,
+        ownedShopItems: true,
         appearance: true,
         avatarConfiguration: true,
       },

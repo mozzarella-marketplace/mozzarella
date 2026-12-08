@@ -15,6 +15,7 @@ const FactoryShopPage: FC = async () => {
     <FactoryShop
       initialConfiguration={user.avatarConfiguration}
       balance={user.coins}
+      initialOwnedItems={user.ownedShopItems}
     />
   );
 };

@@ -10,7 +10,14 @@ export const PATCH = createAppearanceUpdateHandler({
   getAuthFailureStatus: (error) =>
     error instanceof AuthError ? error.status : null,
   saveAppearance: async (userId, appearance) => {
-    await prisma.user.update({ where: { id: userId }, data: { appearance } });
+    const result = await prisma.user.updateMany({
+      where: {
+        id: userId,
+        ...(appearance === "dark" ? { ownedShopItems: { has: "dark" } } : {}),
+      },
+      data: { appearance },
+    });
+    return result.count === 1;
   },
   logError: (message) => logger.error(message),
 });

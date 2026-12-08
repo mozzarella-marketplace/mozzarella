@@ -73,11 +73,23 @@ test("rejects cross-origin requests before authenticating or saving", async () =
       return { id: "student-1" };
     },
   });
+
   const response = await handle(request());
 
   assert.equal(response.status, 403);
   assert.equal(authenticated, false);
   assert.deepEqual(calls.saved, []);
+});
+
+test("rejects configurations containing items the student does not own", async () => {
+  const { handle } = createDependencies({
+    saveConfiguration: async () => null,
+  });
+  assert.equal(
+    (await handle(request({ ...defaultAvatarConfiguration, body: "pizza" })))
+      .status,
+    403,
+  );
 });
 
 test("rejects malformed or unsupported configurations without saving", async () => {

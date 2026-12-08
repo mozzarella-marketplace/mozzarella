@@ -11,7 +11,10 @@ export const createAppearanceUpdateHandler =
     isSameOriginRequest: (request: Request) => boolean;
     requireAuth: () => Promise<{ id: string }>;
     getAuthFailureStatus: (error: unknown) => number | null;
-    saveAppearance: (userId: string, appearance: Appearance) => Promise<void>;
+    saveAppearance: (
+      userId: string,
+      appearance: Appearance,
+    ) => Promise<boolean>;
     logError: (message: string) => void;
   }) =>
   async (request: Request): Promise<Response> => {
@@ -32,7 +35,11 @@ export const createAppearanceUpdateHandler =
       const parsed = updateSchema.safeParse(body.body);
       if (!parsed.success)
         return jsonResponse({ error: messages.invalidRequest }, 400);
-      await dependencies.saveAppearance(user.id, parsed.data.appearance);
+      const saved = await dependencies.saveAppearance(
+        user.id,
+        parsed.data.appearance,
+      );
+      if (!saved) return jsonResponse({ error: messages.notOwned }, 403);
       return jsonResponse({ appearance: parsed.data.appearance }, 200);
     } catch (error) {
       const status = dependencies.getAuthFailureStatus(error);

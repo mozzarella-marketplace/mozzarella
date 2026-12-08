@@ -59,6 +59,25 @@ test("ear accessories replace each other while glasses remain equipped", () => {
   ]);
 });
 
+test("mustache can be equipped and removed alongside other accessories", () => {
+  const accessories = toggleAvatarAccessory(
+    ["glasses", "earrings"],
+    "mustache",
+  );
+  assert.deepEqual(accessories, ["glasses", "earrings", "mustache"]);
+  assert.equal(
+    avatarConfigurationSchema.safeParse({
+      ...defaultAvatarConfiguration,
+      accessories,
+    }).success,
+    true,
+  );
+  assert.deepEqual(toggleAvatarAccessory(accessories, "mustache"), [
+    "glasses",
+    "earrings",
+  ]);
+});
+
 test("accessory previews contain only the chosen accessory artwork", () => {
   for (const body of avatarOptions.body) {
     for (const accessory of avatarOptions.accessories) {

@@ -246,4 +246,11 @@ export const avatarAccessories = {
       ...avatarEarringPixels(x, ears.y),
     ]),
   }),
+  mustache: () => ({
+    accessories: [
+      [14, 21, 4, 1, "ink"],
+      [12, 22, 3, 1, "ink"],
+      [17, 22, 3, 1, "ink"],
+    ],
+  }),
 } satisfies Record<string, AvatarAccessory>;

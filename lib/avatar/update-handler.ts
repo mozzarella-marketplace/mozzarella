@@ -13,7 +13,7 @@ export type AvatarConfigurationUpdateDependencies = {
   saveConfiguration: (
     userId: string,
     configuration: AvatarConfiguration,
-  ) => Promise<AvatarConfiguration>;
+  ) => Promise<AvatarConfiguration | null>;
   logError: (message: string) => void;
 };
 
@@ -47,6 +47,10 @@ export const createAvatarConfigurationUpdateHandler =
         user.id,
         parsed.data,
       );
+
+      if (!configuration) {
+        return jsonResponse({ error: messages.notOwned }, 403);
+      }
 
       return jsonResponse({ configuration }, 200);
     } catch (error) {

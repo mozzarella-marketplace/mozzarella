@@ -69,6 +69,7 @@ export const heMessages = {
     accessoryGroups: {
       eyewear: "משקפיים",
       ears: "אביזרי אוזניים",
+      facialHair: "שיער פנים",
     },
     none: "ללא",
     noAccessoryInGroup: (group: string) => `ללא ${group}`,
@@ -79,6 +80,7 @@ export const heMessages = {
       invalidRequest: "בקשת השמירה אינה תקינה",
       unavailable: "נדרשת התחברות או ששירות ההתחברות אינו זמין",
       saveFailed: "לא ניתן לשמור את מצב התצוגה כרגע",
+      notOwned: "יש לרכוש את הפריט לפני השימוש בו",
     },
     items: {
       body: {
@@ -102,10 +104,31 @@ export const heMessages = {
         glasses: "משקפיים",
         headphones: "אוזניות",
         earrings: "עגילים",
+        mustache: "שפם",
       },
     },
     selectItem: (name: string) => `בחירת ${name}`,
     removeItem: (name: string) => `הסרת ${name}`,
+    buyItem: (name: string, price: number) =>
+      `רכישת ${name} ב־${price} עלי בזיליקום`,
+    buy: "רכישה",
+    purchasePrice: (price: number) => `רכישה ב־${price}`,
+    buying: "הרכישה מתבצעת…",
+    cancel: "ביטול",
+    close: "סגירה",
+    confirmTitle: (name: string) => `רכישת ${name}`,
+    confirmDescription: (name: string, price: number) =>
+      `לרכוש את הפריט ״${name}״ בעבור ${price} עלי בזיליקום?`,
+    remainingBalance: (balance: number) =>
+      `לאחר הרכישה יישארו בצנצנת הפסטו ${balance} עלי בזיליקום.`,
+    insufficientTitle: "אין מספיק בזיליקום בצנצנת הפסטו",
+    insufficientPrice: (name: string, price: number) =>
+      `הפריט ״${name}״ עולה ${price} עלי בזיליקום.`,
+    insufficientShortfall: (shortfall: number) =>
+      `יש לאסוף ${shortfall} עלי בזיליקום נוספים למימוש הרכישה.`,
+    collectLeaves: "לאיסוף עוד עלים",
+    purchaseFailed: "הרכישה נכשלה. אפשר לנסות שוב.",
+    insufficientBalance: "אין מספיק עלי בזיליקום לרכישה.",
     avatarSummary: (
       body: string,
       eyes: string,
@@ -123,6 +146,7 @@ export const heMessages = {
       invalidRequest: "בקשת השמירה אינה תקינה",
       unavailable: "נדרשת התחברות או ששירות ההתחברות אינו זמין",
       saveFailed: "לא ניתן לשמור את המראה כרגע",
+      notOwned: "יש לרכוש את הפריט לפני השימוש בו",
     },
   },
   townSquare: {

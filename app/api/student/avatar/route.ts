@@ -1,6 +1,5 @@
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import { AuthError, requireAuth } from "@/lib/auth/current-user";
-import { avatarConfigurationSchema } from "@/lib/avatar/configuration";
 import { logger } from "@/lib/logging/logger";
 import { prisma } from "@/prisma/prisma";
 import { createAvatarConfigurationUpdateHandler } from "@/lib/avatar/update-handler";
@@ -11,13 +10,24 @@ export const PATCH = createAvatarConfigurationUpdateHandler({
   getAuthFailureStatus: (error) =>
     error instanceof AuthError ? error.status : null,
   saveConfiguration: async (userId, configuration) => {
-    const user = await prisma.user.update({
-      where: { id: userId },
+    const result = await prisma.user.updateMany({
+      where: {
+        id: userId,
+        ...(configuration.body === "pizza"
+          ? { ownedShopItems: { has: "pizza" } }
+          : {}),
+        AND: [
+          ...(configuration.accessories.includes("earrings")
+            ? [{ ownedShopItems: { has: "earrings" } }]
+            : []),
+          ...(configuration.accessories.includes("mustache")
+            ? [{ ownedShopItems: { has: "mustache" } }]
+            : []),
+        ],
+      },
       data: { avatarConfiguration: configuration },
-      select: { avatarConfiguration: true },
     });
-
-    return avatarConfigurationSchema.parse(user.avatarConfiguration);
+    return result.count === 1 ? configuration : null;
   },
   logError: (message) => logger.error(message),
 });
