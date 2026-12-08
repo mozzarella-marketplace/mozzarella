@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FC, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, Leaf, Store } from "lucide-react";
+import { Leaf, Store } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { shopPrices, type ShopItem } from "@/consts/shop";
@@ -454,57 +454,49 @@ export const FactoryShop: FC<{
           aria-label={messages.factoryShop.catalogHeading}
           className="flex min-w-0 flex-col gap-content focus:outline-none content:min-h-0"
         >
-          <div className="sticky top-0 z-10 shrink-0 overflow-x-auto bg-background-subtle">
-            <div className="grid min-w-full grid-cols-[repeat(5,max-content)] gap-x-2 gap-y-6 p-1">
+          <div className="sticky top-0 z-10 flex shrink-0 flex-col gap-2 bg-background-subtle">
+            <div
+              role="group"
+              aria-label={messages.factoryShop.categoryLabel}
+              className="flex w-full flex-nowrap gap-2 overflow-x-auto rounded-control bg-neutral-soft p-1"
+            >
+              {categoryKeys.map((categoryKey) => (
+                <Button
+                  key={categoryKey}
+                  type="button"
+                  variant={category === categoryKey ? "default" : "ghost"}
+                  className={
+                    category === categoryKey ? undefined : "hover:bg-background"
+                  }
+                  aria-pressed={category === categoryKey}
+                  onClick={() => setCategory(categoryKey)}
+                >
+                  {messages.factoryShop.categories[categoryKey]}
+                </Button>
+              ))}
+            </div>
+            {category === "accessories" && (
               <div
                 role="group"
-                aria-label={messages.factoryShop.categoryLabel}
-                className="col-span-full grid grid-cols-subgrid rounded-control bg-neutral-soft p-1"
+                aria-label={messages.factoryShop.accessoryCategoryLabel}
+                className="flex w-full flex-wrap gap-2 rounded-control bg-neutral-soft p-1"
               >
-                {categoryKeys.map((categoryKey) => (
+                {accessoryGroupKeys.map((group) => (
                   <Button
-                    key={categoryKey}
+                    key={group}
                     type="button"
-                    variant={category === categoryKey ? "default" : "ghost"}
-                    className={`justify-self-start ${
-                      category === categoryKey ? "" : "hover:bg-background"
+                    variant={accessoryGroup === group ? "default" : "ghost"}
+                    className={`!px-3 !py-1 ${
+                      accessoryGroup === group ? "" : "hover:bg-background"
                     }`}
-                    aria-pressed={category === categoryKey}
-                    onClick={() => setCategory(categoryKey)}
+                    aria-pressed={accessoryGroup === group}
+                    onClick={() => setAccessoryGroup(group)}
                   >
-                    {messages.factoryShop.categories[categoryKey]}
+                    {messages.factoryShop.accessoryGroups[group]}
                   </Button>
                 ))}
               </div>
-              {category === "accessories" && (
-                <div
-                  role="group"
-                  aria-label={messages.factoryShop.accessoryCategoryLabel}
-                  className="relative col-span-2 col-start-4 flex w-fit gap-2 justify-self-start rounded-control bg-neutral-soft p-1"
-                >
-                  <ArrowDown
-                    aria-hidden
-                    className="absolute -top-5 start-8 size-4 text-primary"
-                  />
-                  {accessoryGroupKeys.map((group) => (
-                    <Button
-                      key={group}
-                      type="button"
-                      variant={accessoryGroup === group ? "default" : "ghost"}
-                      className={`!px-3 !py-1 ${
-                        accessoryGroup === group
-                          ? ""
-                          : "text-muted hover:bg-background"
-                      }`}
-                      aria-pressed={accessoryGroup === group}
-                      onClick={() => setAccessoryGroup(group)}
-                    >
-                      {messages.factoryShop.accessoryGroups[group]}
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </div>
+            )}
           </div>
           <div
             role="region"
