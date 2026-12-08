@@ -22,7 +22,11 @@
   --token-color-destructive: #b42318;
   --token-color-destructive-foreground: #ffffff;
   --token-color-overlay: rgb(15 23 42 / 0.86);
+  --token-color-overlay-surface: #1f2933;
+  --token-color-overlay-foreground: #ffffff;
   --token-color-overlay-muted: #c9d0e3;
+  --token-color-overlay-accent-soft: #fdecc8;
+  --token-color-overlay-accent-foreground: #8a3c0a;
 
   --token-font-family-sans: var(--font-heebo), "Segoe UI", sans-serif;
   --token-font-size-caption: 0.75rem;
@@ -60,6 +64,38 @@
   --token-duration-standard: 150ms;
   --token-duration-emphasis: 250ms;
   --token-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --token-color-background: #20232e;
+  --token-color-background-subtle: #151821;
+  --token-color-foreground: #f0f1f7;
+  --token-color-muted: #bec3d1;
+  --token-color-primary: #b6b1ff;
+  --token-color-primary-foreground: #201b55;
+  --token-color-secondary: #353657;
+  --token-color-secondary-foreground: #e2e1ff;
+  --token-color-neutral-soft: #303440;
+  --token-color-border: #555b6c;
+  --token-color-accent: #f2c14e;
+  --token-color-accent-soft: #49371f;
+  --token-color-accent-foreground: #ffdb97;
+  --token-color-accent-strong: #efb4c6;
+  --token-color-reward-foreground: #ffdb81;
+  --token-color-success-soft: #203d3c;
+  --token-color-success-foreground: #b3e2dd;
+  --token-color-success: #8bd1cb;
+  --token-color-destructive: #ffb4a9;
+  --token-color-destructive-foreground: #4a1010;
+  --token-color-avatar-outline: #b6bad1;
+}
+
+[data-theme="dark"] svg[data-pixel-avatar] {
+  filter: drop-shadow(1px 0 0 var(--token-color-avatar-outline))
+    drop-shadow(-1px 0 0 var(--token-color-avatar-outline))
+    drop-shadow(0 1px 0 var(--token-color-avatar-outline))
+    drop-shadow(0 -1px 0 var(--token-color-avatar-outline));
 }
 
 @theme inline {

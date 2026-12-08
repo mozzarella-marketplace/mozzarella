@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import type { FC, ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { StudentAppearanceProvider } from "@/components/student-appearance";
 import { getPageUser } from "@/lib/auth/current-user";
 import {
   getLoginUrl,
@@ -21,7 +22,7 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
   }
 
   return (
-    <div className="flex min-h-dvh w-full flex-col content:h-dvh">
+    <StudentAppearanceProvider initialAppearance={user.appearance}>
       <SiteHeader
         balance={user.coins}
         userId={user.userId}
@@ -35,7 +36,7 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
         {children}
       </main>
       <SiteFooter />
-    </div>
+    </StudentAppearanceProvider>
   );
 };
 

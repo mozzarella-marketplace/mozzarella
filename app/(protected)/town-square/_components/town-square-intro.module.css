@@ -11,7 +11,7 @@
   overflow-y: auto;
   border: 0;
   background: transparent;
-  color: var(--color-primary-foreground);
+  color: var(--token-color-overlay-foreground);
   isolation: isolate;
 }
 
@@ -128,8 +128,8 @@
   place-items: center;
   inline-size: calc(var(--spacing) * 11);
   border: var(--token-border-width-default) solid
-    color-mix(in srgb, var(--color-background) 15%, transparent);
-  background: color-mix(in srgb, var(--color-background) 7%, transparent);
+    color-mix(in srgb, var(--token-color-overlay-foreground) 15%, transparent);
+  background: color-mix(in srgb, var(--token-color-overlay-foreground) 7%, transparent);
 }
 
 .pause svg {
@@ -146,8 +146,8 @@
 
 .skip:hover,
 .pause:hover {
-  background: color-mix(in srgb, var(--color-background) 13%, transparent);
-  color: var(--color-primary-foreground);
+  background: color-mix(in srgb, var(--token-color-overlay-foreground) 13%, transparent);
+  color: var(--token-color-overlay-foreground);
 }
 
 .stage {
@@ -343,7 +343,7 @@
   inset-inline-start: 7%;
   inset-block-end: 8%;
   background: color-mix(in srgb, var(--color-primary) 35%, transparent);
-  color: var(--color-primary-foreground);
+  color: var(--token-color-overlay-foreground);
   backdrop-filter: blur(calc(var(--spacing) * 3));
 }
 
@@ -371,20 +371,20 @@
   block-size: calc(var(--spacing) * 44);
   margin-inline: auto;
   border: var(--token-border-width-default) solid
-    color-mix(in srgb, var(--color-background) 65%, transparent);
+    color-mix(in srgb, var(--token-color-overlay-foreground) 65%, transparent);
   border-radius: calc(var(--radius-panel) * 2.5);
   background: linear-gradient(
     145deg,
-    var(--color-accent-soft),
+    var(--token-color-overlay-accent-soft),
     var(--color-accent) 65%,
-    color-mix(in srgb, var(--color-accent) 90%, var(--color-accent-foreground))
+    color-mix(in srgb, var(--color-accent) 90%, var(--token-color-overlay-accent-foreground))
   );
-  color: var(--color-accent-foreground);
+  color: var(--token-color-overlay-accent-foreground);
   box-shadow:
     inset 0 calc(var(--spacing) * 0.5) 0
-      color-mix(in srgb, var(--color-background) 55%, transparent),
+      color-mix(in srgb, var(--token-color-overlay-foreground) 55%, transparent),
     0 calc(var(--spacing) * 2) 0
-      color-mix(in srgb, var(--color-accent-foreground) 65%, transparent),
+      color-mix(in srgb, var(--token-color-overlay-accent-foreground) 65%, transparent),
     var(--token-shadow-stage);
 }
 
@@ -426,7 +426,7 @@
   border: var(--token-border-width-default) solid
     color-mix(in srgb, var(--color-background) 20%, transparent);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-background) 9%, transparent);
+  background: color-mix(in srgb, var(--token-color-overlay-foreground) 9%, transparent);
   color: var(--token-color-overlay-muted);
   font-size: var(--text-label);
   backdrop-filter: blur(calc(var(--spacing) * 3));
@@ -463,8 +463,8 @@
   border: var(--token-border-width-default) solid
     color-mix(in srgb, var(--color-background) 25%, transparent);
   border-radius: calc(var(--radius-panel) * 1.25);
-  background: var(--color-foreground);
-  color: var(--color-primary-foreground);
+  background: var(--token-color-overlay-surface);
+  color: var(--token-color-overlay-foreground);
   box-shadow: var(--token-shadow-stage);
 }
 
@@ -590,7 +590,7 @@
 .caption h3 > span[aria-hidden] > span:last-child .word {
   background: linear-gradient(
     135deg,
-    var(--color-primary-foreground),
+    var(--token-color-overlay-foreground),
     var(--color-accent)
   );
   background-clip: text;
@@ -623,7 +623,7 @@
   block-size: calc(var(--spacing) * 0.75);
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-background) 18%, transparent);
+  background: color-mix(in srgb, var(--token-color-overlay-foreground) 18%, transparent);
 }
 
 .stepProgress {
@@ -652,7 +652,7 @@
 }
 
 .steps [data-active="true"] .stepLabel {
-  color: var(--color-primary-foreground);
+  color: var(--token-color-overlay-foreground);
   font-weight: var(--font-weight-semibold);
 }
 

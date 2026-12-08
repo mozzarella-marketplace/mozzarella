@@ -1,7 +1,7 @@
 import "server-only";
 import { logger } from "@/lib/logging/logger";
 import type { AvatarConfiguration } from "@/types/avatar";
-import { avatarConfigurationSchema } from "./configuration";
+import { storedAvatarConfigurationSchema } from "./configuration";
 import { defaultAvatarConfiguration } from "./defaults";
 
 export const getStudentAvatarConfiguration = (
@@ -11,10 +11,19 @@ export const getStudentAvatarConfiguration = (
     return structuredClone(defaultAvatarConfiguration);
   }
 
-  const result = avatarConfigurationSchema.safeParse(storedConfiguration);
+  const result = storedAvatarConfigurationSchema.safeParse(storedConfiguration);
 
   if (result.success) {
-    return result.data;
+    const configuration = result.data;
+    if (configuration.accessories.includes("headphones")) {
+      return {
+        ...configuration,
+        accessories: configuration.accessories.filter(
+          (accessory) => accessory !== "earrings",
+        ),
+      };
+    }
+    return configuration;
   }
 
   logger.error("Stored student avatar configuration is invalid; using default");

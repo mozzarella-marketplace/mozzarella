@@ -28,6 +28,27 @@ test("preserves valid saved customization instead of reassigning the default", (
   assert.deepEqual(getStudentAvatarConfiguration(saved), saved);
 });
 
+test("legacy avatars with both ear accessories keep headphones and other selections", () => {
+  for (const accessories of [
+    ["earrings", "glasses", "headphones"],
+    ["headphones", "earrings", "glasses"],
+  ]) {
+    const saved = {
+      body: "basil",
+      eyes: "happy",
+      mouth: "grin",
+      accessories,
+    };
+    const loaded = getStudentAvatarConfiguration(saved);
+    assert.deepEqual(loaded, {
+      ...saved,
+      accessories: accessories.filter((accessory) => accessory !== "earrings"),
+    });
+    assert.equal(avatarConfigurationSchema.safeParse(loaded).success, true);
+    assert.equal(saved.accessories.length, 3);
+  }
+});
+
 test("corrupt stored configurations fall back and log no stored content", (context) => {
   const log = context.mock.method(logger, "error", () => {});
 

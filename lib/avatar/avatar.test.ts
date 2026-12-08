@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AVATAR_GRID } from "@/consts/avatar";
+import { AVATAR_GRID, avatarBodies } from "@/consts/avatar";
+import { toggleAvatarAccessory } from "./accessories";
 import { avatarConfigurationSchema } from "./configuration";
-import { composeAvatar } from "./compose";
+import { composeAvatar, composeAvatarAccessory } from "./compose";
 import { defaultAvatarConfiguration } from "./defaults";
 import { avatarOptions } from "./options";
 import type { AvatarPixel } from "@/types/avatar";
@@ -24,6 +25,7 @@ test("validates complete configurations and rejects malformed or unknown selecti
     { ...defaultAvatarConfiguration, body: "slim" },
     { ...defaultAvatarConfiguration, accessories: ["unknown"] },
     { ...defaultAvatarConfiguration, accessories: ["glasses", "glasses"] },
+    { ...defaultAvatarConfiguration, accessories: ["headphones", "earrings"] },
     { ...defaultAvatarConfiguration, accessories: "glasses" },
     { ...defaultAvatarConfiguration, coins: 100 },
   ]) {
@@ -36,6 +38,65 @@ test("validates complete configurations and rejects malformed or unknown selecti
       avatarConfigurationSchema.safeParse(incomplete).success,
       false,
     );
+  }
+});
+
+test("ear accessories replace each other while glasses remain equipped", () => {
+  assert.deepEqual(
+    toggleAvatarAccessory(["glasses", "earrings"], "headphones"),
+    ["glasses", "headphones"],
+  );
+  assert.deepEqual(
+    toggleAvatarAccessory(["headphones", "glasses"], "earrings"),
+    ["glasses", "earrings"],
+  );
+  assert.deepEqual(toggleAvatarAccessory(["glasses", "earrings"], "earrings"), [
+    "glasses",
+  ]);
+  assert.deepEqual(toggleAvatarAccessory(["headphones"], "glasses"), [
+    "headphones",
+    "glasses",
+  ]);
+});
+
+test("accessory previews contain only the chosen accessory artwork", () => {
+  for (const body of avatarOptions.body) {
+    for (const accessory of avatarOptions.accessories) {
+      const preview = composeAvatarAccessory(accessory, body);
+      const full = composeAvatar({
+        ...defaultAvatarConfiguration,
+        body,
+        accessories: [accessory],
+      });
+      for (const layer of preview.layers) {
+        const fullPixels = full.layers.find(
+          ({ name }) => name === layer.name,
+        )!.pixels;
+        if (layer.name !== "accessories" && layer.name !== "accessoriesBack") {
+          assert.equal(layer.pixels.length, 0);
+        } else if (accessory === "earrings") {
+          const ears = avatarBodies[body].ears;
+          const earringPixels = fullPixels.filter(
+            (pixel) => pixel[4] === "gold" && pixel[1] >= ears.y + 2,
+          );
+          const shiftedPixels = earringPixels.map(
+            ([x, y, width, height, color]): AvatarPixel => [
+              x + (x < 16 ? 12 - ears.left : 19 - ears.right),
+              y,
+              width,
+              height,
+              color,
+            ],
+          );
+          assert.deepEqual(layer.pixels, shiftedPixels);
+        } else {
+          assert.deepEqual(layer.pixels, fullPixels);
+        }
+        for (const [x, y, width, height] of layer.pixels) {
+          assert.ok(x >= 0 && x + width <= 32 && y >= 11 && y + height <= 27);
+        }
+      }
+    }
   }
 });
 

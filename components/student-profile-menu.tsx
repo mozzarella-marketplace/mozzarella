@@ -1,9 +1,9 @@
 "use client";
 
 import { IdCard, LogOut, UserGroup } from "lucide-react";
+import { Popover } from "radix-ui";
 import { useRouter } from "next/navigation";
 import { useState, type FC } from "react";
-import { Popover } from "radix-ui";
 import { defaultLocale } from "@/consts/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { Button } from "./ui/button";

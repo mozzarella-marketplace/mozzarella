@@ -34,6 +34,20 @@ test("migrations backfill legacy students and provisioning persists replaceable 
     ),
     "utf8",
   );
+  const darkModeMigration = await readFile(
+    new URL(
+      "../../prisma/migrations/20261208210000_add_student_dark_mode/migration.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const appearanceMigration = await readFile(
+    new URL(
+      "../../prisma/migrations/20261208220000_generalize_student_appearance/migration.sql",
+      import.meta.url,
+    ),
+    "utf8",
+  );
 
   await prisma.$transaction(async (transaction) => {
     // Both ORM queries and migration SQL target this connection's temporary table.
@@ -52,12 +66,15 @@ test("migrations backfill legacy students and provisioning persists replaceable 
     `;
     await transaction.$executeRawUnsafe(migration);
     await transaction.$executeRawUnsafe(smileDefaultMigration);
+    await transaction.$executeRawUnsafe(darkModeMigration);
+    await transaction.$executeRawUnsafe(appearanceMigration);
 
     const legacy = await transaction.user.findUniqueOrThrow({
       where: { id: "legacy" },
     });
     assert.deepEqual(legacy.avatarConfiguration, defaultAvatarConfiguration);
     assert.equal(legacy.coins, 42);
+    assert.equal(legacy.appearance, "default");
     assert.equal(legacy.keycloakUserId, "legacy-subject");
     assert.equal(legacy.classId, "ABCD");
     assert.equal(legacy.userId, "0001");
@@ -85,18 +102,19 @@ test("migrations backfill legacy students and provisioning persists replaceable 
     });
     await transaction.user.update({
       where: { id: onboarded.id },
-      data: { avatarConfiguration: customized },
+      data: { avatarConfiguration: customized, appearance: "dark" },
     });
 
     for (let login = 0; login < 2; login += 1) {
       const loaded = await transaction.user.findUniqueOrThrow({
         where: { keycloakUserId: "new-subject" },
-        select: { avatarConfiguration: true },
+        select: { avatarConfiguration: true, appearance: true },
       });
       assert.deepEqual(
         getStudentAvatarConfiguration(loaded.avatarConfiguration),
         customized,
       );
+      assert.equal(loaded.appearance, "dark");
     }
     assert.deepEqual(
       (
@@ -105,6 +123,11 @@ test("migrations backfill legacy students and provisioning persists replaceable 
         })
       ).avatarConfiguration,
       defaultAvatarConfiguration,
+    );
+    assert.equal(
+      (await transaction.user.findUniqueOrThrow({ where: { id: legacy.id } }))
+        .appearance,
+      "default",
     );
   });
 });
