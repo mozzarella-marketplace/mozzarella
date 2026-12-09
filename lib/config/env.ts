@@ -13,7 +13,6 @@ const environmentSchema = z
     ANTHROPIC_API_KEY: z.string().trim().min(1),
     NEXT_PUBLIC_APP_URL: z.string().url().optional(),
     KEYCLOAK_ISSUER: z
-      .string()
       .url()
       .refine((issuer) =>
         ["http:", "https:"].includes(new URL(issuer).protocol),
