@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { getMessages } from "@/lib/i18n/messages";
+import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import { createUserStoryAutosave } from "@/lib/user-story/autosave";
 import type { Appearance } from "@/lib/appearance/appearance";
 import { Button } from "./ui/button";
@@ -36,6 +37,7 @@ export const StudentAppearanceProvider: FC<{
   const appearanceRef = useRef(initialAppearance);
   const initialAppearanceRef = useRef(initialAppearance);
   const [hasError, setHasError] = useState(false);
+  const [saveError, setSaveError] = useState<string>(messages.appearanceError);
   const saveController = useRef<ReturnType<
     typeof createUserStoryAutosave
   > | null>(null);
@@ -57,13 +59,19 @@ export const StudentAppearanceProvider: FC<{
       delay: 0,
       onStatusChange: (status) => setHasError(status === "error"),
       save: async (content) => {
+        setSaveError(messages.appearanceError);
         const response = await fetch("/api/student/appearance", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ appearance: content }),
           keepalive: true,
         });
-        if (!response.ok) throw new Error("Student appearance save failed");
+        if (!response.ok) {
+          setSaveError(
+            getRequestErrorMessage(response.status, messages.appearanceError),
+          );
+          throw new Error("Student appearance save failed");
+        }
         router.refresh();
       },
     });
@@ -72,7 +80,7 @@ export const StudentAppearanceProvider: FC<{
       saveController.current = null;
       controller.dispose();
     };
-  }, [router]);
+  }, [router, messages.appearanceError]);
 
   const toggleAppearance = (selection: Appearance) => {
     const next = appearanceRef.current === selection ? "default" : selection;
@@ -92,7 +100,7 @@ export const StudentAppearanceProvider: FC<{
             role="alert"
             className="flex items-center justify-center gap-2 p-2 text-label text-destructive"
           >
-            <p>{messages.appearanceError}</p>
+            <p>{saveError}</p>
             <Button
               type="button"
               variant="ghost"

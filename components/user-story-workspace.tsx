@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserStoryEditor } from "@/components/user-story-editor";
 import { getMessages } from "@/lib/i18n/messages";
+import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import {
   createUserStoryAutosave,
   type UserStorySaveStatus,
@@ -35,6 +36,7 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
   const [status, setStatus] = useState<UserStorySaveStatus>(
     savedContent ? "saved" : "idle",
   );
+  const [saveError, setSaveError] = useState<string | null>(null);
   const autosave = useRef<ReturnType<typeof createUserStoryAutosave> | null>(
     null,
   );
@@ -46,6 +48,7 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
       delay: autosaveDelay,
       onStatusChange: setStatus,
       save: async (content) => {
+        setSaveError(null);
         const response = await fetch(`/api/user-story/${customerId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -54,8 +57,15 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
         });
 
         if (!response.ok) {
+          setSaveError(
+            getRequestErrorMessage(
+              response.status,
+              messages.userStory.status.error,
+            ),
+          );
           throw new Error("User story save failed");
         }
+        setSaveError(null);
       },
     });
     autosave.current = controller;
@@ -63,7 +73,7 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
       autosave.current = null;
       controller.dispose();
     };
-  }, [customerId]);
+  }, [customerId, messages.userStory.status.error]);
 
   useEffect(() => {
     if (status !== "pending" && status !== "saving" && status !== "error") {
@@ -125,6 +135,11 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
       </CardHeader>
 
       <CardContent className="flex-1">
+        {status === "error" && saveError && (
+          <p role="alert" className="mb-control text-label text-destructive">
+            {saveError}
+          </p>
+        )}
         <span id="user-story-content-label" className="sr-only">
           {messages.userStory.label}
         </span>

@@ -9,6 +9,8 @@
     "resetPasswordAllowed": false,
     "editUsernameAllowed": false,
     "rememberMe": false,
+    "ssoSessionIdleTimeout": 28800,
+    "ssoSessionMaxLifespan": 604800,
     "verifyEmail": false,
     "bruteForceProtected": true,
     "requiredActions": [

@@ -80,12 +80,15 @@ The baseline includes:
 
 - An enabled `mozzarella` realm with self-registration, email login, and password reset disabled.
 - Brute-force protection enabled and the `VERIFY_PROFILE` required action disabled so direct-grant users are not blocked by profile setup.
+- An SSO session idle timeout of 8 hours and maximum lifespan of 7 days. A token refresh extends the idle timeout but not the maximum lifetime.
 - No user accounts or application permission tiers.
 - An enabled confidential OIDC client named `nextjs`. Standard Authorization Code flow with PKCE S256 is enabled for a possible future reviewed flow, and Direct Access Grants support the current app-owned login form. Implicit flow and service accounts are disabled; full scope is disabled.
 - Empty redirect URI and web origin lists. There are no invented application URLs or wildcard callbacks.
 - No default or optional client scopes. The app explicitly requests `openid` for UserInfo; additional scopes are not requested.
 
 Keycloak generates and stores a confidential client secret on import; no secret is supplied in Git. Configure the secret only as `KEYCLOAK_CLIENT_SECRET` in the ignored app `.env.local` and Vercel's server-only environment. Rotate any secret previously exposed during development and update both environments. The app uses Direct Access Grants, UserInfo, refresh grants, and the Keycloak logout endpoint. Access and refresh tokens are set only in `HttpOnly` cookies and are never exposed to browser JavaScript.
+
+For an existing realm, set **Realm settings → Sessions → SSO Session Idle** to 8 hours and **SSO Session Max** to 7 days in the Keycloak admin console; verify that client session timeout overrides do not shorten them. Realm import does not update existing settings. Existing refresh cookies retain their original expiry until refreshed or the user signs in again.
 
 Future identities should be pseudonymous: use opaque identifiers and the OIDC `sub` for identity linkage rather than names or email addresses. The realm JSON does not contain accounts; the local setup command separately provisions its marked examples. Production identities and provisioning remain outside this scaffold. Application-specific student/class information belongs in the application database, not in realm JSON or Git.
 

@@ -12,6 +12,7 @@ import { toggleAvatarAccessory } from "@/lib/avatar/accessories";
 import { composeAvatarAccessory } from "@/lib/avatar/compose";
 import { avatarOptions } from "@/lib/avatar/options";
 import { getMessages } from "@/lib/i18n/messages";
+import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import { createUserStoryAutosave } from "@/lib/user-story/autosave";
 import type { AvatarConfiguration } from "@/types/avatar";
 
@@ -154,6 +155,9 @@ export const FactoryShop: FC<{
   const [accessoryGroup, setAccessoryGroup] =
     useState<AccessoryGroup>("eyewear");
   const [hasSaveError, setHasSaveError] = useState(false);
+  const [saveError, setSaveError] = useState<string>(
+    messages.factoryShop.status.error,
+  );
   const [currentBalance, setCurrentBalance] = useState(balance);
   const [ownedItems, setOwnedItems] = useState(initialOwnedItems);
   const [purchasePending, setPurchasePending] = useState(false);
@@ -186,6 +190,7 @@ export const FactoryShop: FC<{
       delay: 0,
       onStatusChange: (status) => setHasSaveError(status === "error"),
       save: async (content) => {
+        setSaveError(messages.factoryShop.status.error);
         const response = await fetch("/api/student/avatar", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -194,6 +199,12 @@ export const FactoryShop: FC<{
         });
 
         if (!response.ok) {
+          setSaveError(
+            getRequestErrorMessage(
+              response.status,
+              messages.factoryShop.status.error,
+            ),
+          );
           throw new Error("Student avatar save failed");
         }
 
@@ -206,7 +217,7 @@ export const FactoryShop: FC<{
       saveController.current = null;
       controller.dispose();
     };
-  }, [router]);
+  }, [router, messages.factoryShop.status.error]);
 
   const saveConfiguration = (next: AvatarConfiguration) => {
     configurationRef.current = next;
@@ -241,7 +252,13 @@ export const FactoryShop: FC<{
         body: JSON.stringify({ item }),
       });
       if (!response.ok && response.status !== 409) {
-        throw new Error("Shop purchase failed");
+        setPurchaseError(
+          getRequestErrorMessage(
+            response.status,
+            messages.factoryShop.purchaseFailed,
+          ),
+        );
+        return;
       }
       const result: unknown = await response.json();
       if (
@@ -434,9 +451,7 @@ export const FactoryShop: FC<{
           </div>
           {hasSaveError && (
             <div className="flex flex-col items-center gap-2" role="alert">
-              <p className="text-label text-destructive">
-                {messages.factoryShop.status.error}
-              </p>
+              <p className="text-label text-destructive">{saveError}</p>
               <Button
                 type="button"
                 variant="ghost"

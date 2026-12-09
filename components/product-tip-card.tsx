@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FC } from "react";
 import { Lightbulb, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getMessages } from "@/lib/i18n/messages";
+import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import {
   productTipDeliveryResponseSchema,
   type DeliveredProductTip,
@@ -13,7 +14,7 @@ type TipState =
   | { kind: "loading" }
   | { kind: "ready"; tip: DeliveredProductTip }
   | { kind: "empty" }
-  | { kind: "error" };
+  | { kind: "error"; message: string };
 
 const requestProductTip = async (): Promise<TipState> => {
   try {
@@ -23,7 +24,13 @@ const requestProductTip = async (): Promise<TipState> => {
     });
 
     if (!response.ok) {
-      return { kind: "error" };
+      return {
+        kind: "error",
+        message: getRequestErrorMessage(
+          response.status,
+          getMessages().productTip.error,
+        ),
+      };
     }
 
     const parsed = productTipDeliveryResponseSchema.safeParse(
@@ -31,14 +38,14 @@ const requestProductTip = async (): Promise<TipState> => {
     );
 
     if (!parsed.success) {
-      return { kind: "error" };
+      return { kind: "error", message: getMessages().productTip.error };
     }
 
     return parsed.data.tip
       ? { kind: "ready", tip: parsed.data.tip }
       : { kind: "empty" };
   } catch {
-    return { kind: "error" };
+    return { kind: "error", message: getMessages().productTip.error };
   }
 };
 
@@ -111,7 +118,7 @@ export const ProductTipCard: FC = () => {
         )}
         {state.kind === "error" && (
           <div className="flex flex-wrap items-center justify-center gap-control">
-            <p className="text-destructive">{messages.error}</p>
+            <p className="text-destructive">{state.message}</p>
             <Button type="button" onClick={retry}>
               <RotateCcw aria-hidden />
               {messages.retry}

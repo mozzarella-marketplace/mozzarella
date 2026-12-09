@@ -28,6 +28,7 @@ import {
 } from "@/lib/code-version/body";
 import { ConversationRole } from "@/lib/generated/prisma/enums";
 import { getMessages } from "@/lib/i18n/messages";
+import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import { z } from "zod";
 
 type ConversationMessage = {
@@ -226,11 +227,14 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
           router.refresh();
         }
         setErrorMessage(
-          response.status === 429
-            ? messages.dailyLimit(MAX_DAILY_MESSAGES)
-            : response.status === 409 && result.success && result.data.error
-              ? result.data.error
-              : messages.error,
+          getRequestErrorMessage(
+            response.status,
+            response.status === 429
+              ? messages.dailyLimit(MAX_DAILY_MESSAGES)
+              : response.status === 409 && result.success && result.data.error
+                ? result.data.error
+                : messages.error,
+          ),
         );
         return;
       }
@@ -315,11 +319,14 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
       if (!response.ok || !result.success) {
         const errorResult = errorResponseSchema.safeParse(body);
         setVersionError(
-          response.status === 429
-            ? messages.dailyLimit(MAX_DAILY_MESSAGES)
-            : response.status === 409 && errorResult.success
-              ? errorResult.data.error
-              : messages.version.error,
+          getRequestErrorMessage(
+            response.status,
+            response.status === 429
+              ? messages.dailyLimit(MAX_DAILY_MESSAGES)
+              : response.status === 409 && errorResult.success
+                ? errorResult.data.error
+                : messages.version.error,
+          ),
         );
         return;
       }
