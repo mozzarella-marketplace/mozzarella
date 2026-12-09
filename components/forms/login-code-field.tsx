@@ -15,7 +15,7 @@ import { isLoginCodeValid, type LoginSchema } from "@/types/schemas";
 
 export const LoginCodeField: FC<{
   title: (invalid: boolean) => ReactNode;
-  name: "class-code" | "student-code";
+  name: "school-code" | "personal-code";
   Icon: LucideIcon;
 }> = ({ title, name, Icon }) => {
   const form = useFormContext<LoginSchema>();

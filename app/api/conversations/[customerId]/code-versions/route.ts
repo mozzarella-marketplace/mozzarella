@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requireAuth, AuthError } from "@/lib/auth/current-user";
+import { requireStudentAuth, AuthError } from "@/lib/auth/current-user";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import {
   buildCodeVersionContext,
@@ -54,7 +54,7 @@ export const POST = async (
   }
 
   try {
-    const user = await requireAuth();
+    const user = await requireStudentAuth();
     const input = await readJsonBody(request, MAX_REQUEST_BYTES);
 
     if (input.kind !== "valid") {

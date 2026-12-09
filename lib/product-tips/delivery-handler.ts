@@ -4,7 +4,7 @@ import type { DeliveredProductTip } from "./delivery-response";
 
 export type ProductTipDeliveryDependencies = {
   isSameOriginRequest: (request: Request) => boolean;
-  requireAuth: () => Promise<{ id: string }>;
+  requireStudentAuth: () => Promise<{ id: string }>;
   getAuthFailureStatus: (error: unknown) => number | null;
   deliverNextProductTip: (
     userId: string,
@@ -32,7 +32,7 @@ export const createProductTipDeliveryHandler =
     }
 
     try {
-      const user = await dependencies.requireAuth();
+      const user = await dependencies.requireStudentAuth();
       const tip = await dependencies.deliverNextProductTip(
         user.id,
         dependencies.locale,

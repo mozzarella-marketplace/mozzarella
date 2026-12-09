@@ -63,13 +63,14 @@ test("migrations backfill legacy students and provisioning persists replaceable 
       CREATE TEMP TABLE "users" (
         "id" TEXT PRIMARY KEY,
         "keycloak_user_id" TEXT NOT NULL UNIQUE,
-        "class_id" TEXT NOT NULL,
-        "user_id" TEXT NOT NULL,
+        "school_code" TEXT,
+        "personal_code" TEXT NOT NULL,
+        "role" TEXT NOT NULL DEFAULT 'student',
         "coins" INTEGER NOT NULL DEFAULT 0
       ) ON COMMIT DROP
     `;
     await transaction.$executeRaw`
-      INSERT INTO "users" ("id", "keycloak_user_id", "class_id", "user_id", "coins")
+      INSERT INTO "users" ("id", "keycloak_user_id", "school_code", "personal_code", "coins")
       VALUES ('legacy', 'legacy-subject', 'ABCD', '0001', 42)
     `;
     await transaction.$executeRawUnsafe(migration);
@@ -77,7 +78,7 @@ test("migrations backfill legacy students and provisioning persists replaceable 
     await transaction.$executeRawUnsafe(darkModeMigration);
     await transaction.$executeRawUnsafe(appearanceMigration);
     await transaction.$executeRaw`
-      INSERT INTO "users" ("id", "keycloak_user_id", "class_id", "user_id", "coins", "appearance", "avatar_configuration")
+      INSERT INTO "users" ("id", "keycloak_user_id", "school_code", "personal_code", "coins", "appearance", "avatar_configuration")
       VALUES ('equipped', 'equipped-subject', 'ABCD', '0003', 1024, 'dark',
         '{"body":"pizza","eyes":"bright","mouth":"smile","accessories":["earrings"]}'::jsonb)
     `;
@@ -100,19 +101,19 @@ test("migrations backfill legacy students and provisioning persists replaceable 
     assert.deepEqual(legacy.ownedShopItems, []);
     assert.equal(legacy.appearance, "default");
     assert.equal(legacy.keycloakUserId, "legacy-subject");
-    assert.equal(legacy.classId, "ABCD");
-    assert.equal(legacy.userId, "0001");
+    assert.equal(legacy.schoolCode, "ABCD");
+    assert.equal(legacy.personalCode, "0001");
 
-    const onboarded = await transaction.user.create({
-      data: {
-        id: "new-student",
-        keycloakUserId: "new-subject",
-        classId: "ABCD",
-        userId: "0002",
-      },
+    await transaction.$executeRaw`
+      INSERT INTO "users" ("id", "keycloak_user_id", "school_code", "personal_code")
+      VALUES ('new-student', 'new-subject', 'ABCD', '0002')
+    `;
+    const onboarded = await transaction.user.findUniqueOrThrow({
+      where: { id: "new-student" },
     });
     assert.deepEqual(onboarded.avatarConfiguration, defaultAvatarConfiguration);
     assert.deepEqual(onboarded.ownedShopItems, []);
+    assert.equal(onboarded.role, "student");
     await transaction.user.update({
       where: { id: onboarded.id },
       data: { coins: 640 },

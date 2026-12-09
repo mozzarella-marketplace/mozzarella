@@ -1,46 +1,21 @@
 "use client";
 
-import { IdCard, LogOut, UserGroup } from "lucide-react";
+import { IdCard, UserGroup } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useRouter } from "next/navigation";
-import { useState, type FC } from "react";
+import type { FC } from "react";
 import { defaultLocale } from "@/consts/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { Button } from "./ui/button";
 import { StudentAvatar } from "./student-avatar";
 import type { AvatarConfiguration } from "@/types/avatar";
+import { LogoutButton } from "./logout-button";
 
 export const StudentProfileMenu: FC<{
-  userId: string;
-  classId: string;
+  personalCode: string;
+  schoolCode: string | null;
   avatarConfiguration: AvatarConfiguration;
-}> = ({ userId, classId, avatarConfiguration }) => {
-  const router = useRouter();
+}> = ({ personalCode, schoolCode, avatarConfiguration }) => {
   const { auth, login } = getMessages();
-  const messages = auth.logout;
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [hasError, setHasError] = useState(false);
-
-  const logout = async () => {
-    setIsLoggingOut(true);
-    setHasError(false);
-
-    try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
-
-      if (!response.ok) {
-        setHasError(true);
-        return;
-      }
-
-      router.replace("/login");
-      router.refresh();
-    } catch {
-      setHasError(true);
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
 
   return (
     <Popover.Root>
@@ -79,42 +54,28 @@ export const StudentProfileMenu: FC<{
               <div className="flex items-center justify-between gap-control">
                 <dt className="flex items-center gap-2 text-muted">
                   <UserGroup aria-hidden="true" className="size-4 shrink-0" />
-                  {login.form.classCode}
+                  {login.form.schoolCode}
                 </dt>
                 <dd>
-                  <bdi className="font-medium">{classId}</bdi>
+                  <bdi className="font-medium">{schoolCode}</bdi>
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-control">
                 <dt className="flex items-center gap-2 text-muted">
                   <IdCard aria-hidden="true" className="size-4 shrink-0" />
-                  {login.form.studentCode}
+                  {login.form.personalCode}
                 </dt>
                 <dd>
-                  <bdi className="font-medium">{userId}</bdi>
+                  <bdi className="font-medium">{personalCode}</bdi>
                 </dd>
               </div>
             </dl>
           </div>
-          <Button
-            type="button"
+          <LogoutButton
             variant="ghost"
             className="mt-1 min-h-10 w-full justify-start gap-2 px-content py-2 text-foreground hover:bg-destructive/15 hover:text-destructive"
-            onClick={logout}
-            disabled={isLoggingOut}
-            aria-busy={isLoggingOut}
-          >
-            <LogOut aria-hidden="true" />
-            {isLoggingOut ? messages.submitting : messages.submit}
-          </Button>
-          {hasError && (
-            <p
-              role="alert"
-              className="px-content py-2 text-caption text-destructive"
-            >
-              {messages.unavailable}
-            </p>
-          )}
+            errorClassName="px-content py-2 text-caption text-destructive"
+          />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

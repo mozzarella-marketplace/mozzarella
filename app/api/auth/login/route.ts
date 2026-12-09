@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import { parseLoginInput } from "@/lib/auth/login-input";
+import { matchesLoginIdentity } from "@/lib/auth/user-roles";
 import {
   logoutKeycloakSession,
   requestKeycloakSubject,
@@ -61,7 +62,7 @@ export const POST = async (request: Request) => {
     );
   }
 
-  const username = `${input.data.classId}-${input.data.userId}`;
+  const username = `${input.data.schoolCode}-${input.data.personalCode}`;
   let tokenResult: Awaited<ReturnType<typeof requestKeycloakToken>>;
 
   try {
@@ -128,26 +129,24 @@ export const POST = async (request: Request) => {
       return jsonResponse({ error: messages.unavailable }, 503);
     }
 
-    let user: { id: string; classId: string; userId: string } | null;
+    let user: {
+      id: string;
+      schoolCode: string | null;
+      personalCode: string;
+      role: "student" | "teacher" | "admin";
+    } | null;
 
     try {
       user = await prisma.user.findUnique({
-        where: {
-          keycloakUserId: keycloakSubject.subject,
-          class: { is: {} },
-        },
-        select: { id: true, classId: true, userId: true },
+        where: { keycloakUserId: keycloakSubject.subject },
+        select: { id: true, schoolCode: true, personalCode: true, role: true },
       });
     } catch {
       logger.error("Application user lookup failed");
       return jsonResponse({ error: messages.unavailable }, 503);
     }
 
-    if (
-      !user ||
-      user.classId !== input.data.classId ||
-      user.userId !== input.data.userId
-    ) {
+    if (!user || !matchesLoginIdentity(user, input.data)) {
       return jsonResponse({ error: messages.invalidCredentials }, 401);
     }
 
@@ -180,7 +179,7 @@ export const POST = async (request: Request) => {
       );
     }
 
-    return jsonResponse({ success: true }, 200);
+    return jsonResponse({ role: user.role }, 200);
   } finally {
     if (!sessionEstablished) {
       await revokeSession(

@@ -22,7 +22,7 @@ const createDependencies = (
   };
   const dependencies: AvatarConfigurationUpdateDependencies = {
     isSameOriginRequest: () => true,
-    requireAuth: async () => ({ id: "student-1" }),
+    requireStudentAuth: async () => ({ id: "student-1" }),
     getAuthFailureStatus: (error) =>
       error instanceof FakeAuthError ? error.status : null,
     saveConfiguration: async (userId, configuration) => {
@@ -68,7 +68,7 @@ test("rejects cross-origin requests before authenticating or saving", async () =
   let authenticated = false;
   const { calls, handle } = createDependencies({
     isSameOriginRequest: () => false,
-    requireAuth: async () => {
+    requireStudentAuth: async () => {
       authenticated = true;
       return { id: "student-1" };
     },
@@ -110,7 +110,7 @@ test("rejects malformed or unsupported configurations without saving", async () 
 test("preserves authentication errors and logs only a stable message on save failure", async () => {
   for (const status of [401, 503]) {
     const { calls, handle } = createDependencies({
-      requireAuth: async () => {
+      requireStudentAuth: async () => {
         throw new FakeAuthError(status);
       },
     });

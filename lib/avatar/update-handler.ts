@@ -8,7 +8,7 @@ const MAX_REQUEST_BYTES = 2_048;
 
 export type AvatarConfigurationUpdateDependencies = {
   isSameOriginRequest: (request: Request) => boolean;
-  requireAuth: () => Promise<{ id: string }>;
+  requireStudentAuth: () => Promise<{ id: string }>;
   getAuthFailureStatus: (error: unknown) => number | null;
   saveConfiguration: (
     userId: string,
@@ -27,7 +27,7 @@ export const createAvatarConfigurationUpdateHandler =
     }
 
     try {
-      const user = await dependencies.requireAuth();
+      const user = await dependencies.requireStudentAuth();
       const body = await readJsonBody(request, MAX_REQUEST_BYTES);
 
       if (body.kind !== "valid") {

@@ -4,6 +4,8 @@ import { defaultLocale } from "@/consts/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { getReturnTo } from "@/lib/auth/return-to";
 import { createLoginSchema, type LoginSchema } from "@/types/schemas";
+import { loginResponseSchema } from "@/lib/auth/login-schema";
+import { getLoginDestination } from "@/lib/auth/user-roles";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -43,8 +45,8 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
     reValidateMode: "onSubmit",
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      "class-code": "",
-      "student-code": "",
+      "school-code": "",
+      "personal-code": "",
     },
   });
 
@@ -63,8 +65,8 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({
-          classId: values["class-code"],
-          userId: values["student-code"],
+          schoolCode: values["school-code"],
+          personalCode: values["personal-code"],
         }),
       });
 
@@ -73,8 +75,17 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
         return;
       }
 
+      const loginResult = loginResponseSchema.safeParse(await response.json());
+
+      if (!loginResult.success) {
+        setServerError(authMessages.unavailable);
+        return;
+      }
+
       startNavigation(() => {
-        router.replace(getReturnTo(returnTo));
+        router.replace(
+          getLoginDestination(loginResult.data.role, getReturnTo(returnTo)),
+        );
         router.refresh();
       });
     } catch {
@@ -93,7 +104,7 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
             <div className="flex flex-col gap-content">
               <LoginCodeField
                 Icon={UserGroup}
-                name="class-code"
+                name="school-code"
                 title={(invalid) => (
                   <div className="w-full flex justify-between">
                     <FormLabel
@@ -103,7 +114,7 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
                           : "font-bold text-foreground"
                       }
                     >
-                      {loginMessages.form.classCode}
+                      {loginMessages.form.schoolCode}
                     </FormLabel>
                     <div
                       className={
@@ -119,7 +130,7 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
               />
               <LoginCodeField
                 Icon={IdCard}
-                name="student-code"
+                name="personal-code"
                 title={(invalid) => (
                   <div className="w-full flex justify-between">
                     <FormLabel
@@ -129,7 +140,7 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
                           : "font-bold text-foreground"
                       }
                     >
-                      {loginMessages.form.studentCode}
+                      {loginMessages.form.personalCode}
                     </FormLabel>
                     <div
                       className={

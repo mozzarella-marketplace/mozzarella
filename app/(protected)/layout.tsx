@@ -1,32 +1,36 @@
 import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import type { FC, ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { StudentAppearanceProvider } from "@/components/student-appearance";
-import { getPageUser } from "@/lib/auth/current-user";
+import { getStudentPageUser } from "@/lib/auth/current-user";
 import {
   getLoginUrl,
   getReturnTo,
   RETURN_TO_HEADER,
 } from "@/lib/auth/return-to";
-import { redirect } from "next/navigation";
 
 const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
   children,
 }) => {
   const returnTo = getReturnTo((await headers()).get(RETURN_TO_HEADER));
-  const user = await getPageUser(returnTo);
+  const user = await getStudentPageUser(returnTo);
 
   if (!user) {
     redirect(getLoginUrl(returnTo));
+  }
+
+  if (user.role !== "student" || !user.schoolCode) {
+    notFound();
   }
 
   return (
     <StudentAppearanceProvider initialAppearance={user.appearance}>
       <SiteHeader
         balance={user.coins}
-        userId={user.userId}
-        classId={user.classId}
+        personalCode={user.personalCode}
+        schoolCode={user.schoolCode}
         avatarConfiguration={user.avatarConfiguration}
       />
       <main

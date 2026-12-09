@@ -57,11 +57,15 @@ test("rejects malformed JSON, unsupported content types, and declared oversized 
 
 test("preserves login normalization, validation, and the original byte limit", async () => {
   assert.deepEqual(
-    await parseLoginInput(jsonRequest('{"classId":"b001","userId":"a001"}')),
-    { kind: "valid", data: { classId: "B001", userId: "A001" } },
+    await parseLoginInput(
+      jsonRequest('{"schoolCode":"b001","personalCode":"a001"}'),
+    ),
+    { kind: "valid", data: { schoolCode: "B001", personalCode: "A001" } },
   );
   assert.deepEqual(
-    await parseLoginInput(jsonRequest('{"classId":"invalid","userId":"a001"}')),
+    await parseLoginInput(
+      jsonRequest('{"schoolCode":"invalid","personalCode":"a001"}'),
+    ),
     { kind: "invalid" },
   );
   assert.deepEqual(

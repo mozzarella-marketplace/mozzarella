@@ -16,8 +16,8 @@ export const createLoginSchema = (
     .transform((identifier) => identifier.toUpperCase());
 
   return z.object({
-    "class-code": code,
-    "student-code": code,
+    "school-code": code,
+    "personal-code": code,
   });
 };
 

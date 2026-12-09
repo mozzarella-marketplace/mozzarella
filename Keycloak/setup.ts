@@ -1,10 +1,15 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { parseEnv } from "node:util";
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 import { logger } from "../lib/logging/logger";
+import {
+  configureManagementClient,
+  saveAppConfiguration,
+} from "./management-client";
+import { KEYCLOAK_MANAGEMENT_CLIENT_ID } from "../consts/keycloak";
 
 class SetupError extends Error {}
 
@@ -12,12 +17,13 @@ const issuer = "http://localhost:8080/realms/mozzarella";
 const realmUrl = "http://localhost:8080/admin/realms/mozzarella";
 const fixtureMarker = "mozzarella-local-example";
 const examples = [
-  { classId: "B001", userId: "1001" },
-  { classId: "B001", userId: "1002" },
-  { classId: "B001", userId: "1003" },
-  { classId: "B002", userId: "2001" },
-  { classId: "B002", userId: "2002" },
-];
+  { schoolCode: "B001", personalCode: "1001", role: "student" },
+  { schoolCode: "B001", personalCode: "1002", role: "student" },
+  { schoolCode: "B001", personalCode: "1003", role: "student" },
+  { schoolCode: "B001", personalCode: "1004", role: "teacher" },
+  { schoolCode: "B002", personalCode: "2001", role: "student" },
+  { schoolCode: "B002", personalCode: "2002", role: "student" },
+] as const;
 
 const runCommand = async (command: string, args: string[]) =>
   new Promise<void>((resolve, reject) => {
@@ -91,26 +97,6 @@ const waitForRealm = async () => {
   throw new SetupError(
     "Local Keycloak did not become ready; check Compose logs",
   );
-};
-
-const saveAppConfiguration = async (secret: string) => {
-  const path = ".env.local";
-  let content = existsSync(path) ? await readFile(path, "utf8") : "";
-  const values = {
-    KEYCLOAK_ISSUER: issuer,
-    KEYCLOAK_CLIENT_ID: "nextjs",
-    KEYCLOAK_CLIENT_SECRET: secret,
-  };
-
-  for (const [name, value] of Object.entries(values)) {
-    const assignment = `${name}=${JSON.stringify(value)}`;
-    const pattern = new RegExp(`^(?:export\\s+)?${name}\\s*=.*$`, "gm");
-    content = pattern.test(content)
-      ? content.replace(pattern, () => assignment)
-      : `${content}${content.endsWith("\n") || !content ? "" : "\n"}${assignment}\n`;
-  }
-
-  await writeFile(path, content, { mode: 0o600 });
 };
 
 const setup = async () => {
@@ -202,6 +188,8 @@ const setup = async () => {
       },
     });
 
+  const managementSecret = await configureManagementClient(adminRequest);
+
   const clients = z
     .array(z.object({ id: z.string().min(1), clientId: z.literal("nextjs") }))
     .parse(await readJson(await adminRequest("/clients?clientId=nextjs")));
@@ -262,13 +250,27 @@ const setup = async () => {
       attributes: z.object({ localFixture: z.array(z.string()) }).optional(),
     });
     const mappings: {
-      classId: string;
-      userId: string;
+      schoolCode: string;
+      personalCode: string;
       keycloakUserId: string;
+      role: "student" | "teacher";
     }[] = [];
 
     for (const example of examples) {
-      const username = `${example.classId}-${example.userId}`;
+      const username = `${example.schoolCode}-${example.personalCode}`;
+      const code = {
+        schoolCode: example.schoolCode,
+        personalCode: example.personalCode,
+      };
+      if (
+        await prisma.accountProvisioning.findUnique({
+          where: { schoolCode_personalCode: code },
+        })
+      ) {
+        throw new SetupError(
+          "Example code is reserved by a pending account; complete that request or resolve the conflict manually",
+        );
+      }
       const query = new URLSearchParams({ username, exact: "true" });
       let users = z
         .array(userSchema)
@@ -276,7 +278,7 @@ const setup = async () => {
 
       if (users.length === 0) {
         const existingMapping = await prisma.user.findUnique({
-          where: { classId_userId: example },
+          where: { schoolCode_personalCode: code },
         });
 
         if (existingMapping) {
@@ -323,7 +325,10 @@ const setup = async () => {
       const existingMapping = await prisma.user.findFirst({
         where: {
           OR: [
-            { classId: example.classId, userId: example.userId },
+            {
+              schoolCode: example.schoolCode,
+              personalCode: example.personalCode,
+            },
             { keycloakUserId },
           ],
         },
@@ -332,8 +337,9 @@ const setup = async () => {
       if (
         existingMapping &&
         (existingMapping.keycloakUserId !== keycloakUserId ||
-          existingMapping.classId !== example.classId ||
-          existingMapping.userId !== example.userId)
+          existingMapping.schoolCode !== example.schoolCode ||
+          existingMapping.personalCode !== example.personalCode ||
+          existingMapping.role !== example.role)
       ) {
         throw new SetupError(
           "Example account conflicts with an application mapping; resolve it manually",
@@ -344,10 +350,10 @@ const setup = async () => {
     }
 
     await prisma.$transaction(async (transaction) => {
-      for (const classId of ["B001", "B002"]) {
-        await transaction.class.upsert({
-          where: { classId },
-          create: { classId },
+      for (const schoolCode of ["B001", "B002"]) {
+        await transaction.school.upsert({
+          where: { schoolCode },
+          create: { schoolCode },
           update: {},
         });
       }
@@ -361,9 +367,15 @@ const setup = async () => {
       }
     });
 
-    await saveAppConfiguration(secret);
+    await saveAppConfiguration({
+      KEYCLOAK_ISSUER: issuer,
+      KEYCLOAK_CLIENT_ID: "nextjs",
+      KEYCLOAK_CLIENT_SECRET: secret,
+      KEYCLOAK_MANAGEMENT_CLIENT_ID,
+      KEYCLOAK_MANAGEMENT_CLIENT_SECRET: managementSecret,
+    });
     logger.info(
-      "Local setup complete: two example classes and five students; restart the app to load its local configuration",
+      "Local setup complete: two example schools, five students, and one teacher; restart the app to load its local configuration",
     );
   } finally {
     await prisma.$disconnect();

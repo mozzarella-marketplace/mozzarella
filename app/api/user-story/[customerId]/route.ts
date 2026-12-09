@@ -3,7 +3,7 @@ import { SessionStatus } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/prisma/prisma";
 import { logger } from "@/lib/logging/logger";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
-import { AuthError, requireAuth } from "@/lib/auth/current-user";
+import { AuthError, requireStudentAuth } from "@/lib/auth/current-user";
 import { readJsonBody } from "@/lib/http/json-body";
 import { jsonResponse } from "@/lib/http/json-response";
 import { getMessages } from "@/lib/i18n/messages";
@@ -33,7 +33,7 @@ export const PUT = async (
   }
 
   try {
-    const user = await requireAuth();
+    const user = await requireStudentAuth();
     const input = await readJsonBody(request, MAX_REQUEST_BYTES);
 
     if (input.kind !== "valid") {

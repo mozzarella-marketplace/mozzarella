@@ -4,10 +4,10 @@ import { prisma } from "@/prisma/prisma";
 import { deliverNextProductTip } from "./delivery";
 
 // Runs against a real, disposable development database through `npm run test:db`. It uses the Amharic locale,
-// which has no seeded tips, plus its own class and students, and removes everything it creates.
+// which has no seeded tips, plus its own school and students, and removes everything it creates.
 const locale = "am";
 const runId = `tip-test-${Date.now()}`;
-const classId = `${runId}-class`;
+const schoolCode = `${runId}-school`;
 const [firstStudent, secondStudent] = [`${runId}-a`, `${runId}-b`];
 
 const replaceBank = async (displayOrders: number[]) => {
@@ -39,13 +39,13 @@ const deliverKeys = async (userId: string, count: number) => {
 const key = (displayOrder: number) => `${runId}-${displayOrder}`;
 
 before(async () => {
-  await prisma.class.create({ data: { classId } });
+  await prisma.school.create({ data: { schoolCode } });
   await prisma.user.createMany({
     data: [firstStudent, secondStudent].map((id, index) => ({
       id,
       keycloakUserId: `${id}-keycloak`,
-      classId,
-      userId: `S${index}`,
+      schoolCode,
+      personalCode: `S${index}`,
     })),
   });
 });
@@ -60,8 +60,8 @@ after(async () => {
   await prisma.productTip.deleteMany({
     where: { locale, key: { startsWith: runId } },
   });
-  await prisma.user.deleteMany({ where: { classId } });
-  await prisma.class.delete({ where: { classId } });
+  await prisma.user.deleteMany({ where: { schoolCode } });
+  await prisma.school.delete({ where: { schoolCode } });
   await prisma.$disconnect();
 });
 

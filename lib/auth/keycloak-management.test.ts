@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ensureKeycloakAccount } from "./keycloak-management";
+import { KEYCLOAK_PROVISIONING_ATTRIBUTE } from "@/consts/keycloak";
+
+const configuration = {
+  issuer: "https://keycloak.test/realms/mozzarella",
+  clientId: "management",
+  clientSecret: "test-only",
+};
+const identity = {
+  requestId: "389ef648-9677-4c50-9bb6-e960e33fcd91",
+  schoolCode: "B001",
+  personalCode: "1001",
+};
+const user = {
+  id: "teacher-subject",
+  username: "b001-1001",
+  enabled: true,
+  attributes: { [KEYCLOAK_PROVISIONING_ATTRIBUTE]: [identity.requestId] },
+};
+
+test("creates a marked teacher and resumes the same identity without resetting credentials", async () => {
+  let exists = false;
+  let creations = 0;
+  const mockFetch: typeof fetch = async (url, options) => {
+    if (String(url).endsWith("/token")) {
+      assert.equal(
+        new URLSearchParams(String(options?.body)).get("grant_type"),
+        "client_credentials",
+      );
+      return Response.json({ access_token: "test-token" });
+    }
+    if (options?.method === "POST") {
+      creations++;
+      const body = JSON.parse(String(options.body));
+      assert.equal(body.credentials[0].value, "B001-1001");
+      assert.deepEqual(body.attributes, user.attributes);
+      exists = true;
+      return new Response(null, { status: 201 });
+    }
+    return Response.json(exists ? [user] : []);
+  };
+  assert.deepEqual(
+    await ensureKeycloakAccount(configuration, identity, mockFetch),
+    { kind: "ready", subject: user.id },
+  );
+  assert.deepEqual(
+    await ensureKeycloakAccount(configuration, identity, mockFetch),
+    { kind: "ready", subject: user.id },
+  );
+  assert.equal(creations, 1);
+});
+
+test("does not adopt an unrelated username or overwrite a disabled managed account", async () => {
+  const mockFetch: typeof fetch = async (url) =>
+    String(url).endsWith("/token")
+      ? Response.json({ access_token: "test-token" })
+      : Response.json([{ ...user, attributes: {} }]);
+  assert.deepEqual(
+    await ensureKeycloakAccount(configuration, identity, mockFetch),
+    { kind: "collision" },
+  );
+
+  const disabledFetch: typeof fetch = async (url) =>
+    String(url).endsWith("/token")
+      ? Response.json({ access_token: "test-token" })
+      : Response.json([{ ...user, enabled: false }]);
+  await assert.rejects(
+    ensureKeycloakAccount(configuration, identity, disabledFetch),
+    { status: 409 },
+  );
+});
+
+test("a lost creation response can be recovered by searching the same marked identity", async () => {
+  let exists = false;
+  const mockFetch: typeof fetch = async (url, options) => {
+    if (String(url).endsWith("/token"))
+      return Response.json({ access_token: "test-token" });
+    if (options?.method === "POST") {
+      exists = true;
+      throw new Error("connection closed");
+    }
+    return Response.json(exists ? [user] : []);
+  };
+  await assert.rejects(
+    ensureKeycloakAccount(configuration, identity, mockFetch),
+  );
+  assert.deepEqual(
+    await ensureKeycloakAccount(configuration, identity, mockFetch),
+    { kind: "ready", subject: user.id },
+  );
+});

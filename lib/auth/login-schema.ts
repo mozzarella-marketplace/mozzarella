@@ -6,8 +6,12 @@ const identifierSchema = z
   .transform((identifier) => identifier.toUpperCase());
 
 export const loginSchema = z.object({
-  classId: identifierSchema,
-  userId: identifierSchema,
+  schoolCode: identifierSchema,
+  personalCode: identifierSchema,
+});
+
+export const loginResponseSchema = z.object({
+  role: z.enum(["student", "teacher", "admin"]),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

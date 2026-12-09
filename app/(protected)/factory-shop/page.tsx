@@ -1,11 +1,11 @@
 import type { FC } from "react";
 import { redirect } from "next/navigation";
 import { getLoginUrl } from "@/lib/auth/return-to";
-import { getPageUser } from "@/lib/auth/current-user";
+import { getStudentPageUser } from "@/lib/auth/current-user";
 import { FactoryShop } from "./_components/factory-shop";
 
 const FactoryShopPage: FC = async () => {
-  const user = await getPageUser("/factory-shop");
+  const user = await getStudentPageUser("/factory-shop");
 
   if (!user) {
     redirect(getLoginUrl("/factory-shop"));

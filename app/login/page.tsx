@@ -3,6 +3,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { redirect } from "next/navigation";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getReturnTo } from "@/lib/auth/return-to";
+import { getLoginDestination } from "@/lib/auth/user-roles";
 import type { FC } from "react";
 
 const LoginPage: FC<{
@@ -15,7 +16,7 @@ const LoginPage: FC<{
   const user = await getPageUser(returnTo);
 
   if (user) {
-    redirect(returnTo);
+    redirect(getLoginDestination(user.role, returnTo));
   }
 
   return (

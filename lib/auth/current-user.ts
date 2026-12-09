@@ -16,11 +16,19 @@ import { logger } from "@/lib/logging/logger";
 import { getStudentAvatarConfiguration } from "@/lib/avatar/student-configuration";
 import { appearanceSchema, type Appearance } from "@/lib/appearance/appearance";
 import type { AvatarConfiguration } from "@/types/avatar";
+import type { UserRole } from "@/lib/generated/prisma/enums";
+import {
+  getLoginDestination,
+  isPlatformAdmin,
+  isSchoolStudent,
+  isSchoolTeacher,
+} from "@/lib/auth/user-roles";
 
 export type CurrentUser = {
   id: string;
-  classId: string;
-  userId: string;
+  schoolCode: string | null;
+  personalCode: string;
+  role: UserRole;
   coins: number;
   ownedShopItems: string[];
   appearance: Appearance;
@@ -69,14 +77,12 @@ const findUserByAccessToken = async (
 
   try {
     user = await prisma.user.findUnique({
-      where: {
-        keycloakUserId: subject.subject,
-        class: { is: {} },
-      },
+      where: { keycloakUserId: subject.subject },
       select: {
         id: true,
-        classId: true,
-        userId: true,
+        schoolCode: true,
+        personalCode: true,
+        role: true,
         coins: true,
         ownedShopItems: true,
         appearance: true,
@@ -89,6 +95,14 @@ const findUserByAccessToken = async (
   }
 
   if (!user) return { user: null, invalidToken: false };
+
+  if (
+    !isPlatformAdmin(user) &&
+    !isSchoolStudent(user) &&
+    !isSchoolTeacher(user)
+  ) {
+    return { user: null, invalidToken: false };
+  }
 
   const parsedAppearance = appearanceSchema.safeParse(user.appearance);
   if (!parsedAppearance.success) {
@@ -128,6 +142,18 @@ export const getPageUser = async (
   }
 
   return null;
+};
+
+export const getStudentPageUser = async (
+  returnTo = "/",
+): Promise<CurrentUser | null> => {
+  const user = await getPageUser(returnTo);
+
+  if (user && !isSchoolStudent(user)) {
+    redirect(getLoginDestination(user.role, "/"));
+  }
+
+  return user;
 };
 
 export class AuthError extends Error {
@@ -204,4 +230,28 @@ export const requireAuth = async () => {
   }
 
   return renewedUser.user;
+};
+
+export const requireStudentAuth = async () => {
+  const user = await requireAuth();
+
+  if (!isSchoolStudent(user)) {
+    throw new AuthError(403, "Student access required");
+  }
+
+  return user;
+};
+
+export const requireAdminAuth = async () => {
+  const user = await requireAuth();
+  if (!isPlatformAdmin(user)) throw new AuthError(403, "Admin access required");
+  return user;
+};
+
+export const requireTeacherAuth = async () => {
+  const user = await requireAuth();
+  if (!isSchoolTeacher(user) || !user.schoolCode) {
+    throw new AuthError(403, "Teacher access required");
+  }
+  return { ...user, schoolCode: user.schoolCode };
 };

@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@/prisma/prisma";
 import { redirect } from "next/navigation";
-import { getPageUser } from "@/lib/auth/current-user";
+import { getStudentPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { logger } from "@/lib/logging/logger";
 import { SessionStatus } from "@/lib/generated/prisma/enums";
@@ -38,7 +38,7 @@ const toCustomerSummary = ({
 });
 
 const requireCustomerPageUser = async (returnTo: string) => {
-  const user = await getPageUser(returnTo);
+  const user = await getStudentPageUser(returnTo);
   if (!user) {
     redirect(getLoginUrl(returnTo));
   }

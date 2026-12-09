@@ -51,6 +51,12 @@ enum ConversationRole {
   assistant
 }
 
+enum UserRole {
+  student
+  teacher
+  admin
+}
+
 enum SessionStatus {
   inProgress
   success
@@ -113,18 +119,19 @@ model CustomerTag {
 model User {
   id                  String               @id @default(cuid())
   keycloakUserId      String               @unique @map("keycloak_user_id")
-  classId             String               @map("class_id")
-  userId              String               @map("user_id")
+  schoolCode          String?              @map("school_code")
+  personalCode        String               @map("personal_code")
+  role                UserRole             @default(student)
   coins               Int                  @default(0)
   appearance          String               @default("default")
   avatarConfiguration Json                 @default("{\"body\":\"mozzarella\",\"eyes\":\"bright\",\"mouth\":\"smile\",\"accessories\":[]}") @map("avatar_configuration")
   ownedShopItems      String[]             @default([]) @map("owned_shop_items")
-  class               Class                @relation(fields: [classId], references: [classId], onDelete: Restrict, onUpdate: Cascade)
+  school              School?              @relation(fields: [schoolCode], references: [schoolCode], onDelete: Restrict, onUpdate: Cascade)
   productTipProgress  ProductTipProgress[]
   sessions            Session[]
 
-  @@unique([classId, userId])
-  @@index([classId])
+  @@unique([schoolCode, personalCode])
+  @@index([schoolCode])
   @@map("users")
 }
 
@@ -143,13 +150,25 @@ model Session {
   @@unique([userId, customerId])
 }
 
-model Class {
-  id      String @id @default(cuid())
-  classId String @unique @map("class_id")
+model School {
+  id         String @id @default(cuid())
+  schoolCode String @unique @map("school_code")
 
-  users   User[]
+  users                User[]
+  accountProvisionings AccountProvisioning[]
 
-  @@map("classes")
+  @@map("schools")
+}
+
+model AccountProvisioning {
+  id           String @id @db.Uuid
+  schoolCode   String @map("school_code")
+  personalCode String @map("personal_code")
+  role         UserRole
+  school       School @relation(fields: [schoolCode], references: [schoolCode], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([schoolCode, personalCode])
+  @@map("account_provisionings")
 }
 
 model ProductTip {

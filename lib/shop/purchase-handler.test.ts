@@ -13,7 +13,7 @@ test("purchases only valid items for the authenticated student", async () => {
   const calls: string[] = [];
   const handle = createPurchaseHandler({
     isSameOriginRequest: () => true,
-    requireAuth: async () => ({ id: "student-1" }),
+    requireStudentAuth: async () => ({ id: "student-1" }),
     getAuthFailureStatus: () => null,
     purchase: async (id, item) => {
       calls.push(`${id}:${item}`);
@@ -50,7 +50,7 @@ test("rejects cross-origin requests and reports purchase failures safely", async
   const logged: string[] = [];
   const dependencies = {
     isSameOriginRequest: () => false,
-    requireAuth: async () => ({ id: "student-1" }),
+    requireStudentAuth: async () => ({ id: "student-1" }),
     getAuthFailureStatus: () => null,
     purchase: async () => {
       throw new Error("database credentials");

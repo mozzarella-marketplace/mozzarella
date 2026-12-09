@@ -1,0 +1,1 @@
+export const MAX_STUDENT_BATCH_SIZE = 100;

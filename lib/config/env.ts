@@ -21,6 +21,8 @@ const environmentSchema = z
       .optional(),
     KEYCLOAK_CLIENT_ID: z.string().min(1).optional(),
     KEYCLOAK_CLIENT_SECRET: z.string().min(1).optional(),
+    KEYCLOAK_MANAGEMENT_CLIENT_ID: z.string().min(1).optional(),
+    KEYCLOAK_MANAGEMENT_CLIENT_SECRET: z.string().min(1).optional(),
   })
   .superRefine((configuration, context) => {
     if (

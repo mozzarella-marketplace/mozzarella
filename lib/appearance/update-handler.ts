@@ -9,7 +9,7 @@ const updateSchema = z.strictObject({ appearance: appearanceSchema });
 export const createAppearanceUpdateHandler =
   (dependencies: {
     isSameOriginRequest: (request: Request) => boolean;
-    requireAuth: () => Promise<{ id: string }>;
+    requireStudentAuth: () => Promise<{ id: string }>;
     getAuthFailureStatus: (error: unknown) => number | null;
     saveAppearance: (
       userId: string,
@@ -24,7 +24,7 @@ export const createAppearanceUpdateHandler =
     }
 
     try {
-      const user = await dependencies.requireAuth();
+      const user = await dependencies.requireStudentAuth();
       const body = await readJsonBody(request, 1024);
       if (body.kind !== "valid") {
         return jsonResponse(

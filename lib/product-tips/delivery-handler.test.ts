@@ -25,7 +25,7 @@ const createDependencies = (
   const calls = { delivered: [] as string[], logged: [] as string[] };
   const dependencies: ProductTipDeliveryDependencies = {
     isSameOriginRequest: () => true,
-    requireAuth: async () => ({ id: "student-1" }),
+    requireStudentAuth: async () => ({ id: "student-1" }),
     getAuthFailureStatus: (error) =>
       error instanceof FakeAuthError ? error.status : null,
     deliverNextProductTip: async (userId) => {
@@ -60,7 +60,7 @@ test("rejects cross-origin requests before authenticating or advancing progress"
   let authenticated = false;
   const { calls, handle } = createDependencies({
     isSameOriginRequest: () => false,
-    requireAuth: async () => {
+    requireStudentAuth: async () => {
       authenticated = true;
       return { id: "student-1" };
     },
@@ -76,7 +76,7 @@ test("rejects cross-origin requests before authenticating or advancing progress"
 test("returns the authentication failure status without advancing progress", async () => {
   for (const status of [401, 503]) {
     const { calls, handle } = createDependencies({
-      requireAuth: async () => {
+      requireStudentAuth: async () => {
         throw new FakeAuthError(status);
       },
     });

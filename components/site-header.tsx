@@ -11,10 +11,10 @@ import type { AvatarConfiguration } from "@/types/avatar";
 
 export const SiteHeader: FC<{
   balance: number;
-  userId: string;
-  classId: string;
+  personalCode: string;
+  schoolCode: string | null;
   avatarConfiguration: AvatarConfiguration;
-}> = ({ balance, userId, classId, avatarConfiguration }) => {
+}> = ({ balance, personalCode, schoolCode, avatarConfiguration }) => {
   const { navigation, townSquare } = getMessages();
   const pathname = usePathname();
   const isActivePath = (path: string) =>
@@ -79,8 +79,8 @@ export const SiteHeader: FC<{
             </span>
           </span>
           <StudentProfileMenu
-            userId={userId}
-            classId={classId}
+            personalCode={personalCode}
+            schoolCode={schoolCode}
             avatarConfiguration={avatarConfiguration}
           />
         </div>

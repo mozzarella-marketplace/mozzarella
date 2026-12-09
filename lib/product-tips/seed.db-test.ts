@@ -6,7 +6,7 @@ import { selectNextTip } from "./select-next-tip";
 
 const runId = `tip-seed-test-${Date.now()}`;
 const locale = runId;
-const classId = `${runId}-class`;
+const schoolCode = `${runId}-school`;
 const userId = `${runId}-student`;
 const tip = (key: string) => ({
   key,
@@ -16,16 +16,21 @@ const tip = (key: string) => ({
 });
 
 before(async () => {
-  await prisma.class.create({ data: { classId } });
+  await prisma.school.create({ data: { schoolCode } });
   await prisma.user.create({
-    data: { id: userId, keycloakUserId: userId, classId, userId: "S1" },
+    data: {
+      id: userId,
+      keycloakUserId: userId,
+      schoolCode,
+      personalCode: "S1",
+    },
   });
 });
 
 after(async () => {
   await prisma.productTip.deleteMany({ where: { locale } });
-  await prisma.user.deleteMany({ where: { classId } });
-  await prisma.class.delete({ where: { classId } });
+  await prisma.user.deleteMany({ where: { schoolCode } });
+  await prisma.school.delete({ where: { schoolCode } });
   await prisma.$disconnect();
 });
 
