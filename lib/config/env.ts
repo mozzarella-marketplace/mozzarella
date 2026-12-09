@@ -9,7 +9,7 @@ const environmentSchema = z
       .enum(["development", "test", "production"])
 
       .default("development"),
-    DATABASE_URL: z.string().url(),
+    DATABASE_URL: z.url(),
     ANTHROPIC_API_KEY: z.string().trim().min(1),
     NEXT_PUBLIC_APP_URL: z.string().url().optional(),
     KEYCLOAK_ISSUER: z
