@@ -1,6 +1,6 @@
 "use client";
 
-import { IdCard, UserGroup } from "lucide-react";
+import { IdCard, School } from "lucide-react";
 import { Popover } from "radix-ui";
 import type { FC } from "react";
 import { defaultLocale } from "@/consts/locales";
@@ -55,7 +55,7 @@ export const StudentProfileMenu: FC<{
             <dl className="flex flex-col gap-1 text-label">
               <div className="flex items-center justify-between gap-control">
                 <dt className="flex items-center gap-2 text-muted">
-                  <UserGroup aria-hidden="true" className="size-4 shrink-0" />
+                  <School aria-hidden="true" className="size-4 shrink-0" />
                   {login.form.schoolCode}
                 </dt>
                 <dd>
