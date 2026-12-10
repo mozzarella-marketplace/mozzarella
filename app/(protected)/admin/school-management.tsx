@@ -550,7 +550,7 @@ export const SchoolManagement: FC<{
               </p>
               <Button
                 type="submit"
-                disabled={busy}
+                disabled={busy || !name.trim() || !city.trim()}
                 className="w-full content:w-auto"
               >
                 <Plus aria-hidden="true" />
@@ -827,8 +827,8 @@ export const SchoolManagement: FC<{
                         )
                       : messages.working
                     : activeRole === "teacher"
-                      ? messages.createTeachers
-                      : messages.createStudents}
+                      ? messages.addTeachers
+                      : messages.addStudents}
                 </Button>
               </div>
             </form>

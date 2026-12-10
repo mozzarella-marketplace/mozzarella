@@ -29,7 +29,7 @@ export const heMessages = {
   },
   admin: {
     title: "קרון השליטה",
-    createSchool: "יצירת בית ספר",
+    createSchool: "צור בית ספר",
     newSchool: "בית ספר חדש",
     newSchoolDescription:
       "מתחילים עם כמה פרטים פשוטים, ומכאן אפשר לצרף מורים ותלמידים",
@@ -44,6 +44,8 @@ export const heMessages = {
     newAccount: "חדש",
     createTeachers: "הוספת מורים",
     createStudents: "הוספת תלמידים",
+    addTeachers: "הוסף מורים",
+    addStudents: "הוסף תלמידים",
     createAccountsDescription: "אפשר ליצור חשבון אחד או כמה חשבונות בבת אחת",
     accountCount: "מספר החשבונות ליצירה",
     accountCountHint: (max: number) =>

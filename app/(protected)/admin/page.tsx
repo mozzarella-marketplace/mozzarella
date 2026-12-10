@@ -25,7 +25,7 @@ const AdminPage: FC = async () => {
   try {
     schools = await prisma.school.findMany({
       where: { schoolCode: { not: PLATFORM_ADMIN_SCHOOL_CODE } },
-      orderBy: { schoolCode: "asc" },
+      orderBy: [{ createdAt: "desc" }, { schoolCode: "asc" }],
       select: {
         id: true,
         schoolCode: true,
