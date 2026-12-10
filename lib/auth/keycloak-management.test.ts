@@ -5,6 +5,7 @@ import {
   ensureKeycloakAccount,
 } from "./keycloak-management";
 import { KEYCLOAK_PROVISIONING_ATTRIBUTE } from "@/consts/keycloak";
+import { configureManagementClient } from "../../Keycloak/management-client";
 
 const configuration = {
   issuer: "https://keycloak.test/realms/mozzarella",
@@ -116,4 +117,83 @@ test("a lost creation response can be recovered by searching the same marked ide
     await ensureKeycloakAccount(configuration, identity, mockFetch),
     { kind: "ready", subject: user.id },
   );
+});
+
+test("management setup assigns the required Admin API scope and rejects missing or failed assignments", async () => {
+  for (const scenario of ["available", "missing", "rejected"]) {
+    let scopeAssignments = 0;
+    let secretReads = 0;
+    const adminRequest = async (path: string, options?: RequestInit) => {
+      if (path === "/clients?clientId=mozzarella-management")
+        return Response.json([
+          {
+            id: "management-client",
+            clientId: "mozzarella-management",
+            description: "Mozzarella account provisioning",
+            enabled: true,
+            serviceAccountsEnabled: true,
+            fullScopeAllowed: false,
+          },
+        ]);
+      if (path === "/clients?clientId=realm-management")
+        return Response.json([{ id: "realm-management" }]);
+      if (path === "/client-scopes")
+        return Response.json(
+          scenario === "missing"
+            ? []
+            : [{ id: "admin-api-scope", name: "kc-admin-api" }],
+        );
+      if (
+        path ===
+        "/clients/management-client/default-client-scopes/admin-api-scope"
+      ) {
+        assert.equal(options?.method, "PUT");
+        scopeAssignments++;
+        return new Response(null, {
+          status: scenario === "rejected" ? 403 : 204,
+        });
+      }
+      if (path === "/clients/management-client/service-account-user")
+        return Response.json({ id: "service-account" });
+      if (path.startsWith("/clients/realm-management/roles/")) {
+        const name = path.split("/").at(-1);
+        return Response.json({ id: name, name });
+      }
+      if (
+        path ===
+          "/users/service-account/role-mappings/clients/realm-management" ||
+        path ===
+          "/clients/management-client/scope-mappings/clients/realm-management"
+      )
+        return new Response(null, { status: 204 });
+      if (path === "/users/profile")
+        return Response.json({
+          attributes: [
+            {
+              name: KEYCLOAK_PROVISIONING_ATTRIBUTE,
+              permissions: { view: ["admin"], edit: ["admin"] },
+            },
+          ],
+        });
+      if (path === "/clients/management-client/client-secret") {
+        secretReads++;
+        return Response.json({ value: "test-only" });
+      }
+      assert.fail(`Unexpected management setup request: ${path}`);
+    };
+
+    if (scenario === "available") {
+      assert.equal(await configureManagementClient(adminRequest), "test-only");
+      assert.equal(secretReads, 1);
+    } else {
+      await assert.rejects(
+        configureManagementClient(adminRequest),
+        scenario === "missing"
+          ? /kc-admin-api client scope is missing/
+          : /Admin API client scope assignment failed/,
+      );
+      assert.equal(secretReads, 0);
+    }
+    assert.equal(scopeAssignments, scenario === "missing" ? 0 : 1);
+  }
 });

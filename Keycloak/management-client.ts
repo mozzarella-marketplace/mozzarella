@@ -80,6 +80,20 @@ export const configureManagementClient = async (
     throw new Error("Keycloak realm-management client is missing");
   }
   const clientId = encodeURIComponent(clients[0].id);
+  const adminApiScope = z
+    .array(z.object({ id: z.string().min(1), name: z.string() }))
+    .parse(await readJson(await adminRequest("/client-scopes")))
+    .find((scope) => scope.name === "kc-admin-api");
+  if (!adminApiScope) {
+    throw new Error("Keycloak kc-admin-api client scope is missing");
+  }
+  const scopeResponse = await adminRequest(
+    `/clients/${clientId}/default-client-scopes/${encodeURIComponent(adminApiScope.id)}`,
+    { method: "PUT" },
+  );
+  if (!scopeResponse.ok) {
+    throw new Error("Keycloak Admin API client scope assignment failed");
+  }
   const realmManagementId = encodeURIComponent(managementClients[0].id);
   const serviceAccount = z
     .object({ id: z.string().min(1) })
