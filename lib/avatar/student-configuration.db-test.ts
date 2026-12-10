@@ -67,7 +67,7 @@ test("migrations backfill legacy students and provisioning persists replaceable 
         "personal_code" TEXT NOT NULL,
         "role" TEXT NOT NULL DEFAULT 'student',
         "coins" INTEGER NOT NULL DEFAULT 0,
-        "created_at" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP
+        "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) ON COMMIT DROP
     `;
     await transaction.$executeRaw`

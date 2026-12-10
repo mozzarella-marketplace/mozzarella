@@ -25,7 +25,7 @@ before(async () => {
       "school_code" TEXT NOT NULL UNIQUE,
       "name" TEXT NOT NULL,
       "city" TEXT NOT NULL,
-      "created_at" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP
+      "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `;
   await prisma.$executeRaw`CREATE TYPE pg_temp."UserRole" AS ENUM ('student', 'teacher', 'admin')`;
@@ -40,7 +40,7 @@ before(async () => {
       "appearance" TEXT NOT NULL DEFAULT 'default',
       "avatar_configuration" JSONB NOT NULL DEFAULT '{}',
       "owned_shop_items" TEXT[] NOT NULL DEFAULT '{}',
-      "created_at" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP,
+      "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       UNIQUE ("school_code", "personal_code")
     )
   `;
@@ -50,13 +50,12 @@ before(async () => {
       "school_code" TEXT NOT NULL REFERENCES "schools"("school_code"),
       "personal_code" TEXT NOT NULL,
       "role" "UserRole" NOT NULL,
-      "created_at" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP,
       UNIQUE ("school_code", "personal_code")
     )
   `;
   await prisma.$executeRaw`CREATE TEMP TABLE "Session" (
     "id" TEXT PRIMARY KEY, "userId" TEXT NOT NULL REFERENCES "users"("id"),
-    "created_at" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`;
   await prisma.$executeRaw`CREATE TEMP TABLE "ConversationMessage" (
     "id" TEXT PRIMARY KEY, "sessionId" TEXT NOT NULL REFERENCES "Session"("id")
@@ -92,7 +91,11 @@ const createTestSchool = (schoolCode: string) =>
 test("school accounts are ordered newest first within each role", async () => {
   await createTestSchool("C004");
   const accounts = [
-    { personalCode: "0001", role: "student", createdAt: null },
+    {
+      personalCode: "0001",
+      role: "student",
+      createdAt: new Date("1970-01-01"),
+    },
     {
       personalCode: "0002",
       role: "student",
@@ -108,7 +111,11 @@ test("school accounts are ordered newest first within each role", async () => {
       role: "student",
       createdAt: new Date("2026-01-01"),
     },
-    { personalCode: "0005", role: "teacher", createdAt: null },
+    {
+      personalCode: "0005",
+      role: "teacher",
+      createdAt: new Date("1970-01-01"),
+    },
     {
       personalCode: "0006",
       role: "teacher",

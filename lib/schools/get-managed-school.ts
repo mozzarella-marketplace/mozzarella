@@ -22,7 +22,7 @@ export const getManagedSchool = async (
         },
         orderBy: [
           { role: "desc" },
-          { createdAt: { sort: "desc", nulls: "last" } },
+          { createdAt: "desc" },
           { personalCode: "asc" },
         ],
       },
