@@ -66,11 +66,6 @@ before(async () => {
   await prisma.$executeRaw`CREATE TEMP TABLE "UserStory" (
     "id" TEXT PRIMARY KEY, "sessionId" TEXT NOT NULL REFERENCES "Session"("id")
   )`;
-  await prisma.$executeRaw`CREATE TEMP TABLE "product_tip_progress" (
-    "user_id" TEXT NOT NULL REFERENCES "users"("id"), "locale" TEXT NOT NULL DEFAULT 'he',
-    "created_at" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY ("user_id", "locale")
-  )`;
 });
 
 after(async () => {
@@ -217,7 +212,6 @@ test("permanent removal revokes identity before removing only that user's learni
   await prisma.$executeRaw`INSERT INTO "ConversationMessage" ("id", "sessionId") VALUES (${randomUUID()}, ${sessionId})`;
   await prisma.$executeRaw`INSERT INTO "CodeVersion" ("id", "sessionId") VALUES (${randomUUID()}, ${sessionId})`;
   await prisma.$executeRaw`INSERT INTO "UserStory" ("id", "sessionId") VALUES (${randomUUID()}, ${sessionId})`;
-  await prisma.$executeRaw`INSERT INTO "product_tip_progress" ("user_id") VALUES (${account.id})`;
   const input = { schoolCode: "C003", accountId: account.id };
   let identityCalls = 0;
   await assert.rejects(
@@ -251,7 +245,6 @@ test("permanent removal revokes identity before removing only that user's learni
   assert.equal(await prisma.conversationMessage.count(), 0);
   assert.equal(await prisma.codeVersion.count(), 0);
   assert.equal(await prisma.userStory.count(), 0);
-  assert.equal(await prisma.productTipProgress.count(), 0);
   assert.equal(await prisma.user.count({ where: { id: other.id } }), 1);
 });
 

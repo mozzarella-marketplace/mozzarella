@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { prisma } from "@/prisma/prisma";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { env } from "@/lib/config/env";
+import { PrismaClient } from "@/lib/generated/prisma/client";
 import { seedProductTips } from "@/prisma/seed-product-tips";
-import { selectNextTip } from "./select-next-tip";
 
-const runId = `tip-seed-test-${Date.now()}`;
-const locale = runId;
-const schoolCode = `${runId}-school`;
-const userId = `${runId}-student`;
+const prisma = new PrismaClient({
+  adapter: new PrismaPg(
+    { connectionString: env.DATABASE_URL, max: 1 },
+    { schema: "pg_temp" },
+  ),
+});
 const tip = (key: string) => ({
   key,
   title: key,
@@ -16,144 +19,59 @@ const tip = (key: string) => ({
 });
 
 before(async () => {
-  await prisma.school.create({
-    data: { schoolCode, name: "טיפים", city: "חיפה" },
-  });
-  await prisma.user.create({
-    data: {
-      id: userId,
-      keycloakUserId: userId,
-      schoolCode,
-      personalCode: "S1",
-    },
-  });
+  await prisma.$executeRaw`
+    CREATE TEMP TABLE "product_tips" (
+      "id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      "key" TEXT NOT NULL, "locale" TEXT NOT NULL, "title" TEXT NOT NULL,
+      "body" TEXT NOT NULL, "action" TEXT NOT NULL,
+      "is_active" BOOLEAN NOT NULL DEFAULT true,
+      "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE ("locale", "key")
+    )
+  `;
 });
 
 after(async () => {
-  await prisma.productTip.deleteMany({ where: { locale } });
-  await prisma.user.deleteMany({ where: { schoolCode } });
-  await prisma.school.delete({ where: { schoolCode } });
   await prisma.$disconnect();
 });
 
-test("inserting and reordering tips preserves identities, activation, and student progress", async () => {
-  await seedProductTips(prisma, locale, [tip("a"), tip("b"), tip("c")]);
-  const original = await prisma.productTip.findMany({
-    where: { locale },
-    orderBy: { displayOrder: "asc" },
-  });
-  await prisma.productTip.update({
-    where: { locale_key: { locale, key: "a" } },
+test("reseeding preserves tip identity and activation while updating content", async () => {
+  await seedProductTips(prisma, "he", [tip("a"), tip("b")]);
+  const original = await prisma.productTip.update({
+    where: { locale_key: { locale: "he", key: "a" } },
     data: { isActive: false },
   });
   await prisma.productTip.create({
-    data: {
-      ...tip("unseeded"),
-      locale,
-      displayOrder: -2147483648,
-      isActive: false,
-    },
+    data: { ...tip("unseeded"), locale: "he", isActive: false },
   });
-  await prisma.productTipProgress.create({
-    data: { userId, locale, lastDisplayOrder: 20 },
+  await seedProductTips(prisma, "he", [
+    tip("b"),
+    { ...tip("a"), title: "updated" },
+    tip("c"),
+  ]);
+  const updated = await prisma.productTip.findUniqueOrThrow({
+    where: { locale_key: { locale: "he", key: "a" } },
   });
-
-  const revised = [tip("new"), tip("a"), tip("b"), tip("c")];
-  await seedProductTips(prisma, locale, revised);
-  await seedProductTips(prisma, locale, revised);
-
-  const seeded = await prisma.productTip.findMany({
-    where: { locale, key: { in: revised.map(({ key }) => key) } },
-    orderBy: { displayOrder: "asc" },
-  });
-  assert.deepEqual(
-    seeded.map(({ key, displayOrder }) => [key, displayOrder]),
-    [
-      ["new", 10],
-      ["a", 20],
-      ["b", 30],
-      ["c", 40],
-    ],
-  );
-  assert.deepEqual(
-    seeded.slice(1).map(({ id }) => id),
-    original.map(({ id }) => id),
-  );
-  assert.equal(seeded[1].isActive, false);
-  const progress = await prisma.productTipProgress.findUniqueOrThrow({
-    where: { userId_locale: { userId, locale } },
-  });
-  assert.equal(progress.lastDisplayOrder, 30);
-  assert.equal(
-    selectNextTip(
-      seeded.filter(({ isActive }) => isActive),
-      progress.lastDisplayOrder,
-    )?.key,
-    "c",
-  );
+  assert.equal(updated.id, original.id);
+  assert.equal(updated.isActive, false);
+  assert.equal(updated.title, "updated");
+  assert.equal(await prisma.productTip.count(), 4);
   assert.equal(
     (
       await prisma.productTip.findUniqueOrThrow({
-        where: { locale_key: { locale, key: "unseeded" } },
+        where: { locale_key: { locale: "he", key: "unseeded" } },
       })
-    ).displayOrder,
-    -2147483648,
-  );
-
-  await seedProductTips(prisma, locale, [
-    tip("b"),
-    tip("c"),
-    tip("a"),
-    tip("new"),
-  ]);
-  const reordered = await prisma.productTip.findMany({
-    where: { locale, isActive: true },
-    orderBy: { displayOrder: "asc" },
-  });
-  const reorderedProgress = await prisma.productTipProgress.findUniqueOrThrow({
-    where: { userId_locale: { userId, locale } },
-  });
-  assert.equal(reorderedProgress.lastDisplayOrder, 10);
-  assert.equal(
-    selectNextTip(reordered, reorderedProgress.lastDisplayOrder)?.key,
-    "c",
+    ).isActive,
+    false,
   );
 });
 
-test("a conflicting unseeded tip leaves the bank and cursor unchanged", async () => {
-  await prisma.productTip.update({
-    where: { locale_key: { locale, key: "unseeded" } },
-    data: { displayOrder: 50 },
-  });
-  const before = await prisma.productTip.findMany({
-    where: { locale },
-    orderBy: { displayOrder: "asc" },
-  });
-  const progressBefore = await prisma.productTipProgress.findUniqueOrThrow({
-    where: { userId_locale: { userId, locale } },
-  });
-
+test("duplicate keys are rejected without changing the bank", async () => {
+  const before = await prisma.productTip.count();
   await assert.rejects(
-    seedProductTips(prisma, locale, [
-      tip("b"),
-      tip("c"),
-      tip("a"),
-      tip("new"),
-      tip("another"),
-    ]),
-    /conflicts with an unseeded tip/,
+    seedProductTips(prisma, "he", [tip("a"), tip("a")]),
+    /distinct/,
   );
-  assert.deepEqual(
-    await prisma.productTip.findMany({
-      where: { locale },
-      orderBy: { displayOrder: "asc" },
-    }),
-    before,
-  );
-  assert.deepEqual(
-    await prisma.productTipProgress.findUniqueOrThrow({
-      where: { userId_locale: { userId, locale } },
-    }),
-    progressBefore,
-  );
+  assert.equal(await prisma.productTip.count(), before);
 });

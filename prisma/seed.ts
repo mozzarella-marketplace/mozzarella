@@ -136,7 +136,7 @@ seed()
 
   .catch(() => {
     logger.error(
-      "Seed failed; check catalog validation, tip ordering conflicts, and database availability",
+      "Seed failed; check catalog validation and database availability",
     );
     process.exitCode = 1;
   })

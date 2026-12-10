@@ -6,8 +6,7 @@ export type ProductTipDeliveryDependencies = {
   isSameOriginRequest: (request: Request) => boolean;
   requireAuth: () => Promise<{ id: string }>;
   getAuthFailureStatus: (error: unknown) => number | null;
-  deliverNextProductTip: (
-    userId: string,
+  deliverRandomProductTip: (
     locale: LocaleCode,
   ) => Promise<DeliveredProductTip | null>;
   logError: (message: string) => void;
@@ -20,8 +19,6 @@ const jsonResponse = (body: object, status: number) =>
     headers: { "Cache-Control": "no-store" },
   });
 
-// The request carries no input: the student comes from the server session and the locale from the server, so a
-// browser can never choose whose rotation advances.
 export const createProductTipDeliveryHandler =
   (dependencies: ProductTipDeliveryDependencies) =>
   async (request: Request): Promise<Response> => {
@@ -32,9 +29,8 @@ export const createProductTipDeliveryHandler =
     }
 
     try {
-      const user = await dependencies.requireAuth();
-      const tip = await dependencies.deliverNextProductTip(
-        user.id,
+      await dependencies.requireAuth();
+      const tip = await dependencies.deliverRandomProductTip(
         dependencies.locale,
       );
 

@@ -41,24 +41,16 @@ The customer workspace shows one product-thinking tip at the top of the user-sto
 **Content.** The reviewed Hebrew bank lives in `prisma/product-tips.ts`. Each tip has a stable `key`, a short `title`, a one- or two-sentence `body`, and one practical `action` for the current customer. Tip text is database content, separate from the UI strings in `lib/i18n/`. To change the bank:
 
 - Edit a tip's text in `prisma/product-tips.ts` and rerun `npm run db:seed`. Keep the key, which identifies the tip.
-- Add a tip by inserting it in the array; display order is the array position spaced by 10. Reseeding moves existing tips and their student cursors together. If an unseeded tip occupies a required position, the tip seed fails without changing the bank; move that tip first.
+- Add a tip by inserting it in the array with a distinct key.
 - Retire a tip by setting `is_active = false` in the database. The seed never re-enables a disabled tip, so it stays retired after reruns.
 - Never reuse a key for different content.
 
-**Rotation.** Each student has one cursor per locale in `product_tip_progress`, holding the display order of the last tip they received. A visit shows the next active tip after the cursor, then wraps to the first. As a result:
-
-- Each student sees every active tip once before any repeats, and never the same tip twice in a row while at least two tips are active.
-- Disabled or deleted tips are skipped, and a tip inserted before the cursor appears in the next cycle.
-- With exactly one active tip it is shown every time, because non-repetition is impossible. With no active tips, the card shows an unavailable state.
-- Students progress independently, and progress persists across sessions and devices.
-
 **Delivery.** The card requests a tip with `POST /api/product-tips/next` after it mounts in the browser:
 
-- Server renders and Next.js prefetches never advance a student's rotation, and typing, saving and rerenders don't request again.
-- The endpoint uses the session's student and the server's locale, never browser input. It rejects cross-origin requests and responds with `Cache-Control: no-store`.
-- A transaction locks the student's cursor, so concurrent visits receive different tips.
+- Each request randomly selects an active tip in the server's locale. Tips can repeat; if none are active, the card shows an unavailable state.
+- Typing, saving and rerenders don't request another tip. The endpoint requires authentication, rejects cross-origin requests and responds with `Cache-Control: no-store`.
 
-**Deployment.** Run `npm run db:deploy` to create the tables, then `npm run db:seed` to load or update the bank. Reseeding never resets students' rotation progress.
+**Deployment.** Run `npm run db:deploy` to apply migrations, then `npm run db:seed` to load or update the bank. The random-tip migration deletes existing tip-rotation progress.
 
 ## Customer scenarios
 
@@ -166,7 +158,7 @@ Open [http://localhost:3000](http://localhost:3000) in a browser.
 - `npm run format` formats the repository with Oxfmt.
 - `npm run format:check` checks formatting without changing files.
 - `npm run typecheck` runs the strict TypeScript check.
-- `npm test` checks bounded JSON request parsing, login input regression cases, and product-tip rotation and delivery.
+- `npm test` checks bounded JSON request parsing, login input regression cases, and product-tip delivery.
 - `npm run test:db` checks product-tip delivery against a real database: per-student cycling, concurrent deliveries, disabled tips, and zero- or one-tip banks. It is not part of CI. Run it only against a disposable development database, with `DATABASE_URL` and the other required variables set in the shell; it creates and removes its own test data.
 - `postinstall` runs `prisma generate` so the Prisma Client matches the schema.
 

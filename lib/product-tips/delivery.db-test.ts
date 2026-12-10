@@ -1,114 +1,107 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, test } from "node:test";
-import { prisma } from "@/prisma/prisma";
-import { deliverNextProductTip } from "./delivery";
+import { readFile } from "node:fs/promises";
+import { after, before, mock, test } from "node:test";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { env } from "@/lib/config/env";
+import { PrismaClient } from "@/lib/generated/prisma/client";
 
-// Runs against a real, disposable development database through `npm run test:db`. It uses the Amharic locale,
-// which has no seeded tips, plus its own school and students, and removes everything it creates.
-const locale = "am";
-const runId = `tip-test-${Date.now()}`;
-const schoolCode = `${runId}-school`;
-const [firstStudent, secondStudent] = [`${runId}-a`, `${runId}-b`];
-
-const replaceBank = async (displayOrders: number[]) => {
-  await prisma.productTip.deleteMany({
-    where: { locale, key: { startsWith: runId } },
-  });
-  await prisma.productTip.createMany({
-    data: displayOrders.map((displayOrder) => ({
-      key: `${runId}-${displayOrder}`,
-      locale,
-      title: `טיפ ${displayOrder}`,
-      body: "הסבר",
-      action: "פעולה",
-      displayOrder,
-    })),
-  });
-};
-
-const deliverKeys = async (userId: string, count: number) => {
-  const keys: (string | null)[] = [];
-
-  for (let index = 0; index < count; index += 1) {
-    keys.push((await deliverNextProductTip(userId, locale))?.key ?? null);
-  }
-
-  return keys;
-};
-
-const key = (displayOrder: number) => `${runId}-${displayOrder}`;
-
-before(async () => {
-  await prisma.school.create({
-    data: { schoolCode, name: "טיפי מוצר", city: "חיפה" },
-  });
-  await prisma.user.createMany({
-    data: [firstStudent, secondStudent].map((id, index) => ({
-      id,
-      keycloakUserId: `${id}-keycloak`,
-      schoolCode,
-      personalCode: `S${index}`,
-    })),
-  });
+const prisma = new PrismaClient({
+  adapter: new PrismaPg(
+    { connectionString: env.DATABASE_URL, max: 1 },
+    { schema: "pg_temp" },
+  ),
 });
 
-beforeEach(async () => {
-  await prisma.productTipProgress.deleteMany({
-    where: { userId: { in: [firstStudent, secondStudent] } },
-  });
+before(async () => {
+  await prisma.$executeRaw`
+    CREATE TEMP TABLE "product_tips" (
+      "id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      "key" TEXT NOT NULL, "locale" TEXT NOT NULL, "title" TEXT NOT NULL,
+      "body" TEXT NOT NULL, "action" TEXT NOT NULL,
+      "is_active" BOOLEAN NOT NULL DEFAULT true, "display_order" INTEGER,
+      "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE ("locale", "key"), UNIQUE ("locale", "display_order")
+    )
+  `;
+  await prisma.$executeRaw`
+    CREATE TEMP TABLE "product_tip_progress" ("user_id" TEXT PRIMARY KEY)
+  `;
+  await prisma.$executeRaw`
+    INSERT INTO "product_tips" ("key", "locale", "title", "body", "action", "display_order")
+    VALUES ('legacy', 'he', 'title', 'body', 'action', 10)
+  `;
+  await prisma.$executeRaw`INSERT INTO "product_tip_progress" VALUES ('student')`;
+  const migration = await readFile(
+    "prisma/migrations/20261210150000_random_product_tips/migration.sql",
+    "utf8",
+  );
+  await prisma.$executeRawUnsafe(migration);
+  globalThis.prismaClient = prisma;
 });
 
 after(async () => {
-  await prisma.productTip.deleteMany({
-    where: { locale, key: { startsWith: runId } },
-  });
-  await prisma.user.deleteMany({ where: { schoolCode } });
-  await prisma.school.delete({ where: { schoolCode } });
   await prisma.$disconnect();
 });
 
-test("cycles through the bank before repeating, with progress stored per student", async () => {
-  await replaceBank([10, 20, 30]);
-
-  assert.deepEqual(await deliverKeys(firstStudent, 2), [key(10), key(20)]);
-  assert.deepEqual(await deliverKeys(secondStudent, 1), [key(10)]);
-  assert.deepEqual(await deliverKeys(firstStudent, 2), [key(30), key(10)]);
+test("migration preserves tips and removes rotation data", async () => {
+  assert.equal(await prisma.productTip.count(), 1);
+  const [result] = await prisma.$queryRaw<{ progress: string | null }[]>`
+    SELECT to_regclass('pg_temp.product_tip_progress')::text AS progress
+  `;
+  assert.equal(result.progress, null);
 });
 
-test("gives concurrent deliveries for one student different tips", async () => {
-  await replaceBank([10, 20, 30, 40, 50, 60, 70, 80]);
-
-  const keys = await Promise.all(
-    Array.from({ length: 8 }, () =>
-      deliverNextProductTip(firstStudent, locale).then((tip) => tip?.key),
-    ),
-  );
-
-  assert.equal(new Set(keys).size, 8);
-});
-
-test("skips disabled tips and returns to them once they are active again", async () => {
-  await replaceBank([10, 20, 30]);
-  await deliverKeys(firstStudent, 1);
-  await prisma.productTip.update({
-    where: { locale_key: { locale, key: key(20) } },
-    data: { isActive: false },
+test("selects only active tips in the requested locale and handles empty banks", async () => {
+  const { deliverRandomProductTip } = await import("./delivery");
+  assert.equal(await deliverRandomProductTip("am"), null);
+  await prisma.productTip.createMany({
+    data: [
+      {
+        key: "disabled",
+        locale: "am",
+        title: "x",
+        body: "x",
+        action: "x",
+        isActive: false,
+      },
+      {
+        key: "only",
+        locale: "am",
+        title: "title",
+        body: "body",
+        action: "action",
+      },
+      { key: "other", locale: "en", title: "x", body: "x", action: "x" },
+    ],
   });
-
-  assert.deepEqual(await deliverKeys(firstStudent, 2), [key(30), key(10)]);
-
-  await prisma.productTip.update({
-    where: { locale_key: { locale, key: key(20) } },
-    data: { isActive: true },
+  assert.deepEqual(await deliverRandomProductTip("am"), {
+    key: "only",
+    title: "title",
+    body: "body",
+    action: "action",
   });
-
-  assert.deepEqual(await deliverKeys(firstStudent, 1), [key(20)]);
+  assert.equal((await deliverRandomProductTip("am"))?.key, "only");
 });
 
-test("returns null for an empty bank and repeats a single tip", async () => {
-  await replaceBank([]);
-  assert.deepEqual(await deliverKeys(firstStudent, 1), [null]);
-
-  await replaceBank([10]);
-  assert.deepEqual(await deliverKeys(firstStudent, 2), [key(10), key(10)]);
+test("random selection can choose either end of the active bank", async () => {
+  const { deliverRandomProductTip } = await import("./delivery");
+  await prisma.productTip.createMany({
+    data: [
+      { key: "first", locale: "ru", title: "x", body: "x", action: "x" },
+      { key: "second", locale: "ru", title: "x", body: "x", action: "x" },
+    ],
+  });
+  const random = mock.method(Math, "random", () => 0);
+  try {
+    const first = await deliverRandomProductTip("ru");
+    random.mock.mockImplementation(() => 0.999);
+    const last = await deliverRandomProductTip("ru");
+    assert.deepEqual(
+      new Set([first?.key, last?.key]),
+      new Set(["first", "second"]),
+    );
+  } finally {
+    random.mock.restore();
+  }
 });

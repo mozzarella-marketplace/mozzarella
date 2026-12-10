@@ -35,9 +35,6 @@ export const removeSchoolAccount = async (
     await transaction.session.deleteMany({
       where: { userId: input.accountId },
     });
-    await transaction.productTipProgress.deleteMany({
-      where: { userId: input.accountId },
-    });
     await transaction.user.deleteMany({ where });
   });
   return { success: true };

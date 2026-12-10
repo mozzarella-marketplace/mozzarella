@@ -1,5 +1,3 @@
-export const productTipSpacing = 10;
-
 export const heProductTips = [
   {
     key: "problem-before-solution",
