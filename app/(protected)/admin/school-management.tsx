@@ -823,12 +823,8 @@ export const SchoolManagement: FC<{
                         )
                       : messages.working
                     : activeRole === "teacher"
-                      ? Number(count) === 1
-                        ? messages.createTeacher
-                        : messages.createTeachers
-                      : Number(count) === 1
-                        ? messages.createStudent
-                        : messages.createStudents}
+                      ? messages.createTeachers
+                      : messages.createStudents}
                 </Button>
               </div>
             </form>
