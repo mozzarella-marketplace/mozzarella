@@ -1,9 +1,9 @@
 import type { FC } from "react";
 import { notFound, redirect } from "next/navigation";
-import { LogoutButton } from "@/components/logout-button";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { isPlatformAdmin } from "@/lib/auth/user-roles";
+import { PLATFORM_ADMIN_SCHOOL_CODE } from "@/consts/schools";
 import { getMessages } from "@/lib/i18n/messages";
 import { prisma } from "@/prisma/prisma";
 import { logger } from "@/lib/logging/logger";
@@ -19,24 +19,24 @@ const AdminPage: FC = async () => {
   if (!isPlatformAdmin(user)) {
     notFound();
   }
-
   const messages = getMessages().admin;
+
   let schools;
   try {
     schools = await prisma.school.findMany({
+      where: { schoolCode: { not: PLATFORM_ADMIN_SCHOOL_CODE } },
       orderBy: { schoolCode: "asc" },
       select: {
         id: true,
         schoolCode: true,
+        name: true,
+        city: true,
+        _count: {
+          select: { users: { where: { role: "student" } } },
+        },
         users: {
           where: { role: "teacher" },
-          select: { id: true, schoolCode: true, personalCode: true },
-          orderBy: { personalCode: "asc" },
-        },
-        accountProvisionings: {
-          where: { role: "teacher" },
           select: { id: true },
-          orderBy: { id: "asc" },
         },
       },
     });
@@ -46,28 +46,21 @@ const AdminPage: FC = async () => {
   }
 
   return (
-    <main className="min-h-dvh bg-background-subtle px-page-inline py-section">
-      <div className="mx-auto flex w-full max-w-content flex-col gap-section">
-        <header className="flex flex-wrap items-center justify-between gap-content">
-          <div className="flex flex-col gap-control">
-            <h1 className="text-heading font-bold">{messages.title}</h1>
-            <p className="text-body text-muted">{messages.description}</p>
-          </div>
-          <LogoutButton />
-        </header>
-        <SchoolManagement
-          schools={schools.map((school) => ({
+    <section className="mx-auto flex w-full max-w-content flex-col gap-content px-page-inline pt-2 pb-section">
+      <h1 className="sr-only">{messages.title}</h1>
+      <SchoolManagement
+        schools={schools.map((school) => {
+          return {
             id: school.id,
             schoolCode: school.schoolCode,
-            teachers: school.users.map((teacher) => ({
-              ...teacher,
-              schoolCode: school.schoolCode,
-            })),
-            pendingTeachers: school.accountProvisionings,
-          }))}
-        />
-      </div>
-    </main>
+            name: school.name,
+            city: school.city,
+            studentCount: school._count.users,
+            teacherCount: school.users.length,
+          };
+        })}
+      />
+    </section>
   );
 };
 

@@ -2,19 +2,28 @@ import { isSameOriginRequest } from "@/lib/auth/csrf";
 import { AuthError, requireAdminAuth } from "@/lib/auth/current-user";
 import { logger } from "@/lib/logging/logger";
 import { createSchoolManagementHandler } from "@/lib/schools/management-handler";
-import { createSchool } from "@/lib/schools/provisioning";
-import { provisionSchoolAccount } from "@/lib/schools/provision-account";
+import { createSchool, updateSchoolDetails } from "@/lib/schools/provisioning";
+import {
+  provisionSchoolAccount,
+  removeSchoolIdentity,
+} from "@/lib/schools/provision-account";
+import { removeSchoolAccount } from "@/lib/schools/manage-account";
 import { prisma } from "@/prisma/prisma";
 
 export const runtime = "nodejs";
 
 export const POST = createSchoolManagementHandler({
   isSameOriginRequest,
-  requireAdminAuth,
+  requireAuth: requireAdminAuth,
   getAuthFailureStatus: (error) =>
     error instanceof AuthError ? error.status : null,
-  createSchool: (requestId) => createSchool(prisma, requestId),
+  createSchool: (input) => createSchool(prisma, input),
+  updateSchool: (input) => updateSchoolDetails(prisma, input),
   createTeacher: (input) =>
     provisionSchoolAccount({ ...input, role: "teacher" }),
+  createStudent: (input) =>
+    provisionSchoolAccount({ ...input, role: "student" }),
+  removeAccount: (input) =>
+    removeSchoolAccount(prisma, input, removeSchoolIdentity),
   logError: (message) => logger.error(message),
 });

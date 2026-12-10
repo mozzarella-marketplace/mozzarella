@@ -100,16 +100,18 @@ model Tag {
   id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   slug      String        @unique
   label     String
+  createdAt DateTime?     @default(now()) @map("created_at")
   customers CustomerTag[]
 
   @@map("tags")
 }
 
 model CustomerTag {
-  customerId String   @map("customer_id") @db.Uuid
-  tagId      String   @map("tag_id") @db.Uuid
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  customerId String    @map("customer_id") @db.Uuid
+  tagId      String    @map("tag_id") @db.Uuid
+  createdAt  DateTime? @default(now()) @map("created_at")
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  tag        Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([customerId, tagId])
   @@index([tagId])
@@ -119,14 +121,15 @@ model CustomerTag {
 model User {
   id                  String               @id @default(cuid())
   keycloakUserId      String               @unique @map("keycloak_user_id")
-  schoolCode          String?              @map("school_code")
+  schoolCode          String               @map("school_code")
   personalCode        String               @map("personal_code")
   role                UserRole             @default(student)
   coins               Int                  @default(0)
   appearance          String               @default("default")
   avatarConfiguration Json                 @default("{\"body\":\"mozzarella\",\"eyes\":\"bright\",\"mouth\":\"smile\",\"accessories\":[]}") @map("avatar_configuration")
   ownedShopItems      String[]             @default([]) @map("owned_shop_items")
-  school              School?              @relation(fields: [schoolCode], references: [schoolCode], onDelete: Restrict, onUpdate: Cascade)
+  createdAt           DateTime?            @default(now()) @map("created_at")
+  school              School               @relation(fields: [schoolCode], references: [schoolCode], onDelete: Restrict, onUpdate: Cascade)
   productTipProgress  ProductTipProgress[]
   sessions            Session[]
 
@@ -140,6 +143,7 @@ model Session {
   userId     String
   customerId String        @db.Uuid
   status     SessionStatus @default(inProgress)
+  createdAt  DateTime?     @default(now()) @map("created_at")
 
   user      User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
   customer  Customer              @relation(fields: [customerId], references: [id], onDelete: Restrict)
@@ -151,8 +155,11 @@ model Session {
 }
 
 model School {
-  id         String @id @default(cuid())
-  schoolCode String @unique @map("school_code")
+  id         String    @id @default(cuid())
+  schoolCode String    @unique @map("school_code")
+  name       String
+  city       String
+  createdAt  DateTime? @default(now()) @map("created_at")
 
   users                User[]
   accountProvisionings AccountProvisioning[]
@@ -161,11 +168,12 @@ model School {
 }
 
 model AccountProvisioning {
-  id           String @id @db.Uuid
-  schoolCode   String @map("school_code")
-  personalCode String @map("personal_code")
+  id           String    @id @db.Uuid
+  schoolCode   String    @map("school_code")
+  personalCode String    @map("personal_code")
   role         UserRole
-  school       School @relation(fields: [schoolCode], references: [schoolCode], onDelete: Restrict, onUpdate: Cascade)
+  createdAt    DateTime? @default(now()) @map("created_at")
+  school       School    @relation(fields: [schoolCode], references: [schoolCode], onDelete: Restrict, onUpdate: Cascade)
 
   @@unique([schoolCode, personalCode])
   @@map("account_provisionings")
@@ -190,11 +198,12 @@ model ProductTip {
 
 // One rotation cursor per student and locale: the display order of the last delivered tip.
 model ProductTipProgress {
-  userId           String   @map("user_id")
+  userId           String    @map("user_id")
   locale           String
-  lastDisplayOrder Int?     @map("last_display_order")
-  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at")
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastDisplayOrder Int?      @map("last_display_order")
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at")
+  createdAt        DateTime? @default(now()) @map("created_at")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, locale])
   @@map("product_tip_progress")

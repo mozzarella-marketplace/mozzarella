@@ -25,7 +25,7 @@ const createDependencies = (
   const calls = { delivered: [] as string[], logged: [] as string[] };
   const dependencies: ProductTipDeliveryDependencies = {
     isSameOriginRequest: () => true,
-    requireStudentAuth: async () => ({ id: "student-1" }),
+    requireAuth: async () => ({ id: "student-1" }),
     getAuthFailureStatus: (error) =>
       error instanceof FakeAuthError ? error.status : null,
     deliverNextProductTip: async (userId) => {
@@ -56,11 +56,22 @@ test("delivers the next tip for the authenticated student without caching", asyn
   assert.deepEqual(calls.delivered, ["student-1"]);
 });
 
+test("delivers tips using each staff member's own account", async () => {
+  for (const id of ["teacher-1", "admin-1"]) {
+    const { calls, handle } = createDependencies({
+      requireAuth: async () => ({ id }),
+    });
+
+    assert.equal((await handle(request())).status, 200);
+    assert.deepEqual(calls.delivered, [id]);
+  }
+});
+
 test("rejects cross-origin requests before authenticating or advancing progress", async () => {
   let authenticated = false;
   const { calls, handle } = createDependencies({
     isSameOriginRequest: () => false,
-    requireStudentAuth: async () => {
+    requireAuth: async () => {
       authenticated = true;
       return { id: "student-1" };
     },
@@ -76,7 +87,7 @@ test("rejects cross-origin requests before authenticating or advancing progress"
 test("returns the authentication failure status without advancing progress", async () => {
   for (const status of [401, 503]) {
     const { calls, handle } = createDependencies({
-      requireStudentAuth: async () => {
+      requireAuth: async () => {
         throw new FakeAuthError(status);
       },
     });

@@ -131,7 +131,7 @@ export const POST = async (request: Request) => {
 
     let user: {
       id: string;
-      schoolCode: string | null;
+      schoolCode: string;
       personalCode: string;
       role: "student" | "teacher" | "admin";
     } | null;

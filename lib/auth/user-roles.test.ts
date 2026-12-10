@@ -9,10 +9,10 @@ import {
   matchesLoginIdentity,
 } from "./user-roles";
 
-test("platform admins use the reserved admin school code and have no school", () => {
+test("platform admins belong to the reserved admin school", () => {
   const admin = {
     role: UserRole.admin,
-    schoolCode: null,
+    schoolCode: "AD00",
     personalCode: "1234",
   };
 
@@ -28,6 +28,16 @@ test("platform admins use the reserved admin school code and have no school", ()
   assert.equal(
     matchesLoginIdentity(
       { ...admin, schoolCode: "B001" },
+      { schoolCode: "AD00", personalCode: "1234" },
+    ),
+    false,
+  );
+  assert.equal(isPlatformAdmin({ ...admin, schoolCode: "B001" }), false);
+  assert.equal(isSchoolStudent({ ...admin, role: UserRole.student }), false);
+  assert.equal(isSchoolTeacher({ ...admin, role: UserRole.teacher }), false);
+  assert.equal(
+    matchesLoginIdentity(
+      { ...admin, role: UserRole.teacher },
       { schoolCode: "AD00", personalCode: "1234" },
     ),
     false,
@@ -72,11 +82,16 @@ test("school students and teachers sign in with their own school and personal co
     ),
     false,
   );
+  assert.equal(getLoginDestination(UserRole.teacher, "/"), "/teacher");
+  assert.equal(getLoginDestination(UserRole.admin, "/"), "/admin");
   assert.equal(
     getLoginDestination(UserRole.teacher, "/town-square"),
-    "/teacher",
+    "/town-square",
   );
-  assert.equal(getLoginDestination(UserRole.admin, "/teacher"), "/admin");
+  assert.equal(
+    getLoginDestination(UserRole.admin, "/factory-shop"),
+    "/factory-shop",
+  );
   assert.equal(
     getLoginDestination(UserRole.student, "/town-square"),
     "/town-square",

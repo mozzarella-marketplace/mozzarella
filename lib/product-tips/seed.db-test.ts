@@ -16,7 +16,9 @@ const tip = (key: string) => ({
 });
 
 before(async () => {
-  await prisma.school.create({ data: { schoolCode } });
+  await prisma.school.create({
+    data: { schoolCode, name: "טיפים", city: "חיפה" },
+  });
   await prisma.user.create({
     data: {
       id: userId,

@@ -8,19 +8,23 @@ import { getMessages } from "@/lib/i18n/messages";
 import { StudentProfileMenu } from "./student-profile-menu";
 import { BrandLogo } from "./brand-logo";
 import type { AvatarConfiguration } from "@/types/avatar";
+import type { UserRole } from "@/lib/generated/prisma/enums";
 
 export const SiteHeader: FC<{
   balance: number;
   personalCode: string;
-  schoolCode: string | null;
+  schoolCode: string;
   avatarConfiguration: AvatarConfiguration;
-}> = ({ balance, personalCode, schoolCode, avatarConfiguration }) => {
+  role: UserRole;
+}> = ({ balance, personalCode, schoolCode, avatarConfiguration, role }) => {
   const { navigation, townSquare } = getMessages();
   const pathname = usePathname();
   const isActivePath = (path: string) =>
     pathname === path || pathname.startsWith(`${path}/`);
   const isTownSquareActive = isActivePath("/town-square");
   const isFactoryShopActive = isActivePath("/factory-shop");
+  const controlPath =
+    role === "admin" ? "/admin" : role === "teacher" ? "/teacher" : null;
   const getNavigationLinkClassName = (isActive: boolean) =>
     `flex min-h-10 items-center justify-center rounded-control px-3 py-1.5 text-center font-medium transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
       isActive
@@ -58,6 +62,19 @@ export const SiteHeader: FC<{
                 {navigation.factoryShop}
               </Link>
             </li>
+            {controlPath && (
+              <li className="flex-1 content:flex-none">
+                <Link
+                  href={controlPath}
+                  aria-current={isActivePath(controlPath) ? "page" : undefined}
+                  className={getNavigationLinkClassName(
+                    isActivePath(controlPath),
+                  )}
+                >
+                  {navigation.controlCar}
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
         <div className="col-start-2 row-start-1 flex items-center justify-self-end gap-1 rounded-panel bg-neutral-soft p-1 content:col-start-3 content:gap-2">

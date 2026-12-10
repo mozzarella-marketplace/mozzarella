@@ -18,7 +18,6 @@ import { appearanceSchema, type Appearance } from "@/lib/appearance/appearance";
 import type { AvatarConfiguration } from "@/types/avatar";
 import type { UserRole } from "@/lib/generated/prisma/enums";
 import {
-  getLoginDestination,
   isPlatformAdmin,
   isSchoolStudent,
   isSchoolTeacher,
@@ -26,7 +25,7 @@ import {
 
 export type CurrentUser = {
   id: string;
-  schoolCode: string | null;
+  schoolCode: string;
   personalCode: string;
   role: UserRole;
   coins: number;
@@ -144,18 +143,6 @@ export const getPageUser = async (
   return null;
 };
 
-export const getStudentPageUser = async (
-  returnTo = "/",
-): Promise<CurrentUser | null> => {
-  const user = await getPageUser(returnTo);
-
-  if (user && !isSchoolStudent(user)) {
-    redirect(getLoginDestination(user.role, "/"));
-  }
-
-  return user;
-};
-
 export class AuthError extends Error {
   constructor(
     public readonly status: 401 | 403 | 503,
@@ -232,16 +219,6 @@ export const requireAuth = async () => {
   return renewedUser.user;
 };
 
-export const requireStudentAuth = async () => {
-  const user = await requireAuth();
-
-  if (!isSchoolStudent(user)) {
-    throw new AuthError(403, "Student access required");
-  }
-
-  return user;
-};
-
 export const requireAdminAuth = async () => {
   const user = await requireAuth();
   if (!isPlatformAdmin(user)) throw new AuthError(403, "Admin access required");
@@ -250,7 +227,7 @@ export const requireAdminAuth = async () => {
 
 export const requireTeacherAuth = async () => {
   const user = await requireAuth();
-  if (!isSchoolTeacher(user) || !user.schoolCode) {
+  if (!isSchoolTeacher(user)) {
     throw new AuthError(403, "Teacher access required");
   }
   return { ...user, schoolCode: user.schoolCode };

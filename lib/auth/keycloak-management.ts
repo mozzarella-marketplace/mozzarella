@@ -11,17 +11,15 @@ const managedUserSchema = z.object({
   attributes: z.record(z.string(), z.array(z.string())).optional(),
 });
 
-export const ensureKeycloakAccount = async (
+const getManagementRequest = async (
   configuration: { issuer: string; clientId: string; clientSecret: string },
-  identity: { requestId: string; schoolCode: string; personalCode: string },
-  fetchRequest: typeof fetch = fetch,
+  fetchRequest: typeof fetch,
 ) => {
   const issuer = configuration.issuer.endsWith("/")
     ? configuration.issuer
     : `${configuration.issuer}/`;
   const realmUrl = new URL(issuer);
   realmUrl.pathname = realmUrl.pathname.replace("/realms/", "/admin/realms/");
-  const username = `${identity.schoolCode}-${identity.personalCode}`;
   const request = async (url: URL, options?: RequestInit) =>
     fetchRequest(url, {
       ...options,
@@ -54,6 +52,36 @@ export const ensureKeycloakAccount = async (
         "Content-Type": "application/json",
       },
     });
+  return { realmUrl, adminRequest };
+};
+
+export const deleteKeycloakAccount = async (
+  configuration: { issuer: string; clientId: string; clientSecret: string },
+  subject: string,
+  fetchRequest: typeof fetch = fetch,
+) => {
+  const { realmUrl, adminRequest } = await getManagementRequest(
+    configuration,
+    fetchRequest,
+  );
+  const response = await adminRequest(
+    new URL(`users/${encodeURIComponent(subject)}`, realmUrl),
+    { method: "DELETE" },
+  );
+  // A retry after Keycloak deletion must still be able to finish database cleanup.
+  if (!response.ok && response.status !== 404) throw new ProvisioningError(503);
+};
+
+export const ensureKeycloakAccount = async (
+  configuration: { issuer: string; clientId: string; clientSecret: string },
+  identity: { requestId: string; schoolCode: string; personalCode: string },
+  fetchRequest: typeof fetch = fetch,
+) => {
+  const { realmUrl, adminRequest } = await getManagementRequest(
+    configuration,
+    fetchRequest,
+  );
+  const username = `${identity.schoolCode}-${identity.personalCode}`;
   const usersUrl = new URL("users", realmUrl);
   const searchUrl = new URL(usersUrl);
   searchUrl.search = new URLSearchParams({

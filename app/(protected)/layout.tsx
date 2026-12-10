@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import type { FC, ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { StudentAppearanceProvider } from "@/components/student-appearance";
-import { getStudentPageUser } from "@/lib/auth/current-user";
+import { getPageUser } from "@/lib/auth/current-user";
 import {
   getLoginUrl,
   getReturnTo,
@@ -15,14 +15,10 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
   children,
 }) => {
   const returnTo = getReturnTo((await headers()).get(RETURN_TO_HEADER));
-  const user = await getStudentPageUser(returnTo);
+  const user = await getPageUser(returnTo);
 
   if (!user) {
     redirect(getLoginUrl(returnTo));
-  }
-
-  if (user.role !== "student" || !user.schoolCode) {
-    notFound();
   }
 
   return (
@@ -32,6 +28,7 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
         personalCode={user.personalCode}
         schoolCode={user.schoolCode}
         avatarConfiguration={user.avatarConfiguration}
+        role={user.role}
       />
       <main
         tabIndex={0}

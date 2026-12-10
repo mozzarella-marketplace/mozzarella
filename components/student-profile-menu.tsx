@@ -6,34 +6,36 @@ import type { FC } from "react";
 import { defaultLocale } from "@/consts/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { Button } from "./ui/button";
+import { Tooltip } from "./ui/tooltip";
 import { StudentAvatar } from "./student-avatar";
 import type { AvatarConfiguration } from "@/types/avatar";
 import { LogoutButton } from "./logout-button";
 
 export const StudentProfileMenu: FC<{
   personalCode: string;
-  schoolCode: string | null;
+  schoolCode: string;
   avatarConfiguration: AvatarConfiguration;
 }> = ({ personalCode, schoolCode, avatarConfiguration }) => {
   const { auth, login } = getMessages();
 
   return (
     <Popover.Root>
-      <Popover.Trigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="size-10 rounded-tile border-border bg-background p-0 text-foreground"
-          aria-label={auth.profile.label}
-          title={auth.profile.label}
-        >
-          <StudentAvatar
-            configuration={avatarConfiguration}
-            className="size-auto h-10 w-8"
-          />
-        </Button>
-      </Popover.Trigger>
+      <Tooltip content={auth.profile.label}>
+        <Popover.Trigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="size-10 rounded-tile border-border bg-background p-0 text-foreground"
+            aria-label={auth.profile.label}
+          >
+            <StudentAvatar
+              configuration={avatarConfiguration}
+              className="size-auto h-10 w-8"
+            />
+          </Button>
+        </Popover.Trigger>
+      </Tooltip>
       <Popover.Portal>
         <Popover.Content
           align="end"

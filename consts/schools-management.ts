@@ -1,1 +1,2 @@
-export const MAX_STUDENT_BATCH_SIZE = 100;
+export const MAX_ACCOUNT_BATCH_SIZE = 100;
+export const MAX_ADMIN_ACCOUNT_BATCH_SIZE = 99;

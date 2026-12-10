@@ -20,29 +20,47 @@ const isUniqueConflict = (error: unknown) =>
 export const createSchool = async (
   database: {
     school: {
-      findUnique: (input: {
-        where: { id: string };
-      }) => Promise<{ id: string; schoolCode: string } | null>;
+      findUnique: (input: { where: { id: string } }) => Promise<{
+        id: string;
+        schoolCode: string;
+        name: string;
+        city: string;
+      } | null>;
       create: (input: {
-        data: { id: string; schoolCode: string };
-      }) => Promise<{ id: string; schoolCode: string }>;
+        data: { id: string; schoolCode: string; name: string; city: string };
+      }) => Promise<{
+        id: string;
+        schoolCode: string;
+        name: string;
+        city: string;
+      }>;
     };
   },
-  requestId: string,
+  input: { requestId: string; name: string; city: string },
   nextCode = generateCode,
 ) => {
   for (let attempt = 0; attempt < 32; attempt++) {
     const existing = await database.school.findUnique({
-      where: { id: requestId },
+      where: { id: input.requestId },
     });
-    if (existing) return existing;
+    if (existing) {
+      if (existing.name !== input.name || existing.city !== input.city) {
+        throw new ProvisioningError(409);
+      }
+      return existing;
+    }
 
     const schoolCode = nextCode();
     if (schoolCode === PLATFORM_ADMIN_SCHOOL_CODE) continue;
 
     try {
       return await database.school.create({
-        data: { id: requestId, schoolCode },
+        data: {
+          id: input.requestId,
+          schoolCode,
+          name: input.name,
+          city: input.city,
+        },
       });
     } catch (error) {
       if (!isUniqueConflict(error)) throw error;
@@ -50,6 +68,29 @@ export const createSchool = async (
   }
 
   throw new ProvisioningError(503);
+};
+
+export const updateSchoolDetails = async (
+  database: PrismaClient,
+  input: { schoolCode: string; name: string; city: string },
+) => {
+  if (input.schoolCode === PLATFORM_ADMIN_SCHOOL_CODE) {
+    throw new ProvisioningError(404);
+  }
+  try {
+    return await database.school.update({
+      where: { schoolCode: input.schoolCode },
+      data: { name: input.name, city: input.city },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw new ProvisioningError(404);
+    }
+    throw error;
+  }
 };
 
 const accountSelection = {
@@ -69,6 +110,9 @@ export const createSchoolAccount = async (
   }) => Promise<{ kind: "ready"; subject: string } | { kind: "collision" }>,
   nextCode = generateCode,
 ) => {
+  if (input.schoolCode === PLATFORM_ADMIN_SCHOOL_CODE) {
+    throw new ProvisioningError(404);
+  }
   for (let attempt = 0; attempt < 32; attempt++) {
     const reserved = await database.$transaction(async (transaction) => {
       // Serialize code allocation and completion within each school.

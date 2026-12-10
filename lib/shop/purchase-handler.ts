@@ -11,7 +11,7 @@ const isShopItem = (item: string): item is ShopItem =>
 export const createPurchaseHandler =
   (dependencies: {
     isSameOriginRequest: (request: Request) => boolean;
-    requireStudentAuth: () => Promise<{ id: string }>;
+    requireAuth: () => Promise<{ id: string }>;
     getAuthFailureStatus: (error: unknown) => number | null;
     purchase: (
       userId: string,
@@ -26,7 +26,7 @@ export const createPurchaseHandler =
     }
 
     try {
-      const user = await dependencies.requireStudentAuth();
+      const user = await dependencies.requireAuth();
       const body = await readJsonBody(request, 1024);
       if (body.kind !== "valid") {
         return jsonResponse(

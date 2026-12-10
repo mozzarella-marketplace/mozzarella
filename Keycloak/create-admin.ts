@@ -304,7 +304,7 @@ const createAdmin = async () => {
         await transaction.user.create({
           data: {
             keycloakUserId,
-            schoolCode: null,
+            schoolCode: PLATFORM_ADMIN_SCHOOL_CODE,
             personalCode,
             role: UserRole.admin,
           },

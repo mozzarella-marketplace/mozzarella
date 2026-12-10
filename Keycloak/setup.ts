@@ -353,7 +353,11 @@ const setup = async () => {
       for (const schoolCode of ["B001", "B002"]) {
         await transaction.school.upsert({
           where: { schoolCode },
-          create: { schoolCode },
+          create: {
+            schoolCode,
+            name: `בית ספר ${schoolCode}`,
+            city: "לא צוין",
+          },
           update: {},
         });
       }

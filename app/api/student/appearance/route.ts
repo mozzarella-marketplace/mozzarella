@@ -1,12 +1,12 @@
 import { isSameOriginRequest } from "@/lib/auth/csrf";
-import { AuthError, requireStudentAuth } from "@/lib/auth/current-user";
+import { AuthError, requireAuth } from "@/lib/auth/current-user";
 import { createAppearanceUpdateHandler } from "@/lib/appearance/update-handler";
 import { logger } from "@/lib/logging/logger";
 import { prisma } from "@/prisma/prisma";
 
 export const PATCH = createAppearanceUpdateHandler({
   isSameOriginRequest,
-  requireStudentAuth,
+  requireAuth,
   getAuthFailureStatus: (error) =>
     error instanceof AuthError ? error.status : null,
   saveAppearance: async (userId, appearance) => {

@@ -14,7 +14,7 @@ test("appearance updates are validated and saved for the authenticated student",
   const saved: { id: string; appearance: Appearance }[] = [];
   const handle = createAppearanceUpdateHandler({
     isSameOriginRequest: () => true,
-    requireStudentAuth: async () => ({ id: "student-1" }),
+    requireAuth: async () => ({ id: "student-1" }),
     getAuthFailureStatus: () => null,
     saveAppearance: async (id, appearance) => {
       saved.push({ id, appearance });
@@ -49,7 +49,7 @@ test("appearance updates reject cross-origin requests and report failures safely
   const logged: string[] = [];
   const dependencies = {
     isSameOriginRequest: () => false,
-    requireStudentAuth: async (): Promise<{ id: string }> => {
+    requireAuth: async (): Promise<{ id: string }> => {
       throw new Error("not called");
     },
     getAuthFailureStatus: () => null,
@@ -69,7 +69,7 @@ test("appearance updates reject cross-origin requests and report failures safely
   const handle = createAppearanceUpdateHandler({
     ...dependencies,
     isSameOriginRequest: () => true,
-    requireStudentAuth: async () => ({ id: "student-1" }),
+    requireAuth: async () => ({ id: "student-1" }),
     saveAppearance: async () => {
       throw new Error("database credentials");
     },
@@ -84,7 +84,7 @@ test("appearance updates reject cross-origin requests and report failures safely
 test("rejects dark mode when it is not owned", async () => {
   const handle = createAppearanceUpdateHandler({
     isSameOriginRequest: () => true,
-    requireStudentAuth: async () => ({ id: "student-1" }),
+    requireAuth: async () => ({ id: "student-1" }),
     getAuthFailureStatus: () => null,
     saveAppearance: async () => false,
     logError: () => {

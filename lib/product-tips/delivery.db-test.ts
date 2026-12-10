@@ -39,7 +39,9 @@ const deliverKeys = async (userId: string, count: number) => {
 const key = (displayOrder: number) => `${runId}-${displayOrder}`;
 
 before(async () => {
-  await prisma.school.create({ data: { schoolCode } });
+  await prisma.school.create({
+    data: { schoolCode, name: "טיפי מוצר", city: "חיפה" },
+  });
   await prisma.user.createMany({
     data: [firstStudent, secondStudent].map((id, index) => ({
       id,

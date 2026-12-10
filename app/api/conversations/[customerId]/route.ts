@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ConversationRole, SessionStatus } from "@/lib/generated/prisma/enums";
-import { requireStudentAuth, AuthError } from "@/lib/auth/current-user";
+import { requireAuth, AuthError } from "@/lib/auth/current-user";
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import {
   buildCustomerConversationSystemPrompt,
@@ -49,7 +49,7 @@ export const POST = async (
   }
 
   try {
-    const user = await requireStudentAuth();
+    const user = await requireAuth();
     const input = await readJsonBody(request, MAX_REQUEST_BYTES);
 
     if (input.kind !== "valid") {

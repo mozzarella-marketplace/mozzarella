@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ensureKeycloakAccount } from "./keycloak-management";
+import {
+  deleteKeycloakAccount,
+  ensureKeycloakAccount,
+} from "./keycloak-management";
 import { KEYCLOAK_PROVISIONING_ATTRIBUTE } from "@/consts/keycloak";
 
 const configuration = {
@@ -19,6 +22,29 @@ const user = {
   enabled: true,
   attributes: { [KEYCLOAK_PROVISIONING_ATTRIBUTE]: [identity.requestId] },
 };
+
+test("deletes only the mapped subject, permits retries and reports identity failures", async () => {
+  for (const status of [204, 404, 403, 503]) {
+    const mockFetch: typeof fetch = async (url, options) => {
+      if (String(url).endsWith("/token"))
+        return Response.json({ access_token: "test-token" });
+      assert.equal(
+        String(url),
+        "https://keycloak.test/admin/realms/mozzarella/users/teacher-subject",
+      );
+      assert.equal(options?.method, "DELETE");
+      assert.equal(options?.cache, "no-store");
+      return new Response(null, { status });
+    };
+    if (status === 204 || status === 404)
+      await deleteKeycloakAccount(configuration, user.id, mockFetch);
+    else
+      await assert.rejects(
+        deleteKeycloakAccount(configuration, user.id, mockFetch),
+        { status: 503 },
+      );
+  }
+});
 
 test("creates a marked teacher and resumes the same identity without resetting credentials", async () => {
   let exists = false;

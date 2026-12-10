@@ -28,62 +28,118 @@ export const heMessages = {
     },
   },
   admin: {
-    title: "ניהול הפלטפורמה",
-    description:
-      "יוצרים בתי ספר וחשבונות מורים ומעבירים את קודי ההתחברות באופן מאובטח.",
+    title: "קרון השליטה",
     createSchool: "יצירת בית ספר",
+    newSchool: "בית ספר חדש",
+    newSchoolDescription:
+      "מתחילים עם כמה פרטים פשוטים, ומכאן אפשר לצרף מורים ותלמידים.",
+    newSchoolNextStep: "לאחר היצירה ייפתח עמוד הניהול של בית הספר.",
+    schoolName: "שם בית הספר",
+    schoolNamePlaceholder: "למשל, תיכון עירוני א׳",
+    schoolCity: "עיר",
+    schoolCityPlaceholder: "למשל, תל אביב",
+    editSchool: "עריכת פרטי בית ספר",
+    saveSchool: "שמירה",
+    cancel: "ביטול",
     createTeacher: "הוספת מורה",
+    createStudent: "הוספת תלמיד",
+    newAccount: "חדש",
+    createTeachers: "הוספת מורים",
+    createStudents: "הוספת תלמידים",
+    createAccountsDescription: "אפשר ליצור חשבון אחד או כמה חשבונות בבת אחת",
+    accountCount: "מספר החשבונות ליצירה",
+    accountCountHint: (max: number) =>
+      `אפשר ליצור בין 1 ל־${max} חשבונות בכל קבוצה.`,
+    batchRemaining: (role: "teacher" | "student", count: number) =>
+      count === 1
+        ? `נותר חשבון ${role === "teacher" ? "מורה" : "תלמיד"} אחד להשלמה.`
+        : `נותרו ${count} חשבונות ${role === "teacher" ? "מורים" : "תלמידים"} להשלמה.`,
+    resumeBatch: "המשך יצירת הקבוצה",
+    discardBatch: "ביטול יתרת הקבוצה",
+    discardBatchConfirm:
+      "לבטל את יצירת החשבונות שנותרו? חשבונות שכבר נוצרו יישארו, וחשבונות שיצירתם החלה יופיעו להשלמה.",
+    batchStorageFailure:
+      "לא ניתן לשמור את פרטי הבקשה בדפדפן. לא ניתן להתחיל או להמשיך את היצירה.",
     working: "הפעולה מתבצעת…",
     schools: "בתי ספר",
     noSchools: "עדיין אין בתי ספר. אפשר ליצור את בית הספר הראשון.",
+    schoolSearch: "חיפוש בתי ספר",
+    schoolSearchPlaceholder: "חיפוש לפי שם, עיר או קוד",
+    schoolSort: "מיון בתי ספר",
+    schoolSortDefault: "סדר ברירת מחדל",
+    schoolSortName: "לפי שם (סדר אלפבתי)",
+    schoolSortCity: "לפי עיר (סדר אלפבתי)",
+    schoolSortTeachers: "הכי הרבה מורים",
+    schoolSortStudents: "הכי הרבה תלמידים",
+    noSchoolsMatch: "לא נמצאו בתי ספר התואמים לחיפוש.",
     teachers: "מורים",
+    teacherCount: (count: number) => `${count} מורים`,
+    studentCount: (count: number) =>
+      count === 1 ? "תלמיד אחד" : `${count} תלמידים`,
     noTeachers: "עדיין אין מורים בבית הספר.",
+    noStudents: "עדיין אין תלמידים בבית הספר.",
     retryTeacher: "השלמת יצירת מורה",
     pendingTeacher:
       "יצירת החשבון טרם הושלמה. אפשר להשלים אותה בלי ליצור חשבון נוסף.",
+    retryStudent: "השלמת יצירת תלמיד",
+    pendingStudent:
+      "יצירת חשבון התלמיד טרם הושלמה. אפשר להשלים אותה בלי ליצור חשבון נוסף.",
     distributionHint:
       "קודים אלה מאפשרים גישה לחשבון. יש להעביר אותם רק למורה בערוץ מאובטח.",
+    studentDistributionHint:
+      "קוד זה מאפשר גישה לחשבון. יש להעביר אותו רק לתלמיד בערוץ מאובטח.",
+    copyCode: "העתקת הקוד",
+    copySchoolCode: "העתקת קוד בית הספר",
+    copyPersonalCode: "העתקת הקוד האישי",
+    copyCodesForSharing: "העתקת פרטי התחברות",
+    copied: "הועתק ללוח",
+    copiedDetails: "פרטי ההתחברות הועתקו",
+    copyFailed: "לא ניתן להעתיק ללוח.",
+    close: "סגירה",
     invalidRequest: "בקשת היצירה אינה תקינה.",
-    accessDenied: "נדרשת התחברות כמנהל הפלטפורמה.",
+    accessDenied: "אין הרשאה לבצע פעולה זו.",
     schoolNotFound: "בית הספר לא נמצא.",
     conflict: "קיימת התנגשות בחשבון. לא בוצע שינוי בחשבון הקיים.",
     retryFailure:
       "הפעולה לא הושלמה. ייתכן שחלק מהיצירה כבר בוצע; נסו שוב כדי להשלים אותה ללא כפילויות.",
     schoolCreated: "בית הספר נוצר בהצלחה.",
     teacherCreated: "חשבון המורה נוצר בהצלחה.",
+    studentCreated: "חשבון התלמיד נוצר בהצלחה.",
+    manageSchool: "ניהול בית הספר",
+    role: "תפקיד",
+    teacherRole: "מורה",
+    studentRole: "תלמיד",
+    self: "אני",
+    cannotRemoveSelf: "לא ניתן למחוק את החשבון שלך.",
+    removeAccount: "מחיקת חשבון",
+    removeAccountByRole: {
+      teacher: "מחיקת חשבון מורה",
+      student: "מחיקת חשבון תלמיד",
+    },
+    removeConfirm: (code: string) =>
+      `למחוק לצמיתות את החשבון ${code} ואת כל היסטוריית הלמידה שלו? לא ניתן לבטל פעולה זו.`,
+    accountNotFound: "בית הספר או החשבון לא נמצאו.",
+    exportCsv: "הורדת CSV",
+    exportImage: "הורדת תמונה",
+    exportPdf: "הדפסה / שמירה כ־PDF",
+    exportFailed: "לא ניתן לייצא את הרשימה. נסו שוב.",
+    credentialsWarning:
+      "הרשימה מכילה קודי התחברות אישיים. יש לשמור ולהעביר אותה רק בערוץ מאובטח.",
+    welcomeMessage: (url: string, schoolCode: string, personalCode: string) =>
+      `ברוכים הבאים למוצרלה!\n${url}\n\n*קוד בית־ספר:* ${schoolCode}\n*קוד אישי:* ${personalCode}`,
   },
   teacher: {
-    title: "ניהול בית הספר",
-    description:
-      "יצירת חשבונות תלמידים לבית הספר והעברת קודי ההתחברות באופן מאובטח.",
-    students: "תלמידים",
-    noStudents: "עדיין אין תלמידים בבית הספר.",
-    count: "מספר התלמידים ליצירה",
-    countHint: "אפשר ליצור בין 1 ל־100 תלמידים בכל קבוצה.",
-    create: "יצירת תלמידים",
-    working: "יוצרים חשבונות…",
-    remaining: (count: number) => `נותרו ${count} חשבונות להשלמה.`,
-    resume: "המשך יצירת הקבוצה",
-    discard: "ביטול יתרת הקבוצה",
-    discardConfirm:
-      "לבטל את יצירת החשבונות שנותרו? חשבונות שכבר נוצרו יישארו, וחשבונות שיצירתם החלה יופיעו להשלמה.",
-    pending: "יצירת החשבון טרם הושלמה.",
-    retry: "השלמת יצירת חשבון",
-    distributionHint:
-      "קודים אלה מאפשרים גישה לחשבון. יש להעביר כל קוד רק לתלמיד המתאים בערוץ מאובטח.",
     invalidRequest: "בקשת היצירה אינה תקינה.",
     accessDenied: "נדרשת התחברות כמורה.",
     conflict: "קיימת התנגשות בחשבון. לא בוצע שינוי בחשבון הקיים.",
     retryFailure:
       "היצירה נעצרה. ייתכן שחלק מהחשבונות כבר נוצרו; אפשר להמשיך בלי ליצור כפילויות.",
-    storageFailure:
-      "לא ניתן לשמור את פרטי הבקשה בדפדפן. לא ניתן להתחיל או להמשיך את היצירה.",
   },
   auth: {
     sessionExpired:
       "ההתחברות פגה. פתחו את עמוד ההתחברות בלשונית חדשה, התחברו לאותו חשבון ונסו שוב. אין לרענן את העמוד כדי לא לאבד עבודה שלא נשמרה.",
     profile: {
-      label: "פרופיל תלמיד",
+      label: "הפרופיל שלי",
       avatarHeading: "הפרופיל שלי",
     },
     logout: {
@@ -105,6 +161,7 @@ export const heMessages = {
     breadcrumbs: "נתיב ניווט",
     townSquare: "כיכר העיר",
     factoryShop: "חנות המפעל",
+    controlCar: "קרון השליטה",
   },
   factoryShop: {
     description: "מעצבים דמות אישית ומתבלים ברטבים סודיים ליצירת חוויה ייחודית",

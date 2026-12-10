@@ -4,7 +4,7 @@ import { z } from "zod";
 import { CustomerWorkspace } from "@/components/customer-workspace";
 import { ProductTipCard } from "@/components/product-tip-card";
 import { UserStoryWorkspace } from "@/components/user-story-workspace";
-import { getStudentPageUser } from "@/lib/auth/current-user";
+import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { getActiveCustomer } from "@/lib/town-square/customers";
 import { getSessionWorkspace } from "@/lib/session/session";
@@ -20,7 +20,7 @@ const CustomerPage: FC<{
   }
 
   const returnTo = `/town-square/${parsedCustomerId.data}`;
-  const user = await getStudentPageUser(returnTo);
+  const user = await getPageUser(returnTo);
 
   if (!user) {
     redirect(getLoginUrl(returnTo));
