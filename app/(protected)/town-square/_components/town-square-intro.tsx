@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FC } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FC,
+  type MouseEvent,
+} from "react";
 import { ArrowLeft, Pause, Play } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
 import type { createIntroAnimation } from "./town-square-intro-animation";
@@ -152,8 +159,29 @@ export const TownSquareIntro: FC = () => {
     if (reducedMotion && exiting) dismiss();
   }, [reducedMotion, exiting, dismiss]);
 
-  if (!visible) return null;
   const currentStep = reducedMotion ? intro.steps.length - 1 : step;
+
+  const handleStoryNavigation = (event: MouseEvent<HTMLDialogElement>) => {
+    if (exiting) return;
+    if (event.target instanceof Element && event.target.closest("button"))
+      return;
+
+    const dialogBounds = event.currentTarget.getBoundingClientRect();
+    const isLeftSide =
+      event.clientX < dialogBounds.left + dialogBounds.width / 2;
+    const nextStep = isLeftSide
+      ? Math.min(currentStep + 1, intro.steps.length - 1)
+      : Math.max(currentStep - 1, 0);
+
+    if (nextStep === currentStep) return;
+    if (reducedMotion) {
+      setStep(nextStep);
+      return;
+    }
+    animationRef.current?.goToStep(nextStep);
+  };
+
+  if (!visible) return null;
 
   return (
     <dialog
@@ -162,6 +190,7 @@ export const TownSquareIntro: FC = () => {
       aria-labelledby="intro-title"
       aria-describedby="intro-description"
       data-reduced-motion={reducedMotion}
+      onClick={handleStoryNavigation}
       onCancel={(event) => {
         event.preventDefault();
         dismiss();

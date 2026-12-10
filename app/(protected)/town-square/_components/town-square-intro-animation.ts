@@ -490,6 +490,14 @@ export const createIntroAnimation = (
       timeline.paused(paused);
       if (idleStarted) idleAnimation?.paused(paused);
     },
+    goToStep: (step: number) => {
+      if (finishing) return;
+      const labels = ["conversation", "discovery", "solution"];
+      const label = labels[step];
+      if (!label) return;
+      timeline.seek(label);
+      onStepChange(step);
+    },
     finish: () => {
       if (finishing) return;
       finishing = true;
