@@ -13,11 +13,11 @@ export const TownSquareHero: FC<{
   return (
     <section
       aria-labelledby="town-square-title"
-      className="flex items-center gap-content rounded-panel border border-border bg-background bg-linear-to-br from-primary/15 from-[-10%] via-background to-primary/15 to-[110%] p-content shadow-panel content:gap-section content:px-section rtl:bg-linear-to-bl"
+      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-content rounded-panel border border-border bg-background bg-linear-to-br from-primary/15 from-[-10%] via-background to-primary/15 to-[110%] p-content shadow-panel content:flex content:gap-section content:px-section rtl:bg-linear-to-bl"
     >
       <div className="w-24 shrink-0 content:w-40">{avatar}</div>
-      <div className="flex min-w-0 flex-1 flex-col gap-control">
-        <div className="flex flex-wrap items-end justify-between gap-control">
+      <div className="contents min-w-0 flex-1 content:flex content:flex-col content:gap-control">
+        <div className="contents content:flex content:flex-wrap content:items-end content:justify-between content:gap-control">
           <div className="min-w-0 flex-1 basis-64">
             <p className="mb-2 inline-flex items-center gap-2 rounded-pill bg-background px-2.5 py-0.5 text-caption font-medium text-foreground">
               <span
@@ -36,7 +36,9 @@ export const TownSquareHero: FC<{
             </h1>
           </div>
           {search && (
-            <div className="w-full content:w-72 content:shrink-0">{search}</div>
+            <div className="col-span-2 w-full min-w-0 content:w-auto content:shrink-0">
+              {search}
+            </div>
           )}
         </div>
         {filters}

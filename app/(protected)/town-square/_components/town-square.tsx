@@ -1,13 +1,24 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ArrowDownWideNarrow, Search } from "lucide-react";
 import { useMemo, useState, type ReactNode, type FC } from "react";
 import { getMessages } from "@/lib/i18n/messages";
 import { StudentAvatar } from "@/components/student-avatar";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tooltip } from "@/components/ui/tooltip";
+import { defaultLocale } from "@/consts/locales";
+import {
   filterCustomers,
   getCustomerTags,
   shuffleCustomers,
+  sortCustomersByReward,
+  type CustomerSort,
 } from "@/lib/town-square/customer-filters";
 import type { TownSquareCustomer } from "@/types/customer";
 import type { AvatarConfiguration } from "@/types/avatar";
@@ -46,6 +57,13 @@ export const TownSquare: FC<{
   ).length;
   const [query, setQuery] = useState("");
   const [customerOrder, setCustomerOrder] = useState<string[] | null>(null);
+  const [sort, setSort] = useState<CustomerSort>("default");
+  const selectedSortLabel =
+    sort === "default"
+      ? townSquare.sortDefault
+      : sort === "rewardAscending"
+        ? townSquare.sortRewardAscending
+        : townSquare.sortRewardDescending;
   const [selectedTagSlugs, setSelectedTagSlugs] = useState<ReadonlySet<string>>(
     new Set(),
   );
@@ -57,15 +75,17 @@ export const TownSquare: FC<{
       tagSlugs: selectedTagSlugs,
     });
 
-    if (!customerOrder) return filtered;
+    if (customerOrder) {
+      const positions = new Map(customerOrder.map((id, index) => [id, index]));
+      filtered.sort(
+        (first, second) =>
+          (positions.get(first.id) ?? customerOrder.length) -
+          (positions.get(second.id) ?? customerOrder.length),
+      );
+    }
 
-    const positions = new Map(customerOrder.map((id, index) => [id, index]));
-    return filtered.sort(
-      (first, second) =>
-        (positions.get(first.id) ?? customerOrder.length) -
-        (positions.get(second.id) ?? customerOrder.length),
-    );
-  }, [customers, query, selectedTagSlugs, customerOrder]);
+    return sortCustomersByReward(filtered, sort);
+  }, [customers, query, selectedTagSlugs, customerOrder, sort]);
 
   const reshuffle = () =>
     setCustomerOrder(
@@ -101,7 +121,7 @@ export const TownSquare: FC<{
           <div
             role="group"
             aria-label={townSquare.filtersLabel}
-            className="-m-1 flex gap-2 overflow-x-auto p-1 content:flex-wrap content:overflow-visible"
+            className="col-span-2 -m-1 flex min-w-0 gap-2 overflow-x-auto p-1 content:flex-wrap content:overflow-visible"
           >
             <FilterChip
               isSelected={selectedTagSlugs.size === 0}
@@ -124,25 +144,68 @@ export const TownSquare: FC<{
           </div>
         }
         search={
-          <div className="relative">
-            <label htmlFor="customer-search" className="sr-only">
-              {townSquare.searchLabel}
-            </label>
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 start-4 my-auto size-4 text-muted"
-            />
-            <input
-              id="customer-search"
-              type="search"
-              value={query}
-              onChange={(event) => {
-                reshuffle();
-                setQuery(event.target.value);
+          <div className="flex gap-control">
+            <div className="relative min-w-0 flex-1">
+              <label htmlFor="customer-search" className="sr-only">
+                {townSquare.searchLabel}
+              </label>
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 start-4 my-auto size-4 text-muted"
+              />
+              <input
+                id="customer-search"
+                type="search"
+                value={query}
+                onChange={(event) => {
+                  reshuffle();
+                  setQuery(event.target.value);
+                }}
+                placeholder={townSquare.searchPlaceholder}
+                className="h-11 w-full rounded-control border border-border bg-background py-2 ps-11 pe-content text-label text-foreground shadow-panel transition-colors duration-standard ease-standard placeholder:text-muted hover:border-primary/40 focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+              />
+            </div>
+            <Select
+              dir={defaultLocale.direction}
+              value={sort}
+              onValueChange={(value) => {
+                if (
+                  value === "default" ||
+                  value === "rewardAscending" ||
+                  value === "rewardDescending"
+                ) {
+                  setSort(value);
+                }
               }}
-              placeholder={townSquare.searchPlaceholder}
-              className="w-full rounded-control border border-border bg-background py-2 ps-11 pe-content text-label text-foreground shadow-panel transition-colors duration-standard ease-standard placeholder:text-muted hover:border-primary/40 focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
-            />
+            >
+              <Tooltip content={selectedSortLabel}>
+                <SelectTrigger
+                  id="customer-sort"
+                  aria-label={townSquare.sortControlLabel(selectedSortLabel)}
+                  className={`size-11 shrink-0 cursor-pointer justify-center gap-0 px-0 py-0 shadow-panel transition-colors duration-standard ease-standard hover:border-primary data-[state=open]:border-primary motion-reduce:transition-none [&>svg:last-child]:hidden ${
+                    sort === "default"
+                      ? "bg-background text-muted"
+                      : "border-primary bg-secondary text-secondary-foreground"
+                  }`}
+                >
+                  <ArrowDownWideNarrow aria-hidden="true" className="size-4" />
+                  <span className="sr-only">
+                    <SelectValue />
+                  </span>
+                </SelectTrigger>
+              </Tooltip>
+              <SelectContent align="end">
+                <SelectItem value="default">
+                  {townSquare.sortDefault}
+                </SelectItem>
+                <SelectItem value="rewardAscending">
+                  {townSquare.sortRewardAscending}
+                </SelectItem>
+                <SelectItem value="rewardDescending">
+                  {townSquare.sortRewardDescending}
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         }
       />

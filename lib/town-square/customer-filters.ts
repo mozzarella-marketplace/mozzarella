@@ -5,6 +5,21 @@ export type CustomerFilters = {
   tagSlugs: ReadonlySet<string>;
 };
 
+export type CustomerSort = "default" | "rewardAscending" | "rewardDescending";
+
+export const sortCustomersByReward = <T extends CustomerSummary>(
+  customers: T[],
+  sort: CustomerSort,
+) => {
+  if (sort === "default") return customers;
+
+  return [...customers].sort((first, second) =>
+    sort === "rewardAscending"
+      ? first.rewardCoins - second.rewardCoins
+      : second.rewardCoins - first.rewardCoins,
+  );
+};
+
 export const shuffleCustomers = <
   T extends CustomerSummary & { isCompleted?: boolean },
 >(

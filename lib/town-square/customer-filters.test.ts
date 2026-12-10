@@ -5,6 +5,7 @@ import {
   filterCustomers,
   getCustomerTags,
   shuffleCustomers,
+  sortCustomersByReward,
 } from "./customer-filters";
 
 const createCustomer = (
@@ -36,6 +37,35 @@ const customers = [bakery, pool, library];
 const noFilters = { query: "", tagSlugs: new Set<string>() };
 
 const ids = (result: CustomerSummary[]) => result.map(({ id }) => id);
+
+test("sorts filtered customers by reward in either direction without changing their order otherwise", () => {
+  const original = [
+    createCustomer({ id: "middle", rewardCoins: 80 }),
+    createCustomer({ id: "high", rewardCoins: 150 }),
+    createCustomer({ id: "low", rewardCoins: 20 }),
+    createCustomer({ id: "equal", rewardCoins: 80 }),
+  ];
+
+  assert.deepEqual(ids(sortCustomersByReward(original, "rewardAscending")), [
+    "low",
+    "middle",
+    "equal",
+    "high",
+  ]);
+  assert.deepEqual(ids(sortCustomersByReward(original, "rewardDescending")), [
+    "high",
+    "middle",
+    "equal",
+    "low",
+  ]);
+  assert.deepEqual(ids(sortCustomersByReward(original, "default")), [
+    "middle",
+    "high",
+    "low",
+    "equal",
+  ]);
+  assert.deepEqual(ids(original), ["middle", "high", "low", "equal"]);
+});
 
 test("shuffles customers without changing the original list", (context) => {
   context.mock.method(Math, "random", () => 0);
