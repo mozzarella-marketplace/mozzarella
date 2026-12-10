@@ -28,6 +28,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Select,
   SelectContent,
@@ -200,24 +201,25 @@ const EditorToolbar: FC<{ editor: Editor }> = ({ editor }) => {
         </Button>
       ))}
 
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={alignmentLabel}
-        title={alignmentLabel}
-        onClick={() => {
-          const nextAlignment =
-            alignments[
-              (alignments.indexOf(editorState.alignment) + 1) %
-                alignments.length
-            ];
-          editor.chain().focus().setTextAlign(nextAlignment).run();
-        }}
-        className={toolbarButtonClassName}
-      >
-        <AlignmentIcon aria-hidden />
-      </Button>
+      <Tooltip content={alignmentLabel}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={alignmentLabel}
+          onClick={() => {
+            const nextAlignment =
+              alignments[
+                (alignments.indexOf(editorState.alignment) + 1) %
+                  alignments.length
+              ];
+            editor.chain().focus().setTextAlign(nextAlignment).run();
+          }}
+          className={toolbarButtonClassName}
+        >
+          <AlignmentIcon aria-hidden />
+        </Button>
+      </Tooltip>
 
       {textStyleSettings.map((setting) => {
         const optionLabels: Record<string, string> =

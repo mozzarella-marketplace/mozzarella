@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tooltip } from "@/components/ui/tooltip";
 import { UserStoryEditor } from "@/components/user-story-editor";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestErrorMessage } from "@/lib/auth/request-error";
@@ -109,27 +110,31 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
             {messages.userStory.status[status]}
           </span>
           {status === "error" ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="text-destructive"
-              aria-label={messages.userStory.retry}
-              title={messages.userStory.status.error}
-              onClick={() => autosave.current?.retry()}
-            >
-              <StatusIcon aria-hidden />
-            </Button>
+            <Tooltip content={messages.userStory.status.error}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="text-destructive"
+                aria-label={messages.userStory.retry}
+                onClick={() => autosave.current?.retry()}
+              >
+                <StatusIcon aria-hidden />
+              </Button>
+            </Tooltip>
           ) : (
-            <span
-              title={messages.userStory.status[status]}
-              className="flex size-8 shrink-0 items-center justify-center text-muted"
-            >
-              <StatusIcon
-                aria-hidden
-                className={`size-5 ${status === "saving" ? "animate-spin motion-reduce:animate-none" : ""}`}
-              />
-            </span>
+            <Tooltip content={messages.userStory.status[status]}>
+              <span
+                tabIndex={0}
+                aria-label={messages.userStory.status[status]}
+                className="flex size-8 shrink-0 items-center justify-center text-muted focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <StatusIcon
+                  aria-hidden
+                  className={`size-5 ${status === "saving" ? "animate-spin motion-reduce:animate-none" : ""}`}
+                />
+              </span>
+            </Tooltip>
           )}
         </div>
       </CardHeader>

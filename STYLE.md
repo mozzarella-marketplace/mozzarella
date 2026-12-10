@@ -91,6 +91,7 @@ Mozzarella should feel like a modern learning town square: curious, welcoming, a
 - Keep components close to the route or domain that owns them until reuse is demonstrated.
 - Do not create a component abstraction for a single use without a clear accessibility or behavior benefit.
 - Keep shared primitives focused and composable. Create shared UI components when multiple product surfaces need the same behavior or accessibility contract; do not build a component library speculatively.
+- Use the shared tooltip for supplementary hover and keyboard-focus text rather than native `title` attributes. Hover opens after a short delay; keyboard focus opens immediately. Keep interactive triggers accessible by name independently of their tooltip.
 - Keep product rules out of presentational components and keep server/client boundaries explicit.
 - Customer detail headers give the problem summary more room than the identity on multi-column layouts. Use start-aligned summary text in a borderless subtle surface with one muted inline quote icon; keep the name prominent and return navigation secondary.
 - Do not read environment variables or emit application logs from presentational components. Keep deployment configuration and logging in their dedicated server-side boundaries.
