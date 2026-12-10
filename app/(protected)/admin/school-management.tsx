@@ -749,7 +749,11 @@ export const SchoolManagement: FC<{
                   );
                 })}
               </Tabs.List>
-              <SchoolExports school={school} role={activeRole} />
+              <SchoolExports
+                school={school}
+                role={activeRole}
+                appUrl={appUrl}
+              />
             </div>
             <form
               onSubmit={submitBatch}

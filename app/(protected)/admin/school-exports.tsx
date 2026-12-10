@@ -1,54 +1,52 @@
 "use client";
 
-import { FileSpreadsheet, ImageDown, Printer } from "lucide-react";
+import { FileSpreadsheet, Printer } from "lucide-react";
 import { useEffect, useRef, useState, type FC } from "react";
 import { Button } from "@/components/ui/button";
 import { getMessages } from "@/lib/i18n/messages";
 import {
-  schoolRosterCsv,
+  schoolRosterFilename,
   schoolRosterPrintHtml,
-  schoolRosterSvg,
+  schoolRosterSpreadsheet,
 } from "@/lib/schools/roster-export";
 import type { AdminSchool, SchoolAccount } from "@/lib/schools/schemas";
 
 export const SchoolExports: FC<{
   school: AdminSchool;
   role: SchoolAccount["role"];
-}> = ({ school, role }) => {
+  appUrl?: string;
+}> = ({ school, role, appUrl }) => {
   const messages = getMessages().admin;
   const [error, setError] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const printFrame = useRef<HTMLIFrameElement | null>(null);
   const downloadUrl = useRef<string | null>(null);
-  useEffect(
-    () => () => {
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       printFrame.current?.remove();
       if (downloadUrl.current) URL.revokeObjectURL(downloadUrl.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
-  const download = (format: "csv" | "svg") => {
+  const download = async () => {
     setError(false);
+    setDownloading(true);
     try {
-      const contents =
-        format === "csv"
-          ? schoolRosterCsv(school, role)
-          : schoolRosterSvg(school, role);
+      const workbook = await schoolRosterSpreadsheet(school, role);
+      if (!mounted.current) return;
       if (downloadUrl.current) URL.revokeObjectURL(downloadUrl.current);
-      downloadUrl.current = URL.createObjectURL(
-        new Blob([contents], {
-          type:
-            format === "csv"
-              ? "text/csv;charset=utf-8"
-              : "image/svg+xml;charset=utf-8",
-        }),
-      );
+      downloadUrl.current = URL.createObjectURL(workbook);
       const link = document.createElement("a");
       link.href = downloadUrl.current;
-      link.download = `school-${school.schoolCode}-${role}.${format}`;
+      link.download = schoolRosterFilename(school, role);
       link.click();
     } catch {
-      setError(true);
+      if (mounted.current) setError(true);
+    } finally {
+      if (mounted.current) setDownloading(false);
     }
   };
 
@@ -68,7 +66,11 @@ export const SchoolExports: FC<{
           setError(true);
         }
       };
-      frame.srcdoc = schoolRosterPrintHtml(school, role);
+      frame.srcdoc = schoolRosterPrintHtml(
+        school,
+        role,
+        appUrl ?? window.location.origin,
+      );
       printFrame.current = frame;
       document.body.append(frame);
     } catch {
@@ -79,13 +81,14 @@ export const SchoolExports: FC<{
   return (
     <div className="ms-auto flex flex-col gap-control">
       <div className="flex flex-wrap justify-end gap-control">
-        <Button type="button" variant="ghost" onClick={() => download("csv")}>
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={downloading}
+          onClick={() => void download()}
+        >
           <FileSpreadsheet aria-hidden="true" />
-          {messages.exportCsv}
-        </Button>
-        <Button type="button" variant="ghost" onClick={() => download("svg")}>
-          <ImageDown aria-hidden="true" />
-          {messages.exportImage}
+          <bdi>{messages.exportSpreadsheet}</bdi>
         </Button>
         <Button type="button" variant="ghost" onClick={print}>
           <Printer aria-hidden="true" />

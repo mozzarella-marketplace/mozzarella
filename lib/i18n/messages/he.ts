@@ -71,6 +71,7 @@ export const heMessages = {
     schoolSortStudents: "הכי הרבה תלמידים",
     noSchoolsMatch: "לא נמצאו בתי ספר התואמים לחיפוש.",
     teachers: "מורים",
+    students: "תלמידים",
     teacherCount: (count: number) => `${count} מורים`,
     studentCount: (count: number) =>
       count === 1 ? "תלמיד אחד" : `${count} תלמידים`,
@@ -117,12 +118,12 @@ export const heMessages = {
     removeConfirm: (code: string) =>
       `למחוק לצמיתות את החשבון ${code} ואת כל היסטוריית הלמידה שלו? לא ניתן לבטל פעולה זו.`,
     accountNotFound: "בית הספר או החשבון לא נמצאו.",
-    exportCsv: "הורדת CSV",
-    exportImage: "הורדת תמונה",
+    exportSpreadsheet: "הורדת קובץ Excel",
     exportPdf: "הדפסה / שמירה כ־PDF",
     exportFailed: "לא ניתן לייצא את הרשימה. נסו שוב.",
     credentialsWarning:
       "הרשימה מכילה קודי התחברות אישיים. יש לשמור ולהעביר אותה רק בערוץ מאובטח.",
+    cardCredentialsWarning: "פרטי התחברות אישיים — יש לשמור בפרטיות.",
     welcomeMessage: (url: string, schoolCode: string, personalCode: string) =>
       `ברוכים הבאים למוצרלה!\n${url}\n\n*קוד בית־ספר:* ${schoolCode}\n*קוד אישי:* ${personalCode}`,
   },
