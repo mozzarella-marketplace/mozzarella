@@ -12,7 +12,7 @@ import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import type { FC } from "react";
 import { Card } from "../ui/card";
-import { ArrowLeft, IdCard, Info, UserGroup } from "lucide-react";
+import { ArrowLeft, IdCard, Info, School } from "lucide-react";
 import { Form, FormLabel } from "../ui/form";
 import { LoginCodeField } from "./login-code-field";
 import { Button } from "../ui/button";
@@ -103,7 +103,7 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
           <form onSubmit={submitLogin} aria-busy={isBusy}>
             <div className="flex flex-col gap-content">
               <LoginCodeField
-                Icon={UserGroup}
+                Icon={School}
                 name="school-code"
                 title={(invalid) => (
                   <div className="w-full flex justify-between">
