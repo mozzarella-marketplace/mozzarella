@@ -7,7 +7,9 @@ import { StudentAvatar } from "@/components/student-avatar";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -15,12 +17,13 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { defaultLocale } from "@/consts/locales";
 import {
   filterCustomers,
+  filterCustomersByCurriculum,
   getCustomerTags,
   shuffleCustomers,
   sortCustomersByReward,
   type CustomerSort,
 } from "@/lib/town-square/customer-filters";
-import type { TownSquareCustomer } from "@/types/customer";
+import type { TeacherCurriculum, TownSquareCustomer } from "@/types/customer";
 import type { AvatarConfiguration } from "@/types/avatar";
 import { CustomerCard } from "./customer-card";
 import { townSquareGridClassName } from "./town-square-grid";
@@ -50,7 +53,8 @@ const FilterChip: FC<{
 export const TownSquare: FC<{
   customers: TownSquareCustomer[];
   avatarConfiguration: AvatarConfiguration;
-}> = ({ customers, avatarConfiguration }) => {
+  curriculum?: TeacherCurriculum;
+}> = ({ customers, avatarConfiguration, curriculum }) => {
   const { townSquare } = getMessages();
   const opportunityCount = customers.filter(
     (customer) => !customer.isCompleted,
@@ -67,13 +71,35 @@ export const TownSquare: FC<{
   const [selectedTagSlugs, setSelectedTagSlugs] = useState<ReadonlySet<string>>(
     new Set(),
   );
+  const [topicId, setTopicId] = useState("");
+  const [cutoffId, setCutoffId] = useState("");
+  const [selectedSkills, setSelectedSkills] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
 
   const tags = useMemo(() => getCustomerTags(customers), [customers]);
+  const topics = curriculum
+    ? [
+        ...new Map(
+          curriculum.skills.map((skill) => [skill.topicId, skill.topicLabel]),
+        ).entries(),
+      ]
+    : [];
   const visibleCustomers = useMemo(() => {
-    const filtered = filterCustomers(customers, {
-      query,
-      tagSlugs: selectedTagSlugs,
+    let filtered = filterCustomers(customers, {
+      query: curriculum ? "" : query,
+      tagSlugs: curriculum ? new Set() : selectedTagSlugs,
     });
+
+    if (curriculum) {
+      filtered = filterCustomersByCurriculum(
+        filtered,
+        curriculum,
+        topicId,
+        selectedSkills,
+        cutoffId,
+      );
+    }
 
     if (customerOrder) {
       const positions = new Map(customerOrder.map((id, index) => [id, index]));
@@ -85,7 +111,23 @@ export const TownSquare: FC<{
     }
 
     return sortCustomersByReward(filtered, sort);
-  }, [customers, query, selectedTagSlugs, customerOrder, sort]);
+  }, [
+    customers,
+    query,
+    selectedTagSlugs,
+    customerOrder,
+    sort,
+    curriculum,
+    topicId,
+    selectedSkills,
+    cutoffId,
+  ]);
+  const unreviewedCustomers =
+    curriculum && cutoffId
+      ? customers.filter(
+          (customer) => !curriculum.customers[customer.id]?.reviewed,
+        )
+      : [];
 
   const reshuffle = () =>
     setCustomerOrder(
@@ -115,97 +157,199 @@ export const TownSquare: FC<{
             className="h-auto w-full"
           />
         }
-        opportunityCount={opportunityCount}
+        opportunityCount={curriculum ? customers.length : opportunityCount}
         allCompleted={opportunityCount === 0}
+        isCurriculumView={Boolean(curriculum)}
         filters={
           <div
             role="group"
-            aria-label={townSquare.filtersLabel}
+            aria-label={
+              curriculum
+                ? townSquare.curriculumFiltersLabel
+                : townSquare.filtersLabel
+            }
             className="col-span-2 -m-1 flex min-w-0 gap-2 overflow-x-auto p-1 content:flex-wrap content:overflow-visible"
           >
-            <FilterChip
-              isSelected={selectedTagSlugs.size === 0}
-              onClick={() => {
-                reshuffle();
-                setSelectedTagSlugs(new Set());
-              }}
-            >
-              {townSquare.allFilter(customers.length)}
-            </FilterChip>
-            {tags.map((tag) => (
-              <FilterChip
-                key={tag.slug}
-                isSelected={selectedTagSlugs.has(tag.slug)}
-                onClick={() => toggleTag(tag.slug)}
-              >
-                {tag.label}
-              </FilterChip>
-            ))}
+            {curriculum ? (
+              <>
+                <Select
+                  dir={defaultLocale.direction}
+                  value={topicId || "all"}
+                  onValueChange={(value) => {
+                    setTopicId(value === "all" ? "" : value);
+                    setSelectedSkills(new Set());
+                  }}
+                >
+                  <SelectTrigger
+                    aria-label={townSquare.curriculumTopic}
+                    className={`h-9 w-auto min-w-40 ${
+                      topicId
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : ""
+                    }`}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">
+                      {townSquare.allCurriculumTopics}
+                    </SelectItem>
+                    {topics.map(([id, label]) => (
+                      <SelectItem key={id} value={id}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {curriculum.skills
+                  .filter((skill) => !topicId || skill.topicId === topicId)
+                  .map((skill) => (
+                    <FilterChip
+                      key={skill.id}
+                      isSelected={selectedSkills.has(skill.id)}
+                      onClick={() => {
+                        setSelectedSkills((current) => {
+                          const next = new Set(current);
+                          if (!next.delete(skill.id)) next.add(skill.id);
+                          return next;
+                        });
+                      }}
+                    >
+                      {skill.label}
+                    </FilterChip>
+                  ))}
+              </>
+            ) : (
+              <>
+                <FilterChip
+                  isSelected={selectedTagSlugs.size === 0}
+                  onClick={() => {
+                    reshuffle();
+                    setSelectedTagSlugs(new Set());
+                  }}
+                >
+                  {townSquare.allFilter(customers.length)}
+                </FilterChip>
+                {tags.map((tag) => (
+                  <FilterChip
+                    key={tag.slug}
+                    isSelected={selectedTagSlugs.has(tag.slug)}
+                    onClick={() => toggleTag(tag.slug)}
+                  >
+                    {tag.label}
+                  </FilterChip>
+                ))}
+              </>
+            )}
           </div>
         }
         search={
           <div className="flex flex-wrap gap-control content:w-72">
-            <div className="relative min-w-[min(14rem,100%)] flex-1">
-              <label htmlFor="customer-search" className="sr-only">
-                {townSquare.searchLabel}
-              </label>
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 start-4 my-auto size-4 text-muted"
-              />
-              <input
-                id="customer-search"
-                type="search"
-                value={query}
-                onChange={(event) => {
-                  reshuffle();
-                  setQuery(event.target.value);
-                }}
-                placeholder={townSquare.searchPlaceholder}
-                className="h-11 w-full rounded-control border border-border bg-background py-2 ps-11 pe-content text-label text-foreground shadow-panel transition-colors duration-standard ease-standard placeholder:text-muted hover:border-primary/40 focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
-              />
-            </div>
-            <Select
-              dir={defaultLocale.direction}
-              value={sort}
-              onValueChange={(value) => {
-                if (
-                  value === "default" ||
-                  value === "rewardAscending" ||
-                  value === "rewardDescending"
-                ) {
-                  setSort(value);
-                }
-              }}
-            >
-              <Tooltip content={selectedSortLabel}>
-                <SelectTrigger
-                  id="customer-sort"
-                  aria-label={townSquare.sortControlLabel(selectedSortLabel)}
-                  className={`size-11 shrink-0 cursor-pointer justify-center gap-0 px-0 py-0 shadow-panel transition-colors duration-standard ease-standard hover:border-primary data-[state=open]:border-primary motion-reduce:transition-none [&>svg:last-child]:hidden ${
-                    sort === "default"
-                      ? "bg-background text-muted"
-                      : "border-primary bg-secondary text-secondary-foreground"
-                  }`}
+            {!curriculum && (
+              <div className="relative min-w-[min(14rem,100%)] flex-1">
+                <label htmlFor="customer-search" className="sr-only">
+                  {townSquare.searchLabel}
+                </label>
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 start-4 my-auto size-4 text-muted"
+                />
+                <input
+                  id="customer-search"
+                  type="search"
+                  value={query}
+                  onChange={(event) => {
+                    reshuffle();
+                    setQuery(event.target.value);
+                  }}
+                  placeholder={townSquare.searchPlaceholder}
+                  className="h-11 w-full rounded-control border border-border bg-background py-2 ps-11 pe-content text-label text-foreground shadow-panel transition-colors duration-standard ease-standard placeholder:text-muted hover:border-primary/40 focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+                />
+              </div>
+            )}
+            {curriculum ? (
+              <div className="flex min-w-48 flex-1 flex-col gap-1">
+                <label htmlFor="curriculum-cutoff" className="text-caption">
+                  {townSquare.curriculumCutoff}
+                </label>
+                <Select
+                  dir={defaultLocale.direction}
+                  value={cutoffId || "all"}
+                  onValueChange={(value) =>
+                    setCutoffId(value === "all" ? "" : value)
+                  }
                 >
-                  <ArrowDownWideNarrow aria-hidden="true" className="size-4" />
-                  <span className="sr-only">
+                  <SelectTrigger
+                    id="curriculum-cutoff"
+                    className="h-11 w-full [&>span]:truncate"
+                  >
                     <SelectValue />
-                  </span>
-                </SelectTrigger>
-              </Tooltip>
-              <SelectContent align="end">
-                <SelectItem value="default">
-                  {townSquare.sortDefault}
-                </SelectItem>
-                <SelectItem value="rewardAscending">
-                  {townSquare.sortRewardAscending}
-                </SelectItem>
-                <SelectItem value="rewardDescending">
-                  {townSquare.sortRewardDescending}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">
+                      {townSquare.noCurriculumCutoff}
+                    </SelectItem>
+                    {topics.map(([id, label]) => (
+                      <SelectGroup key={id}>
+                        <SelectLabel>{label}</SelectLabel>
+                        {curriculum.skills
+                          .filter((skill) => skill.topicId === id)
+                          .map((skill) => (
+                            <SelectItem key={skill.id} value={skill.id}>
+                              {skill.label}
+                            </SelectItem>
+                          ))}
+                      </SelectGroup>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ) : (
+              <Select
+                dir={defaultLocale.direction}
+                value={sort}
+                onValueChange={(value) => {
+                  if (
+                    value === "default" ||
+                    value === "rewardAscending" ||
+                    value === "rewardDescending"
+                  ) {
+                    setSort(value);
+                  }
+                }}
+              >
+                <Tooltip content={selectedSortLabel}>
+                  <SelectTrigger
+                    id="customer-sort"
+                    aria-label={townSquare.sortControlLabel(selectedSortLabel)}
+                    className={`size-11 shrink-0 cursor-pointer justify-center gap-0 px-0 py-0 shadow-panel transition-colors duration-standard ease-standard hover:border-primary data-[state=open]:border-primary motion-reduce:transition-none [&>svg:last-child]:hidden ${
+                      sort === "default"
+                        ? "bg-background text-muted"
+                        : "border-primary bg-secondary text-secondary-foreground"
+                    }`}
+                  >
+                    <ArrowDownWideNarrow
+                      aria-hidden="true"
+                      className="size-4"
+                    />
+                    <span className="sr-only">
+                      <SelectValue />
+                    </span>
+                  </SelectTrigger>
+                </Tooltip>
+                <SelectContent align="end">
+                  <SelectItem value="default">
+                    {townSquare.sortDefault}
+                  </SelectItem>
+                  <SelectItem value="rewardAscending">
+                    {townSquare.sortRewardAscending}
+                  </SelectItem>
+                  <SelectItem value="rewardDescending">
+                    {townSquare.sortRewardDescending}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            )}
           </div>
         }
       />
@@ -223,10 +367,47 @@ export const TownSquare: FC<{
         <ul className={townSquareGridClassName}>
           {visibleCustomers.map((customer) => (
             <li key={customer.id} className="flex">
-              <CustomerCard customer={customer} />
+              <CustomerCard
+                customer={customer}
+                curriculum={
+                  curriculum
+                    ? {
+                        reviewed:
+                          curriculum.customers[customer.id]?.reviewed ?? false,
+                        skills: curriculum.skills
+                          .filter((skill) =>
+                            curriculum.customers[
+                              customer.id
+                            ]?.skillIds.includes(skill.id),
+                          )
+                          .map((skill) => skill.label),
+                      }
+                    : undefined
+                }
+              />
             </li>
           ))}
         </ul>
+      )}
+      {unreviewedCustomers.length > 0 && (
+        <section
+          className="flex flex-col gap-content"
+          aria-labelledby="curriculum-unreviewed-title"
+        >
+          <h2 id="curriculum-unreviewed-title" className="text-title font-bold">
+            {townSquare.curriculumUnreviewedHeading}
+          </h2>
+          <ul className={townSquareGridClassName}>
+            {unreviewedCustomers.map((customer) => (
+              <li key={customer.id} className="flex">
+                <CustomerCard
+                  customer={customer}
+                  curriculum={{ reviewed: false, skills: [] }}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

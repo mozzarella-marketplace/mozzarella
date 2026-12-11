@@ -5,9 +5,33 @@ import {
   isPlatformAdmin,
   isSchoolStudent,
   isSchoolTeacher,
+  canViewCurriculum,
   getLoginDestination,
   matchesLoginIdentity,
 } from "./user-roles";
+
+test("curriculum access is limited to teachers and platform admins", () => {
+  assert.equal(
+    canViewCurriculum({ role: UserRole.teacher, schoolCode: "B001" }),
+    true,
+  );
+  assert.equal(
+    canViewCurriculum({ role: UserRole.admin, schoolCode: "AD00" }),
+    true,
+  );
+  assert.equal(
+    canViewCurriculum({ role: UserRole.student, schoolCode: "B001" }),
+    false,
+  );
+  assert.equal(
+    canViewCurriculum({ role: UserRole.teacher, schoolCode: "AD00" }),
+    false,
+  );
+  assert.equal(
+    canViewCurriculum({ role: UserRole.admin, schoolCode: "B001" }),
+    false,
+  );
+});
 
 test("platform admins belong to the reserved admin school", () => {
   const admin = {

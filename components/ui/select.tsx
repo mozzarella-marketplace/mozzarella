@@ -14,6 +14,21 @@ const SelectValue: FC<React.ComponentProps<typeof SelectPrimitive.Value>> = (
   props,
 ) => <SelectPrimitive.Value data-slot="select-value" {...props} />;
 
+const SelectGroup = SelectPrimitive.Group;
+
+const SelectLabel: FC<React.ComponentProps<typeof SelectPrimitive.Label>> = ({
+  className,
+  ...props
+}) => (
+  <SelectPrimitive.Label
+    className={cn(
+      "rounded-control bg-background-subtle px-content py-1.5 text-label font-bold text-foreground",
+      className,
+    )}
+    {...props}
+  />
+);
+
 const SelectTrigger: FC<
   React.ComponentProps<typeof SelectPrimitive.Trigger>
 > = ({ className, children, ...props }) => (
@@ -80,4 +95,12 @@ const SelectItem: FC<React.ComponentProps<typeof SelectPrimitive.Item>> = ({
   </SelectPrimitive.Item>
 );
 
-export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue };
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+};

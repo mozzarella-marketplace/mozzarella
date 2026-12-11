@@ -271,6 +271,12 @@ export const heMessages = {
         : count === 1
           ? "לקוח אחד מחכה לפתרון שלך"
           : `${count} לקוחות מחכים לפתרונות שלך`,
+    curriculumTitle: (count?: number) =>
+      count === undefined
+        ? "לקוחות מחכים לתלמידים שלך"
+        : count === 1
+          ? "לקוח אחד מחכה לתלמידים שלך"
+          : `${count} לקוחות מחכים לתלמידים שלך`,
     allCompletedTitle: "כל המשימות הושלמו!",
     searchLabel: "חיפוש לקוחות",
     searchPlaceholder: "חיפוש לקוח או תחום עניין…",
@@ -279,16 +285,22 @@ export const heMessages = {
     sortRewardAscending: "קל קודם",
     sortRewardDescending: "רווחי קודם",
     filtersLabel: "סינון לפי תחומי עניין",
+    curriculumFiltersLabel: "סינון לפי מיומנויות תכנות",
+    curriculumTopic: "נושא לימוד",
+    allCurriculumTopics: "כל הנושאים",
+    curriculumCutoff: "החומר שנלמד עד",
+    noCurriculumCutoff: "כל רמות הלימוד",
+    curriculumUnreviewed: "הסיווג הלימודי טרם נבדק",
+    curriculumUnreviewedHeading: "לקוחות שהסיווג הלימודי שלהם טרם נבדק",
+    curriculumSkills: (skills: string) => `מיומנויות לתרגול: ${skills}`,
     allFilter: (count: number) => `הכל (${count})`,
     basilLeaves: (count: number) => `${count} עלי בזיליקום`,
     customerByline: (role: string, businessName: string, city: string) =>
       `${role}, ${businessName} • ${city}`,
     talkAction: (name: string) => `לדבר עם ${name}`,
     completed: "הושלם",
-    missionReward: "תגמול המשימה",
     review: "לצפייה ולמידה",
-    reviewAction: (name: string, reward: number) =>
-      `צפייה במשימה שהושלמה עם ${name}, תגמול המשימה ${reward} עלי בזיליקום`,
+    reviewAction: (name: string) => `צפייה במשימה שהושלמה עם ${name}`,
     loading: "הלקוחות נטענים…",
     emptyState: {
       title: "אין כרגע לקוחות זמינים",

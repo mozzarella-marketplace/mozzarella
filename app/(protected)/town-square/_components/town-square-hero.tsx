@@ -5,9 +5,17 @@ export const TownSquareHero: FC<{
   avatar: ReactNode;
   opportunityCount?: number;
   allCompleted?: boolean;
+  isCurriculumView?: boolean;
   filters?: ReactNode;
   search?: ReactNode;
-}> = ({ avatar, opportunityCount, allCompleted = false, filters, search }) => {
+}> = ({
+  avatar,
+  opportunityCount,
+  allCompleted = false,
+  isCurriculumView = false,
+  filters,
+  search,
+}) => {
   const { townSquare } = getMessages();
 
   return (
@@ -30,9 +38,11 @@ export const TownSquareHero: FC<{
               id="town-square-title"
               className="text-heading font-bold text-balance lg:text-page-heading"
             >
-              {allCompleted
-                ? townSquare.allCompletedTitle
-                : townSquare.title(opportunityCount)}
+              {isCurriculumView
+                ? townSquare.curriculumTitle(opportunityCount)
+                : allCompleted
+                  ? townSquare.allCompletedTitle
+                  : townSquare.title(opportunityCount)}
             </h1>
           </div>
           {search && (

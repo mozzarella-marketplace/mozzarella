@@ -1,4 +1,8 @@
-import type { CustomerSummary, TagSummary } from "@/types/customer";
+import type {
+  CustomerSummary,
+  TagSummary,
+  TeacherCurriculum,
+} from "@/types/customer";
 
 export type CustomerFilters = {
   query: string;
@@ -78,3 +82,32 @@ export const getCustomerTags = (customers: CustomerSummary[]): TagSummary[] =>
       ),
     ).values(),
   ].sort((first, second) => first.label.localeCompare(second.label));
+
+export const filterCustomersByCurriculum = <T extends CustomerSummary>(
+  customers: T[],
+  curriculum: TeacherCurriculum,
+  topicId: string,
+  skillIds: ReadonlySet<string>,
+  cutoffId: string,
+) => {
+  const cutoff = curriculum.skills.find((skill) => skill.id === cutoffId);
+  const skillsById = new Map(
+    curriculum.skills.map((skill) => [skill.id, skill]),
+  );
+  return customers.filter((customer) => {
+    const classification = curriculum.customers[customer.id];
+    if (!classification?.reviewed)
+      return !topicId && skillIds.size === 0 && !cutoffId;
+    const skills = classification.skillIds.map((id) => skillsById.get(id));
+    if (skills.some((skill) => !skill)) return false;
+    return (
+      (!topicId || skills.some((skill) => skill?.topicId === topicId)) &&
+      (skillIds.size === 0 ||
+        skills.some((skill) => skill && skillIds.has(skill.id))) &&
+      (!cutoffId ||
+        (cutoff !== undefined &&
+          skills.length > 0 &&
+          skills.every((skill) => skill && skill.position <= cutoff.position)))
+    );
+  });
+};

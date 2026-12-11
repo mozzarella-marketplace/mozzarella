@@ -11,7 +11,8 @@ import { TownSquareIntro } from "./town-square-intro";
 
 export const TownSquareSection: FC = async () => {
   await connection();
-  const { customers, avatarConfiguration } = await getTownSquareData();
+  const { customers, avatarConfiguration, curriculum } =
+    await getTownSquareData();
 
   return (
     <div className="flex flex-col gap-section">
@@ -20,6 +21,7 @@ export const TownSquareSection: FC = async () => {
         <>
           <TownSquareHero
             opportunityCount={0}
+            isCurriculumView={Boolean(curriculum)}
             avatar={
               <StudentAvatar
                 configuration={avatarConfiguration}
@@ -35,6 +37,7 @@ export const TownSquareSection: FC = async () => {
           <TownSquare
             customers={shuffleCustomers(customers)}
             avatarConfiguration={avatarConfiguration}
+            curriculum={curriculum}
           />
           <PedagogyBanner
             avatars={customers

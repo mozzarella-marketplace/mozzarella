@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { CustomerSummary } from "@/types/customer";
+import type { CustomerSummary, TeacherCurriculum } from "@/types/customer";
 import {
   filterCustomers,
+  filterCustomersByCurriculum,
   getCustomerTags,
   shuffleCustomers,
   sortCustomersByReward,
@@ -144,5 +145,84 @@ test("lists each tag once, sorted by label", () => {
       createCustomer({ id: "cafe", tags: [food] }),
     ]),
     [food, sports],
+  );
+});
+
+test("curriculum cutoff requires every classified skill to be in range and excludes unreviewed customers", () => {
+  const curriculum: TeacherCurriculum = {
+    skills: [
+      {
+        id: "counter",
+        label: "מונה",
+        topicId: "loops",
+        topicLabel: "לולאות",
+        position: 0,
+      },
+      {
+        id: "sum",
+        label: "צובר",
+        topicId: "loops",
+        topicLabel: "לולאות",
+        position: 1,
+      },
+      {
+        id: "array",
+        label: "מערך",
+        topicId: "arrays",
+        topicLabel: "מערכים",
+        position: 2,
+      },
+    ],
+    customers: {
+      bakery: { reviewed: true, skillIds: ["counter", "sum"] },
+      pool: { reviewed: true, skillIds: ["counter", "array"] },
+      library: { reviewed: false, skillIds: [] },
+    },
+  };
+  assert.deepEqual(
+    ids(
+      filterCustomersByCurriculum(customers, curriculum, "", new Set(), "sum"),
+    ),
+    ["bakery"],
+  );
+  assert.deepEqual(
+    ids(
+      filterCustomersByCurriculum(
+        customers,
+        curriculum,
+        "arrays",
+        new Set(),
+        "",
+      ),
+    ),
+    ["pool"],
+  );
+  assert.deepEqual(
+    ids(
+      filterCustomersByCurriculum(
+        customers,
+        curriculum,
+        "",
+        new Set(["counter", "array"]),
+        "",
+      ),
+    ),
+    ["bakery", "pool"],
+  );
+  assert.deepEqual(
+    ids(filterCustomersByCurriculum(customers, curriculum, "", new Set(), "")),
+    ["bakery", "pool", "library"],
+  );
+  assert.deepEqual(
+    ids(
+      filterCustomersByCurriculum(
+        customers,
+        curriculum,
+        "",
+        new Set(),
+        "missing",
+      ),
+    ),
+    [],
   );
 });

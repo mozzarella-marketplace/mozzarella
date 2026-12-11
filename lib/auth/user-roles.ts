@@ -18,6 +18,9 @@ export const isSchoolTeacher = (user: UserIdentity) =>
   user.role === UserRole.teacher &&
   user.schoolCode !== PLATFORM_ADMIN_SCHOOL_CODE;
 
+export const canViewCurriculum = (user: UserIdentity) =>
+  isSchoolTeacher(user) || isPlatformAdmin(user);
+
 export const getLoginDestination = (role: UserRole, returnTo: string) =>
   returnTo !== "/"
     ? returnTo

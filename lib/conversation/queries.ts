@@ -16,7 +16,6 @@ export const getConversationCustomer = (customerId: string) =>
       city: true,
       summary: true,
       topic: true,
-      difficulty: true,
       personality: true,
       speakingStyle: true,
       problemBrief: true,

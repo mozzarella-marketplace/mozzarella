@@ -5,11 +5,12 @@ import { CustomerAvatar } from "@/components/customer-avatar";
 import { getMessages } from "@/lib/i18n/messages";
 import type { TownSquareCustomer } from "@/types/customer";
 
-const goldRewardThreshold = 150;
+const goldRewardThreshold = 512;
 
-export const CustomerCard: FC<{ customer: TownSquareCustomer }> = ({
-  customer,
-}) => {
+export const CustomerCard: FC<{
+  customer: TownSquareCustomer;
+  curriculum?: { reviewed: boolean; skills: string[] };
+}> = ({ customer, curriculum }) => {
   const { townSquare } = getMessages();
   const isGoldReward = customer.rewardCoins >= goldRewardThreshold;
   const completedTextColor = isGoldReward
@@ -21,7 +22,7 @@ export const CustomerCard: FC<{ customer: TownSquareCustomer }> = ({
         href={`/town-square/${customer.id}`}
         aria-label={
           customer.isCompleted
-            ? townSquare.reviewAction(customer.name, customer.rewardCoins)
+            ? townSquare.reviewAction(customer.name)
             : townSquare.talkAction(customer.name)
         }
         className={`flex w-full flex-col gap-content rounded-panel border p-content shadow-panel transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
@@ -66,28 +67,19 @@ export const CustomerCard: FC<{ customer: TownSquareCustomer }> = ({
             </span>
           )}
         </div>
-        {customer.isCompleted ? (
-          <div
-            className={`flex grow items-center gap-control rounded-panel bg-background/70 px-content py-control ${completedTextColor}`}
-          >
-            <Leaf aria-hidden className="size-5 shrink-0 fill-current" />
-            <div>
-              <p className="text-label font-medium">
-                {townSquare.missionReward}
-              </p>
-              <p className="font-bold">
-                {townSquare.basilLeaves(customer.rewardCoins)}
-              </p>
-            </div>
-          </div>
-        ) : (
-          <blockquote className="relative flex grow items-center rounded-panel border border-primary/20 bg-background-subtle px-content py-control">
-            <Quote
-              aria-hidden
-              className="absolute -top-2 -start-2 size-5 text-primary"
-            />
-            <p className="grow">{customer.summary}</p>
-          </blockquote>
+        <blockquote className="relative flex grow items-center rounded-panel border border-primary/20 bg-background-subtle px-content py-control">
+          <Quote
+            aria-hidden
+            className="absolute -top-2 -start-2 size-5 text-primary"
+          />
+          <p className="grow">{customer.summary}</p>
+        </blockquote>
+        {curriculum && (
+          <p className="text-caption text-muted">
+            {curriculum.reviewed
+              ? townSquare.curriculumSkills(curriculum.skills.join(", "))
+              : townSquare.curriculumUnreviewed}
+          </p>
         )}
         <div className="flex items-center justify-between gap-control">
           <p className="inline-flex min-w-0 items-center gap-1 text-caption font-semibold">

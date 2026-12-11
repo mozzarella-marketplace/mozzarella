@@ -1,22 +1,18 @@
 import { z } from "zod";
 import { defaultLocale } from "../consts/locales";
-import customerData from "./customers.json";
+import { customers as customerData } from "./customers";
 import { customerProblemBriefSchema } from "../lib/customer-problem";
 import { heProductTips } from "./product-tips";
 import { seedProductTips } from "./seed-product-tips";
 import { prisma } from "./prisma";
 import { seedCustomerTagSlugs, seedTags } from "./customer-tags";
 import {
-  CustomerCategory,
-  DifficultyLevel,
-} from "../lib/generated/prisma/enums";
+  curriculumSkills,
+  curriculumTopics,
+  customerSkills,
+} from "./curriculum";
+import { CustomerCategory } from "../lib/generated/prisma/enums";
 import { logger } from "../lib/logging/logger";
-
-const rewardByDifficulty = {
-  beginner: 80,
-  intermediate: 130,
-  advanced: 180,
-} as const;
 
 const requiredText = z.string().trim().min(1);
 const customerSchema = z
@@ -30,7 +26,6 @@ const customerSchema = z
     avatar: requiredText,
     category: z.enum(CustomerCategory),
     domain: requiredText,
-    difficulty: z.enum(DifficultyLevel),
     rewardCoins: z.number().int().positive(),
     topic: requiredText,
     summary: requiredText,
@@ -43,32 +38,43 @@ const customerSchema = z
     ),
   })
 
-  .refine(
-    (customer) =>
-      customer.rewardCoins === rewardByDifficulty[customer.difficulty],
-    { message: "Customer reward must match its difficulty" },
-  );
+  .refine((customer) => Number.isInteger(Math.log2(customer.rewardCoins)), {
+    message: "Customer reward must be a power of two",
+  });
 
 const customerCatalogSchema = z
 
   .array(customerSchema)
 
-  .length(20)
-
-  .refine((customers) => new Set(customers.map(({ id }) => id)).size === 20, {
-    message: "Customer IDs must be distinct",
-  })
+  .min(1)
 
   .refine(
     (customers) =>
-      new Set(customers.map(({ businessName }) => businessName)).size === 20,
+      new Set(customers.map(({ id }) => id)).size === customers.length,
+    {
+      message: "Customer IDs must be distinct",
+    },
+  )
+
+  .refine(
+    (customers) =>
+      new Set(customers.map(({ businessName }) => businessName)).size ===
+      customers.length,
     { message: "Customer businesses must be distinct" },
   )
 
   .refine(
     (customers) =>
-      new Set(customers.map(({ personality }) => personality)).size === 20 &&
-      new Set(customers.map(({ speakingStyle }) => speakingStyle)).size === 20,
+      new Set(customers.map(({ avatar }) => avatar)).size === customers.length,
+    { message: "Customer avatars must be distinct" },
+  )
+
+  .refine(
+    (customers) =>
+      new Set(customers.map(({ personality }) => personality)).size ===
+        customers.length &&
+      new Set(customers.map(({ speakingStyle }) => speakingStyle)).size ===
+        customers.length,
     { message: "Customer voices must be distinct" },
   );
 
@@ -81,6 +87,15 @@ const legacyCustomerIds = Array.from(
 
 const seedCustomers = async () => {
   const customers = customerCatalogSchema.parse(customerData);
+  const ids = new Set(customers.map(({ id }) => id));
+  if (
+    Object.keys(customerSkills).length !== ids.size ||
+    Object.keys(customerSkills).some((id) => !ids.has(id))
+  ) {
+    throw new Error(
+      "Every seeded customer must have a curriculum classification",
+    );
+  }
 
   await prisma.$transaction(async (transaction) => {
     await transaction.customer.updateMany({
@@ -120,10 +135,40 @@ const seedCustomers = async () => {
         });
       }
     }
+
+    for (const [position, topic] of curriculumTopics.entries()) {
+      await transaction.curriculumTopic.upsert({
+        where: { id: topic.id },
+        create: { ...topic, position },
+        update: { label: topic.label, position },
+      });
+    }
+    for (const [position, skill] of curriculumSkills.entries()) {
+      await transaction.curriculumSkill.upsert({
+        where: { id: skill.id },
+        create: { ...skill, position },
+        update: { label: skill.label, topicId: skill.topicId, position },
+      });
+    }
+    for (const [customerId, skills] of Object.entries(customerSkills)) {
+      if (skills.length === 0 || new Set(skills).size !== skills.length) {
+        throw new Error(
+          "Customer curriculum skills must be nonempty and distinct",
+        );
+      }
+      await transaction.customerSkill.deleteMany({ where: { customerId } });
+      await transaction.customerSkill.createMany({
+        data: skills.map((skillId) => ({ customerId, skillId })),
+      });
+      await transaction.customer.update({
+        where: { id: customerId },
+        data: { curriculumReviewed: true },
+      });
+    }
   });
 
   logger.info(
-    "Seeded 20 active customer scenarios; legacy examples preserved as inactive",
+    "Seeded customer scenarios and curriculum; legacy examples preserved as inactive",
   );
 };
 

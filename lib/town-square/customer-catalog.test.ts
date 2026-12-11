@@ -1,16 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import customers from "../../prisma/customers.json";
+import { readFileSync } from "node:fs";
+import { customers } from "../../prisma/customers";
 import { customerProblemBriefSchema } from "@/lib/customer-problem";
 import { seedCustomerTagSlugs, seedTags } from "../../prisma/customer-tags";
+import {
+  curriculumSkills,
+  curriculumTopics,
+  customerSkills,
+} from "../../prisma/curriculum";
+import { seedSql } from "../../prisma/generate-seed-sql";
 
-test("catalog contains 20 distinct, active customers with complete problem briefs", () => {
-  assert.equal(customers.length, 20);
-
-  for (const field of ["id", "name", "businessName"] as const) {
+test("catalog contains distinct, active customers with complete problem briefs", () => {
+  for (const field of ["id", "name", "businessName", "avatar"] as const) {
     assert.equal(
       new Set(customers.map((customer) => customer[field])).size,
-      20,
+      customers.length,
     );
   }
 
@@ -25,7 +30,7 @@ test("every customer has a distinct personality and speaking style beyond their 
   for (const field of ["personality", "speakingStyle"] as const) {
     assert.equal(
       new Set(customers.map((customer) => customer[field].trim())).size,
-      20,
+      customers.length,
       `Customer ${field} values must be distinct`,
     );
   }
@@ -54,21 +59,38 @@ test("every catalog customer has tags, and every seeded tag is used", () => {
   );
 });
 
-test("rewards consistently reflect difficulty across the catalog", () => {
-  const rewards: Record<string, number> = {
-    beginner: 80,
-    intermediate: 130,
-    advanced: 180,
-  };
-
-  assert.deepEqual(
-    new Set(customers.map(({ difficulty }) => difficulty)),
-    new Set(Object.keys(rewards)),
-  );
-
+test("customer rewards provide a range of powers of two", () => {
+  assert.ok(new Set(customers.map(({ rewardCoins }) => rewardCoins)).size >= 4);
   for (const customer of customers) {
-    assert.equal(customer.rewardCoins, rewards[customer.difficulty]);
+    assert.ok(
+      customer.rewardCoins > 0 &&
+        Number.isInteger(Math.log2(customer.rewardCoins)),
+    );
   }
+});
+
+test("every customer has distinct known skills in a topic", () => {
+  assert.deepEqual(
+    new Set(Object.keys(customerSkills)),
+    new Set(customers.map(({ id }) => id)),
+  );
+  const topicIds = new Set(curriculumTopics.map(({ id }) => id));
+  const skillIds = new Set(curriculumSkills.map(({ id }) => id));
+  assert.equal(skillIds.size, curriculumSkills.length);
+  for (const skill of curriculumSkills) assert.ok(topicIds.has(skill.topicId));
+  for (const skills of Object.values(customerSkills)) {
+    assert.ok(skills.length);
+    assert.equal(new Set(skills).size, skills.length);
+    for (const skill of skills) assert.ok(skillIds.has(skill));
+  }
+  assert.deepEqual(new Set(Object.values(customerSkills).flat()), skillIds);
+});
+
+test("standalone SQL matches the current migration and seed", () => {
+  assert.equal(
+    readFileSync(new URL("../../prisma/seed.sql", import.meta.url), "utf8"),
+    seedSql,
+  );
 });
 
 test("student scenario text does not name programming techniques", () => {

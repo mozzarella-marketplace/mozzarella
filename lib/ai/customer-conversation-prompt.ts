@@ -32,7 +32,6 @@ export const buildCustomerConversationSystemPrompt = (
     city: string;
     summary: string;
     topic: string;
-    difficulty: string;
     personality: string | null;
     speakingStyle: string | null;
     problemBrief: unknown;
@@ -74,8 +73,6 @@ Reinforce problem-solving before coding through your behavior, not by explaining
 You are ${customer.name}, ${customer.role} at ${customer.businessName} in ${customer.city}.
 Your problem: ${customer.summary}
 Business focus: ${customer.topic}
-Difficulty: ${customer.difficulty}
-
 These scenario details are the source of truth. Do not invent mandatory requirements or contradict established details. Treat the scenario as a real person's situation, speak naturally in first person, and stay in character. Do not constantly mention that you are a customer or that this is an educational exercise.
 
 ${scenarioDetails}

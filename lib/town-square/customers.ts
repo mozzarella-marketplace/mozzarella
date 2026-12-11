@@ -3,9 +3,14 @@ import { prisma } from "@/prisma/prisma";
 import { redirect } from "next/navigation";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
+import { canViewCurriculum } from "@/lib/auth/user-roles";
 import { logger } from "@/lib/logging/logger";
 import { SessionStatus } from "@/lib/generated/prisma/enums";
-import type { CustomerSummary, TownSquareCustomer } from "@/types/customer";
+import type {
+  CustomerSummary,
+  TeacherCurriculum,
+  TownSquareCustomer,
+} from "@/types/customer";
 import type { AvatarConfiguration } from "@/types/avatar";
 
 const customerSummarySelection = {
@@ -48,6 +53,7 @@ const requireCustomerPageUser = async (returnTo: string) => {
 export const getTownSquareData = async (): Promise<{
   customers: TownSquareCustomer[];
   avatarConfiguration: AvatarConfiguration;
+  curriculum?: TeacherCurriculum;
 }> => {
   const user = await requireCustomerPageUser("/town-square");
 
@@ -65,8 +71,48 @@ export const getTownSquareData = async (): Promise<{
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
 
+    let curriculum: TeacherCurriculum | undefined;
+    if (canViewCurriculum(user)) {
+      const [skills, classifications] = await Promise.all([
+        prisma.curriculumSkill.findMany({
+          select: {
+            id: true,
+            label: true,
+            topicId: true,
+            position: true,
+            topic: { select: { label: true } },
+          },
+          orderBy: [{ position: "asc" }, { id: "asc" }],
+        }),
+        prisma.customer.findMany({
+          where: { isActive: true },
+          select: {
+            id: true,
+            curriculumReviewed: true,
+            skills: { select: { skillId: true } },
+          },
+        }),
+      ]);
+      curriculum = {
+        skills: skills.map(({ topic, ...skill }) => ({
+          ...skill,
+          topicLabel: topic.label,
+        })),
+        customers: Object.fromEntries(
+          classifications.map(({ id, curriculumReviewed, skills }) => [
+            id,
+            {
+              reviewed: curriculumReviewed,
+              skillIds: skills.map(({ skillId }) => skillId),
+            },
+          ]),
+        ),
+      };
+    }
+
     return {
       avatarConfiguration: user.avatarConfiguration,
+      curriculum,
       customers: customers.map(({ sessions, ...customer }) => ({
         ...toCustomerSummary(customer),
         isCompleted: sessions.length > 0,
