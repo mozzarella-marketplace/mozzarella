@@ -83,7 +83,7 @@ const ShopTile: FC<{
     return (
       <div className="flex w-full flex-col gap-2 rounded-tile border border-border bg-background p-2 shadow-panel focus-within:border-primary">
         <span className="flex w-full flex-1 flex-col gap-2 rounded-control bg-neutral-soft p-2">
-          <span className="block w-full opacity-50 grayscale">{artwork}</span>
+          <span className="block w-full grayscale">{artwork}</span>
           <span className="mt-auto text-center text-label font-semibold break-words text-foreground">
             {label}
           </span>
