@@ -144,8 +144,8 @@ export const TownSquare: FC<{
           </div>
         }
         search={
-          <div className="flex gap-control">
-            <div className="relative min-w-0 flex-1">
+          <div className="flex flex-wrap gap-control content:w-72">
+            <div className="relative min-w-[min(14rem,100%)] flex-1">
               <label htmlFor="customer-search" className="sr-only">
                 {townSquare.searchLabel}
               </label>
