@@ -194,6 +194,53 @@ body {
   }
 }
 
+@property --shop-highlight-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.shop-highlight-border {
+  padding: 3px;
+  background: conic-gradient(
+    from var(--shop-highlight-angle),
+    #f43f5e,
+    #f97316,
+    #eab308,
+    #22c55e,
+    #3b82f6,
+    #a855f7,
+    #f43f5e
+  );
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-highlight-border {
+    animation:
+      shop-highlight-colors 4s linear infinite,
+      shop-highlight-fade 4s ease-in-out both;
+  }
+}
+
+@keyframes shop-highlight-colors {
+  to {
+    --shop-highlight-angle: 360deg;
+  }
+}
+
+@keyframes shop-highlight-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+}
+
 .completion-confetti {
   position: fixed;
   inset: 0;

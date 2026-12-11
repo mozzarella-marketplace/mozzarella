@@ -26,7 +26,6 @@ import {
 export type CurrentUser = {
   id: string;
   schoolCode: string;
-  personalCode: string;
   role: UserRole;
   coins: number;
   ownedShopItems: string[];
@@ -80,7 +79,6 @@ const findUserByAccessToken = async (
       select: {
         id: true,
         schoolCode: true,
-        personalCode: true,
         role: true,
         coins: true,
         ownedShopItems: true,

@@ -1,6 +1,7 @@
 import { isSameOriginRequest } from "@/lib/auth/csrf";
 import { AuthError, requireAuth } from "@/lib/auth/current-user";
 import { createAppearanceUpdateHandler } from "@/lib/appearance/update-handler";
+import { requiresDarkModePurchase } from "@/lib/appearance/appearance";
 import { logger } from "@/lib/logging/logger";
 import { prisma } from "@/prisma/prisma";
 
@@ -13,7 +14,9 @@ export const PATCH = createAppearanceUpdateHandler({
     const result = await prisma.user.updateMany({
       where: {
         id: userId,
-        ...(appearance === "dark" ? { ownedShopItems: { has: "dark" } } : {}),
+        ...(requiresDarkModePurchase(appearance)
+          ? { ownedShopItems: { has: "dark" } }
+          : {}),
       },
       data: { appearance },
     });

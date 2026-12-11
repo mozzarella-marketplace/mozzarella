@@ -1,12 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState, type FC, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FC,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Leaf, Store } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { Button } from "@/components/ui/button";
-import { shopPrices, type ShopItem } from "@/consts/shop";
+import {
+  accessoryGroupKeys,
+  shopCategories,
+  shopPrices,
+  type ShopItem,
+} from "@/consts/shop";
 import { PixelAvatar, PixelAvatarArtwork } from "@/components/pixel-avatar";
+import { NightSauce } from "@/components/night-sauce";
 import { useStudentAppearance } from "@/components/student-appearance";
 import { toggleAvatarAccessory } from "@/lib/avatar/accessories";
 import { composeAvatarAccessory } from "@/lib/avatar/compose";
@@ -14,12 +27,10 @@ import { avatarOptions } from "@/lib/avatar/options";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import { createUserStoryAutosave } from "@/lib/user-story/autosave";
+import { getAccessoryGroup, getShopCategory } from "@/lib/shop/category";
 import type { AvatarConfiguration } from "@/types/avatar";
 
-type ShopCategory = keyof typeof avatarOptions | "sauces";
 type Accessory = (typeof avatarOptions.accessories)[number];
-const accessoryGroupKeys = ["eyewear", "ears", "facialHair"] as const;
-type AccessoryGroup = (typeof accessoryGroupKeys)[number];
 
 const purchaseButtonClassName =
   "bg-success-foreground text-background hover:!bg-success-foreground/90 hover:!text-background";
@@ -28,13 +39,6 @@ const purchaseButtonClassName =
 const catalogGridClassName =
   "grid grid-cols-2 gap-content pb-px min-[36rem]:grid-cols-3 min-[64rem]:grid-cols-4";
 
-const categoryKeys: ShopCategory[] = [
-  "body",
-  "eyes",
-  "mouth",
-  "accessories",
-  "sauces",
-];
 const bodyOrder: Record<AvatarConfiguration["body"], number> = {
   mozzarella: 0,
   tomato: 1,
@@ -51,34 +55,6 @@ const accessoryGroups = {
   keyof ReturnType<typeof getMessages>["factoryShop"]["accessoryGroups"]
 >;
 
-const NightSauce: FC<{ className: string }> = ({ className }) => (
-  <svg
-    viewBox="0 0 32 32"
-    shapeRendering="crispEdges"
-    className={className}
-    aria-hidden="true"
-    focusable="false"
-  >
-    <rect x="10" y="2" width="12" height="5" fill="#625574" />
-    <rect x="11" y="3" width="10" height="2" fill="#efc76c" />
-    <rect x="12" y="7" width="8" height="3" fill="#9da2d2" />
-    <rect x="9" y="9" width="14" height="2" fill="#9da2d2" />
-    <rect x="7" y="11" width="18" height="16" fill="#9da2d2" />
-    <rect x="9" y="27" width="14" height="2" fill="#9da2d2" />
-    <rect x="10" y="11" width="12" height="2" fill="#34315f" />
-    <rect x="9" y="13" width="14" height="13" fill="#34315f" />
-    <rect x="10" y="26" width="12" height="1" fill="#252342" />
-    <rect x="10" y="14" width="1" height="8" fill="#7d83bc" />
-    <rect x="14" y="15" width="3" height="1" fill="#fff1cc" />
-    <rect x="13" y="16" width="2" height="4" fill="#fff1cc" />
-    <rect x="14" y="20" width="4" height="1" fill="#fff1cc" />
-    <rect x="17" y="19" width="2" height="1" fill="#fff1cc" />
-    <rect x="19" y="14" width="1" height="1" fill="#efc76c" />
-    <rect x="20" y="17" width="1" height="1" fill="#efc76c" />
-    <rect x="12" y="23" width="1" height="1" fill="#efc76c" />
-  </svg>
-);
-
 const ShopTile: FC<{
   label: string;
   artwork: ReactNode;
@@ -91,7 +67,17 @@ const ShopTile: FC<{
     onPurchase: (trigger: HTMLButtonElement) => void;
   };
   disabled: boolean;
-}> = ({ label, artwork, isEquipped, ariaLabel, onSelect, sale, disabled }) => {
+  purchaseTargetRef?: RefObject<HTMLButtonElement | null>;
+}> = ({
+  label,
+  artwork,
+  isEquipped,
+  ariaLabel,
+  onSelect,
+  sale,
+  disabled,
+  purchaseTargetRef,
+}) => {
   const messages = getMessages();
   if (sale && !sale.isOwned) {
     return (
@@ -103,6 +89,7 @@ const ShopTile: FC<{
           </span>
         </span>
         <Button
+          ref={purchaseTargetRef}
           type="button"
           variant="ghost"
           className={`w-full !gap-1 !px-2 ${purchaseButtonClassName}`}
@@ -146,14 +133,17 @@ export const FactoryShop: FC<{
   initialOwnedItems: string[];
 }> = ({ initialConfiguration, balance, initialOwnedItems }) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const category = getShopCategory(searchParams.get("category"));
+  const accessoryGroup = getAccessoryGroup(searchParams.get("subcategory"));
+  const highlightDark =
+    category === "sauces" && searchParams.get("highlight") === "dark";
   const messages = getMessages();
-  const { appearance, toggleAppearance } = useStudentAppearance();
+  const { appearance, resolvedAppearance, toggleAppearance } =
+    useStudentAppearance();
   const [configuration, setConfiguration] = useState(initialConfiguration);
   const configurationRef = useRef(initialConfiguration);
   const initialConfigurationJson = useRef(JSON.stringify(initialConfiguration));
-  const [category, setCategory] = useState<ShopCategory>("body");
-  const [accessoryGroup, setAccessoryGroup] =
-    useState<AccessoryGroup>("eyewear");
   const [hasSaveError, setHasSaveError] = useState(false);
   const [saveError, setSaveError] = useState<string>(
     messages.factoryShop.status.error,
@@ -172,9 +162,49 @@ export const FactoryShop: FC<{
     purchase !== null && currentBalance < shopPrices[purchase.item];
   const purchaseTriggerRef = useRef<HTMLButtonElement | null>(null);
   const catalogRef = useRef<HTMLElement | null>(null);
+  const darkPurchaseRef = useRef<HTMLButtonElement | null>(null);
   const saveController = useRef<ReturnType<
     typeof createUserStoryAutosave
   > | null>(null);
+
+  useEffect(() => {
+    if (
+      searchParams.get("category") === category &&
+      (category !== "accessories" ||
+        searchParams.get("subcategory") === accessoryGroup)
+    )
+      return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("category", category);
+    if (category === "accessories") {
+      url.searchParams.set("subcategory", accessoryGroup);
+    }
+    window.history.replaceState(null, "", url);
+  }, [category, accessoryGroup, searchParams]);
+
+  useEffect(() => {
+    if (!highlightDark) return;
+    catalogRef.current?.focus({ preventScroll: true });
+    darkPurchaseRef.current?.scrollIntoView({
+      block: "center",
+      inline: "nearest",
+    });
+    const timer = setTimeout(() => {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("highlight") === "dark") {
+        url.searchParams.delete("highlight");
+        window.history.replaceState(null, "", url);
+      }
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [highlightDark]);
+
+  const selectCategory = (key: "category" | "subcategory", value: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set(key, value);
+    url.searchParams.delete("highlight");
+    window.history.replaceState(null, "", url);
+  };
 
   useEffect(() => {
     setCurrentBalance(balance);
@@ -438,7 +468,7 @@ export const FactoryShop: FC<{
               className="block h-auto w-full"
               label={avatarLabel}
             />
-            {appearance === "dark" && (
+            {resolvedAppearance === "dark" && (
               <>
                 <span className="sr-only">
                   {messages.factoryShop.activeSauce(
@@ -469,13 +499,21 @@ export const FactoryShop: FC<{
           aria-label={messages.factoryShop.catalogHeading}
           className="flex min-w-0 flex-col gap-content focus:outline-none content:min-h-0"
         >
+          <span role="status" className="sr-only">
+            {highlightDark && !ownedItems.includes("dark")
+              ? messages.factoryShop.buyItem(
+                  messages.factoryShop.darkMode,
+                  shopPrices.dark,
+                )
+              : ""}
+          </span>
           <div className="sticky top-0 z-10 flex shrink-0 flex-col gap-2 bg-background-subtle">
             <div
               role="group"
               aria-label={messages.factoryShop.categoryLabel}
               className="flex w-full flex-nowrap gap-2 overflow-x-auto rounded-control bg-neutral-soft p-1"
             >
-              {categoryKeys.map((categoryKey) => (
+              {shopCategories.map((categoryKey) => (
                 <Button
                   key={categoryKey}
                   type="button"
@@ -484,7 +522,7 @@ export const FactoryShop: FC<{
                     category === categoryKey ? undefined : "hover:bg-background"
                   }
                   aria-pressed={category === categoryKey}
-                  onClick={() => setCategory(categoryKey)}
+                  onClick={() => selectCategory("category", categoryKey)}
                 >
                   {messages.factoryShop.categories[categoryKey]}
                 </Button>
@@ -505,7 +543,7 @@ export const FactoryShop: FC<{
                       accessoryGroup === group ? "" : "hover:bg-background"
                     }`}
                     aria-pressed={accessoryGroup === group}
-                    onClick={() => setAccessoryGroup(group)}
+                    onClick={() => selectCategory("subcategory", group)}
                   >
                     {messages.factoryShop.accessoryGroups[group]}
                   </Button>
@@ -517,7 +555,9 @@ export const FactoryShop: FC<{
             role="region"
             aria-label={messages.factoryShop.catalogHeading}
             tabIndex={0}
-            className="flex flex-col gap-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary content:min-h-0 content:overflow-y-auto content:overscroll-contain"
+            className={`flex flex-col gap-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary content:min-h-0 content:overflow-y-auto content:overscroll-contain ${
+              category === "sauces" ? "p-1" : ""
+            }`}
           >
             {category === "sauces" && (
               <div className={catalogGridClassName}>
@@ -539,29 +579,38 @@ export const FactoryShop: FC<{
                     {messages.factoryShop.none}
                   </span>
                 </Button>
-                <ShopTile
-                  label={messages.factoryShop.darkMode}
-                  ariaLabel={messages.factoryShop.darkMode}
-                  isEquipped={appearance === "dark"}
-                  disabled={purchasePending}
-                  onSelect={() => toggleAppearance("dark")}
-                  sale={{
-                    item: "dark",
-                    isOwned: ownedItems.includes("dark"),
-                    onPurchase: (trigger) =>
-                      openPurchase(
-                        "dark",
-                        messages.factoryShop.darkMode,
-                        () => toggleAppearance("dark"),
-                        trigger,
-                      ),
-                  }}
-                  artwork={
-                    <span className="flex aspect-2/1 w-full items-center justify-center">
-                      <NightSauce className="block size-auto h-full max-w-full" />
-                    </span>
-                  }
-                />
+                <div className="relative flex min-w-0">
+                  {highlightDark && !ownedItems.includes("dark") && (
+                    <div
+                      aria-hidden="true"
+                      className="shop-highlight-border pointer-events-none absolute -inset-1 z-10 rounded-panel"
+                    />
+                  )}
+                  <ShopTile
+                    label={messages.factoryShop.darkMode}
+                    ariaLabel={messages.factoryShop.darkMode}
+                    isEquipped={appearance === "dark"}
+                    disabled={purchasePending}
+                    purchaseTargetRef={darkPurchaseRef}
+                    onSelect={() => toggleAppearance("dark")}
+                    sale={{
+                      item: "dark",
+                      isOwned: ownedItems.includes("dark"),
+                      onPurchase: (trigger) =>
+                        openPurchase(
+                          "dark",
+                          messages.factoryShop.darkMode,
+                          () => toggleAppearance("dark"),
+                          trigger,
+                        ),
+                    }}
+                    artwork={
+                      <span className="flex aspect-2/1 w-full items-center justify-center">
+                        <NightSauce className="block size-auto h-full max-w-full" />
+                      </span>
+                    }
+                  />
+                </div>
               </div>
             )}
             {catalogGroups.map((group) => (

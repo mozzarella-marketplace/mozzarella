@@ -142,6 +142,7 @@ export const heMessages = {
     profile: {
       label: "הפרופיל שלי",
       avatarHeading: "הפרופיל שלי",
+      buyDarkMode: "רכישת מצב כהה",
     },
     logout: {
       submit: "התנתקות",

@@ -1,25 +1,50 @@
 "use client";
 
-import { IdCard, School } from "lucide-react";
-import { Popover } from "radix-ui";
-import type { FC } from "react";
+import { Popover, Switch } from "radix-ui";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FC } from "react";
 import { defaultLocale } from "@/consts/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { Button } from "./ui/button";
 import { Tooltip } from "./ui/tooltip";
 import { StudentAvatar } from "./student-avatar";
+import { NightSauce } from "./night-sauce";
 import type { AvatarConfiguration } from "@/types/avatar";
 import { LogoutButton } from "./logout-button";
+import { useStudentAppearance } from "./student-appearance";
+
+const switchClassName =
+  "inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-pill bg-muted p-0.5 transition-colors duration-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=checked]:bg-primary motion-reduce:transition-none";
+const switchThumbClassName =
+  "block size-5 rounded-pill bg-background shadow-panel transition-transform duration-standard rtl:data-[state=checked]:-translate-x-5 ltr:data-[state=checked]:translate-x-5 motion-reduce:transition-none";
 
 export const StudentProfileMenu: FC<{
-  personalCode: string;
-  schoolCode: string;
   avatarConfiguration: AvatarConfiguration;
-}> = ({ personalCode, schoolCode, avatarConfiguration }) => {
-  const { auth, login } = getMessages();
+  hasDarkMode: boolean;
+}> = ({ avatarConfiguration, hasDarkMode }) => {
+  const { auth, factoryShop } = getMessages();
+  const { resolvedAppearance, selectAppearance } = useStudentAppearance();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [attemptingPurchase, setAttemptingPurchase] = useState(false);
+  const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shopUrl = "/factory-shop?category=sauces&highlight=dark";
+
+  useEffect(() => {
+    if (!open) {
+      setAttemptingPurchase(false);
+    }
+    return () => {
+      if (navigationTimer.current) {
+        clearTimeout(navigationTimer.current);
+        navigationTimer.current = null;
+      }
+    };
+  }, [open]);
 
   return (
-    <Popover.Root>
+    <Popover.Root open={open} onOpenChange={setOpen}>
       <Tooltip content={auth.profile.label}>
         <Popover.Trigger asChild>
           <Button
@@ -47,31 +72,87 @@ export const StudentProfileMenu: FC<{
             <h2 className="mb-2 text-center text-label font-medium">
               {auth.profile.avatarHeading}
             </h2>
-            <StudentAvatar
-              configuration={avatarConfiguration}
-              size={96}
-              className="mx-auto mb-control block"
-            />
-            <dl className="flex flex-col gap-1 text-label">
-              <div className="flex items-center justify-between gap-control">
-                <dt className="flex items-center gap-2 text-muted">
-                  <School aria-hidden="true" className="size-4 shrink-0" />
-                  {login.form.schoolCode}
-                </dt>
-                <dd>
-                  <bdi className="font-medium">{schoolCode}</bdi>
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-control">
-                <dt className="flex items-center gap-2 text-muted">
-                  <IdCard aria-hidden="true" className="size-4 shrink-0" />
-                  {login.form.personalCode}
-                </dt>
-                <dd>
-                  <bdi className="font-medium">{personalCode}</bdi>
-                </dd>
-              </div>
-            </dl>
+            <div className="relative mx-auto w-fit">
+              <StudentAvatar
+                configuration={avatarConfiguration}
+                size={96}
+                className="block"
+              />
+              {resolvedAppearance === "dark" && (
+                <>
+                  <span className="sr-only">
+                    {factoryShop.activeSauce(factoryShop.darkMode)}
+                  </span>
+                  <NightSauce className="absolute -end-3 bottom-1 size-8" />
+                </>
+              )}
+            </div>
+          </div>
+          <div className="border-b border-border px-content py-control">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-label text-muted">
+                <NightSauce className="size-6" />
+                {factoryShop.darkMode}
+              </span>
+              {hasDarkMode ? (
+                <Switch.Root
+                  aria-label={factoryShop.darkMode}
+                  checked={resolvedAppearance === "dark"}
+                  onCheckedChange={(checked) =>
+                    selectAppearance(checked ? "dark" : "default")
+                  }
+                  className={switchClassName}
+                >
+                  <Switch.Thumb className={switchThumbClassName} />
+                </Switch.Root>
+              ) : (
+                <Tooltip content={auth.profile.buyDarkMode}>
+                  <Link
+                    href={shopUrl}
+                    onClick={(event) => {
+                      if (
+                        event.button !== 0 ||
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      )
+                        return;
+                      event.preventDefault();
+                      if (navigationTimer.current) return;
+                      const navigate = () => {
+                        setOpen(false);
+                        router.push(shopUrl);
+                      };
+                      if (
+                        window.matchMedia("(prefers-reduced-motion: reduce)")
+                          .matches
+                      ) {
+                        navigate();
+                      } else {
+                        setAttemptingPurchase(true);
+                        navigationTimer.current = setTimeout(() => {
+                          setAttemptingPurchase(false);
+                          navigationTimer.current = setTimeout(() => {
+                            navigationTimer.current = null;
+                            navigate();
+                          }, 180);
+                        }, 180);
+                      }
+                    }}
+                    aria-label={auth.profile.buyDarkMode}
+                    data-attempting={attemptingPurchase ? "true" : undefined}
+                    className={`${switchClassName} data-[attempting=true]:bg-primary`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      data-attempting={attemptingPurchase ? "true" : undefined}
+                      className={`${switchThumbClassName} rtl:data-[attempting=true]:-translate-x-3 ltr:data-[attempting=true]:translate-x-3`}
+                    />
+                  </Link>
+                </Tooltip>
+              )}
+            </div>
           </div>
           <LogoutButton
             variant="ghost"

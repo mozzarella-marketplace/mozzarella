@@ -25,8 +25,7 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
     <StudentAppearanceProvider initialAppearance={user.appearance}>
       <SiteHeader
         balance={user.coins}
-        personalCode={user.personalCode}
-        schoolCode={user.schoolCode}
+        hasDarkMode={user.ownedShopItems.includes("dark")}
         avatarConfiguration={user.avatarConfiguration}
         role={user.role}
       />

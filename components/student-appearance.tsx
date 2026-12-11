@@ -13,11 +13,16 @@ import { useRouter } from "next/navigation";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import { createUserStoryAutosave } from "@/lib/user-story/autosave";
-import type { Appearance } from "@/lib/appearance/appearance";
+import {
+  resolveAppearance,
+  type Appearance,
+} from "@/lib/appearance/appearance";
 import { Button } from "./ui/button";
 
 const StudentAppearanceContext = createContext<{
   appearance: Appearance;
+  resolvedAppearance: "default" | "dark";
+  selectAppearance: (appearance: Appearance) => void;
   toggleAppearance: (appearance: Appearance) => void;
 } | null>(null);
 
@@ -34,6 +39,9 @@ export const StudentAppearanceProvider: FC<{
   const router = useRouter();
   const messages = getMessages().factoryShop;
   const [appearance, setAppearance] = useState(initialAppearance);
+  const [resolvedAppearance, setResolvedAppearance] = useState<
+    "default" | "dark"
+  >(resolveAppearance(initialAppearance, false));
   const appearanceRef = useRef(initialAppearance);
   const initialAppearanceRef = useRef(initialAppearance);
   const [hasError, setHasError] = useState(false);
@@ -43,7 +51,15 @@ export const StudentAppearanceProvider: FC<{
   > | null>(null);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = appearance;
+    const preference = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyAppearance = () => {
+      const resolved = resolveAppearance(appearance, preference.matches);
+      setResolvedAppearance(resolved);
+      document.documentElement.dataset.theme = resolved;
+    };
+    applyAppearance();
+    preference.addEventListener("change", applyAppearance);
+    return () => preference.removeEventListener("change", applyAppearance);
   }, [appearance]);
 
   useEffect(
@@ -82,17 +98,30 @@ export const StudentAppearanceProvider: FC<{
     };
   }, [router, messages.appearanceError]);
 
-  const toggleAppearance = (selection: Appearance) => {
-    const next = appearanceRef.current === selection ? "default" : selection;
+  const selectAppearance = (next: Appearance) => {
+    if (appearanceRef.current === next) return;
     appearanceRef.current = next;
     setAppearance(next);
     saveController.current?.update(next);
   };
 
+  const toggleAppearance = (selection: Appearance) => {
+    selectAppearance(
+      appearanceRef.current === selection ? "default" : selection,
+    );
+  };
+
   return (
-    <StudentAppearanceContext.Provider value={{ appearance, toggleAppearance }}>
+    <StudentAppearanceContext.Provider
+      value={{
+        appearance,
+        resolvedAppearance,
+        selectAppearance,
+        toggleAppearance,
+      }}
+    >
       <div
-        data-theme={appearance}
+        data-theme={resolvedAppearance}
         className="flex min-h-dvh w-full flex-col bg-background-subtle text-foreground content:h-dvh"
       >
         {hasError && (

@@ -12,11 +12,10 @@ import type { UserRole } from "@/lib/generated/prisma/enums";
 
 export const SiteHeader: FC<{
   balance: number;
-  personalCode: string;
-  schoolCode: string;
+  hasDarkMode: boolean;
   avatarConfiguration: AvatarConfiguration;
   role: UserRole;
-}> = ({ balance, personalCode, schoolCode, avatarConfiguration, role }) => {
+}> = ({ balance, hasDarkMode, avatarConfiguration, role }) => {
   const { navigation, townSquare } = getMessages();
   const pathname = usePathname();
   const isActivePath = (path: string) =>
@@ -96,9 +95,8 @@ export const SiteHeader: FC<{
             </span>
           </span>
           <StudentProfileMenu
-            personalCode={personalCode}
-            schoolCode={schoolCode}
             avatarConfiguration={avatarConfiguration}
+            hasDarkMode={hasDarkMode}
           />
         </div>
       </div>

@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createAppearanceUpdateHandler } from "./update-handler";
-import type { Appearance } from "./appearance";
+import {
+  requiresDarkModePurchase,
+  resolveAppearance,
+  type Appearance,
+} from "./appearance";
 
 const request = (body: unknown) =>
   new Request("https://mozzarella.test/api/student/appearance", {
@@ -25,7 +29,7 @@ test("appearance updates are validated and saved for the authenticated student",
     },
   });
 
-  for (const appearance of ["dark", "default"]) {
+  for (const appearance of ["dark", "default", "system"]) {
     const response = await handle(request({ appearance }));
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "no-store");
@@ -42,6 +46,7 @@ test("appearance updates are validated and saved for the authenticated student",
   assert.deepEqual(saved, [
     { id: "student-1", appearance: "dark" },
     { id: "student-1", appearance: "default" },
+    { id: "student-1", appearance: "system" },
   ]);
 });
 
@@ -81,15 +86,25 @@ test("appearance updates reject cross-origin requests and report failures safely
   assert.doesNotMatch(JSON.stringify(await response.json()), /credentials/);
 });
 
-test("rejects dark mode when it is not owned", async () => {
+test("rejects dark and system modes when dark mode is not owned", async () => {
   const handle = createAppearanceUpdateHandler({
     isSameOriginRequest: () => true,
     requireAuth: async () => ({ id: "student-1" }),
     getAuthFailureStatus: () => null,
-    saveAppearance: async () => false,
+    saveAppearance: async (_id, appearance) =>
+      !requiresDarkModePurchase(appearance),
     logError: () => {
       throw new Error("unexpected log");
     },
   });
   assert.equal((await handle(request({ appearance: "dark" }))).status, 403);
+  assert.equal((await handle(request({ appearance: "system" }))).status, 403);
+  assert.equal((await handle(request({ appearance: "default" }))).status, 200);
+});
+
+test("system appearance follows the system while explicit choices remain fixed", () => {
+  assert.equal(resolveAppearance("system", true), "dark");
+  assert.equal(resolveAppearance("system", false), "default");
+  assert.equal(resolveAppearance("default", true), "default");
+  assert.equal(resolveAppearance("dark", false), "dark");
 });
