@@ -1,48 +1,67 @@
 import type { FC } from "react";
 import { Check, CodeXml, Lightbulb, Pizza, Sparkles } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
-import styles from "./town-square-intro.module.css";
+import styles from "./town-square-intro-scenes.module.css";
+import conversationStyles from "./town-square-intro-conversation.module.css";
 
 export const IntroConversationScene: FC = () => {
   const { intro } = getMessages().townSquare;
 
   return (
     <div className={styles.chatStage} aria-hidden="true">
-      <div className={styles.customerAvatar} data-intro-art="customer-avatar">
-        <span className={styles.chatAvatar}>👩‍🍳</span>
+      <div
+        className={conversationStyles.customerAvatar}
+        data-intro-art="customer-avatar"
+      >
+        <span className={conversationStyles.chatAvatar}>👩‍🍳</span>
         <span>
           <strong>{intro.customerName}</strong>
-          <span className={styles.role}>{intro.customerRole}</span>
+          <span className={conversationStyles.role}>{intro.customerRole}</span>
         </span>
       </div>
-      <div className={styles.customerBubble} data-intro-art="customer">
+      <div
+        className={conversationStyles.customerBubble}
+        data-intro-art="customer"
+      >
         {intro.customerMessage}
       </div>
-      <div className={styles.typing} data-intro-art="typing">
+      <div className={conversationStyles.typing} data-intro-art="typing">
         <i />
         <i />
         <i />
       </div>
-      <div className={styles.developerBubble} data-intro-art="reply">
+      <div
+        className={conversationStyles.developerBubble}
+        data-intro-art="reply"
+      >
         {intro.developerMessage}
       </div>
-      <div className={styles.developerAvatar} data-intro-art="developer-avatar">
-        <span className={styles.chatAvatar}>
+      <div
+        className={conversationStyles.developerAvatar}
+        data-intro-art="developer-avatar"
+      >
+        <span className={conversationStyles.chatAvatar}>
           <CodeXml />
         </span>
         <span>
           <strong>{intro.developerName}</strong>
-          <span className={styles.role}>{intro.developerRole}</span>
+          <span className={conversationStyles.role}>{intro.developerRole}</span>
         </span>
       </div>
       <span
-        className={[styles.satellite, styles.pizzaSatellite].join(" ")}
+        className={[
+          conversationStyles.satellite,
+          conversationStyles.pizzaSatellite,
+        ].join(" ")}
         data-intro-art="pizza"
       >
         <Pizza />
       </span>
       <span
-        className={[styles.satellite, styles.codeSatellite].join(" ")}
+        className={[
+          conversationStyles.satellite,
+          conversationStyles.codeSatellite,
+        ].join(" ")}
         data-intro-art="code-icon"
       >
         <CodeXml />
