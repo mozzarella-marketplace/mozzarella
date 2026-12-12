@@ -240,7 +240,7 @@ export const heMessages = {
       `הפריט ״${name}״ עולה ${price} עלי בזיליקום.`,
     insufficientShortfall: (shortfall: number) =>
       `יש לאסוף ${shortfall} עלי בזיליקום נוספים למימוש הרכישה.`,
-    collectLeaves: "לאיסוף עוד עלים",
+    collectLeaves: "לאיסוף בזיליקום",
     purchaseFailed: "הרכישה נכשלה. אפשר לנסות שוב.",
     insufficientBalance: "אין מספיק עלי בזיליקום לרכישה.",
     avatarSummary: (
