@@ -3,7 +3,7 @@
 import { ArrowDownWideNarrow, Search } from "lucide-react";
 import { useMemo, useState, type FC } from "react";
 import { getMessages } from "@/lib/i18n/messages";
-import { StudentAvatar } from "@/components/student-avatar";
+import { StudentAvatar } from "@/components/avatar/student-avatar";
 import {
   Select,
   SelectContent,

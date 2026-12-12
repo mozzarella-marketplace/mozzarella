@@ -10,7 +10,8 @@ import { env } from "@/lib/config/env";
 import { getMessages } from "@/lib/i18n/messages";
 import { logger } from "@/lib/logging/logger";
 import { getManagedSchool } from "@/lib/schools/get-managed-school";
-import { SchoolManagement } from "../../school-management";
+import { SchoolManagement } from "@/components/school-management/school-management";
+import { routes } from "@/consts/routes";
 
 const SchoolPage: FC<{ params: Promise<{ schoolCode: string }> }> = async ({
   params,
@@ -21,7 +22,7 @@ const SchoolPage: FC<{ params: Promise<{ schoolCode: string }> }> = async ({
     schoolCode === PLATFORM_ADMIN_SCHOOL_CODE
   )
     notFound();
-  const returnTo = `/admin/schools/${schoolCode}`;
+  const returnTo = routes.school(schoolCode);
   const user = await getPageUser(returnTo);
   if (!user) redirect(getLoginUrl(returnTo));
   if (!isPlatformAdmin(user)) notFound();
@@ -41,7 +42,7 @@ const SchoolPage: FC<{ params: Promise<{ schoolCode: string }> }> = async ({
         <ol className="flex min-h-10 flex-wrap items-center gap-2 text-label">
           <li>
             <Link
-              href="/admin"
+              href={routes.admin}
               className="inline-flex min-h-10 items-center rounded-control px-2 py-1 font-medium text-muted hover:bg-neutral-soft hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {navigation.controlCar}

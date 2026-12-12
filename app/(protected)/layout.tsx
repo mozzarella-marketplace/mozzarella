@@ -1,9 +1,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { FC, ReactNode } from "react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { StudentAppearanceProvider } from "@/components/student-appearance";
+import { SiteHeader } from "./_components/site-header";
+import { SiteFooter } from "./_components/site-footer";
+import { StudentAppearanceProvider } from "./_components/student-appearance";
 import { getPageUser } from "@/lib/auth/current-user";
 import {
   getLoginUrl,

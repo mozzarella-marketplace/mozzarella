@@ -10,11 +10,8 @@ import type {
 import { FileCode2, Trash2 } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { Button } from "@/components/ui/button";
-import type { CodeVersionDraftFile } from "@/components/code-version-dialog";
-import {
-  fileTabClassName,
-  fileTabsClassName,
-} from "@/components/code-version-file-tabs";
+import type { CodeVersionDraftFile } from "./code-version-dialog";
+import { fileTabClassName, fileTabsClassName } from "./code-version-file-tabs";
 import { MAX_CODE_VERSION_LENGTH } from "@/consts/conversation";
 import { defaultLocale } from "@/consts/locales";
 import { getMessages } from "@/lib/i18n/messages";

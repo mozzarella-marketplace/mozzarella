@@ -1,6 +1,7 @@
 "use client";
 
 import { defaultLocale } from "@/consts/locales";
+import { apiRoutes } from "@/consts/routes";
 import { getMessages } from "@/lib/i18n/messages";
 import { getReturnTo } from "@/lib/auth/return-to";
 import { createLoginSchema, type LoginSchema } from "@/types/schemas";
@@ -11,11 +12,11 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import type { FC } from "react";
-import { Card } from "../ui/card";
+import { Card } from "@/components/ui/card";
 import { ArrowLeft, IdCard, Info, School } from "lucide-react";
-import { Form, FormLabel } from "../ui/form";
+import { Form, FormLabel } from "@/components/ui/form";
 import { LoginCodeField } from "./login-code-field";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 
 const loginMessages = getMessages(defaultLocale).login;
 const authMessages = getMessages(defaultLocale).auth.login;
@@ -60,7 +61,7 @@ export const LoginForm: FC<{ returnTo: string }> = ({ returnTo }) => {
     setServerError("");
 
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch(apiRoutes.auth.login, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",

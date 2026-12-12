@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FC } from "react";
+import { apiRoutes } from "@/consts/routes";
 import {
   ClipboardList,
   Cloud,
@@ -12,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip } from "@/components/ui/tooltip";
-import { UserStoryEditor } from "@/components/user-story-editor";
+import { UserStoryEditor } from "./user-story-editor";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import {
@@ -50,7 +51,7 @@ export const UserStoryWorkspace: FC<UserStoryWorkspaceProps> = ({
       onStatusChange: setStatus,
       save: async (content) => {
         setSaveError(null);
-        const response = await fetch(`/api/user-story/${customerId}`, {
+        const response = await fetch(apiRoutes.userStory(customerId), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ content }),

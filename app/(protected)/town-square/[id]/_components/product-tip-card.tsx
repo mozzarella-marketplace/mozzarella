@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FC } from "react";
+import { apiRoutes } from "@/consts/routes";
 import { Lightbulb, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getMessages } from "@/lib/i18n/messages";
@@ -18,7 +19,7 @@ type TipState =
 
 const requestProductTip = async (): Promise<TipState> => {
   try {
-    const response = await fetch("/api/product-tips/next", {
+    const response = await fetch(apiRoutes.productTips.next, {
       method: "POST",
       cache: "no-store",
     });

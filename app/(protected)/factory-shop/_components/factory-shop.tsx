@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type FC } from "react";
 import { useRouter } from "next/navigation";
 import { shopPrices, type ShopItem } from "@/consts/shop";
-import { useStudentAppearance } from "@/components/student-appearance";
+import { apiRoutes, routes } from "@/consts/routes";
+import { useStudentAppearance } from "../../_components/student-appearance";
 import { toggleAvatarAccessory } from "@/lib/avatar/accessories";
 import { composeAvatarAccessory } from "@/lib/avatar/compose";
 import { avatarOptions } from "@/lib/avatar/options";
@@ -89,7 +90,7 @@ export const FactoryShop: FC<{
       onStatusChange: (status) => setHasSaveError(status === "error"),
       save: async (content) => {
         setSaveError(messages.factoryShop.status.error);
-        const response = await fetch("/api/student/avatar", {
+        const response = await fetch(apiRoutes.student.avatar, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: content,
@@ -144,7 +145,7 @@ export const FactoryShop: FC<{
     purchasePendingRef.current = true;
     setPurchasePending(true);
     try {
-      const response = await fetch("/api/student/shop", {
+      const response = await fetch(apiRoutes.student.shop, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ item }),
@@ -319,7 +320,7 @@ export const FactoryShop: FC<{
         catalogRef={catalogRef}
         onClose={() => setPurchase(null)}
         onConfirm={() => void confirmPurchase()}
-        onCollectLeaves={() => router.push("/town-square")}
+        onCollectLeaves={() => router.push(routes.townSquare)}
       />
     </section>
   );

@@ -1,7 +1,8 @@
 import React, { type FC } from "react";
 import { ArrowRight, BookOpen, CircleCheck, Leaf, Quote } from "lucide-react";
 import Link from "next/link";
-import { CustomerAvatar } from "@/components/customer-avatar";
+import { CustomerAvatar } from "@/components/avatar/customer-avatar";
+import { routes } from "@/consts/routes";
 import { getMessages } from "@/lib/i18n/messages";
 import type { TownSquareCustomer } from "@/types/customer";
 
@@ -19,7 +20,7 @@ export const CustomerCard: FC<{
   return (
     <article className="flex w-full">
       <Link
-        href={`/town-square/${customer.id}`}
+        href={routes.customer(customer.id)}
         aria-label={
           customer.isCompleted
             ? townSquare.reviewAction(customer.name)

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { PixelAvatar } from "@/components/pixel-avatar";
-import { StudentAvatar } from "@/components/student-avatar";
+import { PixelAvatar } from "@/components/avatar/pixel-avatar";
+import { StudentAvatar } from "@/components/avatar/student-avatar";
 import { defaultAvatarConfiguration } from "./defaults";
 import { avatarOptions } from "./options";
 

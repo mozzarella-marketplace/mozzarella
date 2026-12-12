@@ -15,6 +15,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { getMessages } from "@/lib/i18n/messages";
+import { routes } from "@/consts/routes";
 import type { SchoolSort } from "@/lib/schools/school-list";
 import type { AdminSchoolSummary } from "@/lib/schools/schemas";
 
@@ -115,7 +116,7 @@ export const SchoolsList: FC<{
               {visibleSchools.map((summary) => (
                 <Link
                   key={summary.id}
-                  href={`/admin/schools/${summary.schoolCode}`}
+                  href={routes.school(summary.schoolCode)}
                   className="group min-w-0 rounded-panel outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <div className="flex h-full flex-col gap-control rounded-panel border border-border bg-background p-content shadow-panel transition-colors duration-standard group-hover:border-primary group-hover:bg-secondary/40 motion-reduce:transition-none">

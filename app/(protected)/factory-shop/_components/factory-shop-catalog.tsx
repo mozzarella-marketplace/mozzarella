@@ -8,9 +8,12 @@ import {
   shopPrices,
   type ShopItem,
 } from "@/consts/shop";
-import { PixelAvatar, PixelAvatarArtwork } from "@/components/pixel-avatar";
-import { NightSauce } from "@/components/night-sauce";
-import type { useStudentAppearance } from "@/components/student-appearance";
+import {
+  PixelAvatar,
+  PixelAvatarArtwork,
+} from "@/components/avatar/pixel-avatar";
+import { NightSauce } from "../../_components/night-sauce";
+import type { useStudentAppearance } from "../../_components/student-appearance";
 import type { composeAvatarAccessory } from "@/lib/avatar/compose";
 import { getMessages } from "@/lib/i18n/messages";
 import type { getAccessoryGroup, getShopCategory } from "@/lib/shop/category";

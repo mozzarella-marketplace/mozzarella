@@ -3,7 +3,7 @@
 import type { FC } from "react";
 import { GraduationCap, Presentation, Trash2 } from "lucide-react";
 import { Tabs } from "radix-ui";
-import { CopyLoginDetails } from "@/components/copy-login-details";
+import { CopyLoginDetails } from "./copy-login-details";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { getMessages } from "@/lib/i18n/messages";

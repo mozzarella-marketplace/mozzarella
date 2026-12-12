@@ -13,6 +13,11 @@ The platform is aimed primarily at high-school students learning introductory pr
 - Lucide React
 - npm
 
+Route-specific components live beside their routes in `_components/`, including
+the protected layout, customer workspace, and login. Shared school-management
+and avatar components live in `components/school-management/` and
+`components/avatar/`; their domain logic remains in `lib/`.
+
 ## Setup
 
 Set the required server-only `ANTHROPIC_API_KEY` in `.env.local` before running the application or building it. Missing, empty, or whitespace-only values fail startup validation. CI uses a fake placeholder only for checks that do not call Anthropic; deployments require a real key. Never commit the key or expose it with a `NEXT_PUBLIC_` prefix.
@@ -194,10 +199,10 @@ The App Router owns routes under `app/` and API handlers under `app/api/`. Share
 
 **Caprese pixel art is the selected and only avatar direction:** mozzarella, pizza, basil, and tomato. Other concept families and non-pixel treatments have been removed.
 
-`components/pixel-avatar.tsx` renders a transparent, front-facing SVG on a fixed **32 × 40** logical pixel grid. Supply an `AvatarConfiguration` from `types/avatar.ts`:
+`components/avatar/pixel-avatar.tsx` renders a transparent, front-facing SVG on a fixed **32 × 40** logical pixel grid. Supply an `AvatarConfiguration` from `types/avatar.ts`:
 
 ```tsx
-import { PixelAvatar } from "@/components/pixel-avatar";
+import { PixelAvatar } from "@/components/avatar/pixel-avatar";
 import { defaultAvatarConfiguration } from "@/lib/avatar/defaults";
 
 <PixelAvatar
@@ -239,7 +244,7 @@ Focused checks: `node --conditions=react-server --import tsx --test lib/avatar/*
 
 Authenticated user reads load and validate the saved configuration through `getStudentAvatarConfiguration` in `lib/avatar/student-configuration.ts`. Missing legacy values use the default; malformed values log a fixed, sanitized error and render the default instead of breaking login or displaying a missing avatar. Reads never overwrite stored configurations, including future customized ones.
 
-Use `components/student-avatar.tsx` wherever a student's identity is displayed. It wraps the Phase 1 renderer, accepts a typed `configuration`, and falls back when it is omitted or null. It defaults to 32 × 40 pixels; `size`, `label`, and `className` follow `PixelAvatar`. The protected layout passes the current configuration to the existing profile dropdown: an avatar-only trigger replaces the generic person icon, and a 96 × 120 preview appears above the school and personal codes. The town-square loader supplies the same saved configuration for a prominent avatar beside the compact heading, search, and filters, including the empty-catalog state. Search sits beside the heading when space permits and wraps below it on narrow screens, where interest filters scroll horizontally rather than wrapping. The SVGs are decorative alongside their labeled student/page context. Customer avatars are unchanged.
+Use `components/avatar/student-avatar.tsx` wherever a student's identity is displayed. It wraps the Phase 1 renderer, accepts a typed `configuration`, and falls back when it is omitted or null. It defaults to 32 × 40 pixels; `size`, `label`, and `className` follow `PixelAvatar`. The protected layout passes the current configuration to the existing profile dropdown: an avatar-only trigger replaces the generic person icon, and a 96 × 120 preview appears above the school and personal codes. The town-square loader supplies the same saved configuration for a prominent avatar beside the compact heading, search, and filters, including the empty-catalog state. Search sits beside the heading when space permits and wraps below it on narrow screens, where interest filters scroll horizontally rather than wrapping. The SVGs are decorative alongside their labeled student/page context. Customer avatars are unchanged.
 
 The town-square loading skeleton shares the hero's avatar slot and responsive card grid. Its 4:5 avatar placeholder reserves the same space as the saved character before customer data arrives.
 

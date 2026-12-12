@@ -7,13 +7,14 @@ import { PLATFORM_ADMIN_SCHOOL_CODE } from "@/consts/schools";
 import { getMessages } from "@/lib/i18n/messages";
 import { prisma } from "@/prisma/prisma";
 import { logger } from "@/lib/logging/logger";
-import { SchoolManagement } from "./school-management";
+import { SchoolManagement } from "@/components/school-management/school-management";
+import { routes } from "@/consts/routes";
 
 const AdminPage: FC = async () => {
-  const user = await getPageUser("/admin");
+  const user = await getPageUser(routes.admin);
 
   if (!user) {
-    redirect(getLoginUrl("/admin"));
+    redirect(getLoginUrl(routes.admin));
   }
 
   if (!isPlatformAdmin(user)) {

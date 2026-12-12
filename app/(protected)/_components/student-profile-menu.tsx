@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FC } from "react";
 import { defaultLocale } from "@/consts/locales";
+import { routes } from "@/consts/routes";
 import { getMessages } from "@/lib/i18n/messages";
-import { Button } from "./ui/button";
-import { Tooltip } from "./ui/tooltip";
-import { StudentAvatar } from "./student-avatar";
+import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
+import { StudentAvatar } from "@/components/avatar/student-avatar";
 import { NightSauce } from "./night-sauce";
 import type { AvatarConfiguration } from "@/types/avatar";
 import { LogoutButton } from "./logout-button";
@@ -29,7 +30,7 @@ export const StudentProfileMenu: FC<{
   const [open, setOpen] = useState(false);
   const [attemptingPurchase, setAttemptingPurchase] = useState(false);
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const shopUrl = "/factory-shop?category=sauces&highlight=dark";
+  const shopUrl = `${routes.factoryShop}?category=sauces&highlight=dark`;
 
   useEffect(() => {
     if (!open) {

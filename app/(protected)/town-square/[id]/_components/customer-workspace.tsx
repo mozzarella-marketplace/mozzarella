@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState, type FC, type ReactNode } from "react";
 import { ArrowLeft, ChevronLeft, CircleCheck, Quote } from "lucide-react";
 import Link from "next/link";
-import { CustomerAvatar } from "@/components/customer-avatar";
+import { CustomerAvatar } from "@/components/avatar/customer-avatar";
+import { routes } from "@/consts/routes";
 import {
   CustomerConversation,
   type CustomerConversationProps,
-} from "@/components/customer-conversation";
+} from "./customer-conversation";
 import { getMessages } from "@/lib/i18n/messages";
 import type { CustomerSummary } from "@/types/customer";
 
@@ -46,7 +47,7 @@ export const CustomerWorkspace: FC<{
           <ol className="flex min-h-10 min-w-0 flex-wrap items-center gap-2 text-label">
             <li>
               <Link
-                href="/town-square"
+                href={routes.townSquare}
                 className="inline-flex min-h-10 items-center rounded-control px-2 py-1 font-medium text-muted transition-colors duration-standard hover:bg-neutral-soft hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
               >
                 {navigation.townSquare}
@@ -107,7 +108,7 @@ export const CustomerWorkspace: FC<{
                 </p>
               </div>
               <Link
-                href="/town-square"
+                href={routes.townSquare}
                 className="inline-flex min-h-10 items-center justify-center gap-2 rounded-control bg-primary px-content py-1 text-label font-bold text-primary-foreground transition-colors duration-standard hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
               >
                 {conversation.findNextCustomer}

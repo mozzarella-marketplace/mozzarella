@@ -1,4 +1,4 @@
-import { LoginForm } from "@/components/forms/login-form";
+import { LoginForm } from "./_components/login-form";
 import { BrandLogo } from "@/components/brand-logo";
 import { redirect } from "next/navigation";
 import { getPageUser } from "@/lib/auth/current-user";

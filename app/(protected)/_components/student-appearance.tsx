@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import { apiRoutes } from "@/consts/routes";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import { createUserStoryAutosave } from "@/lib/user-story/autosave";
@@ -17,7 +18,7 @@ import {
   resolveAppearance,
   type Appearance,
 } from "@/lib/appearance/appearance";
-import { Button } from "./ui/button";
+import { Button } from "@/components/ui/button";
 
 const StudentAppearanceContext = createContext<{
   appearance: Appearance;
@@ -76,7 +77,7 @@ export const StudentAppearanceProvider: FC<{
       onStatusChange: (status) => setHasError(status === "error"),
       save: async (content) => {
         setSaveError(messages.appearanceError);
-        const response = await fetch("/api/student/appearance", {
+        const response = await fetch(apiRoutes.student.appearance, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ appearance: content }),

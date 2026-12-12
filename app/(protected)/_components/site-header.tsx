@@ -4,9 +4,10 @@ import type { FC } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Leaf } from "lucide-react";
+import { routes } from "@/consts/routes";
 import { getMessages } from "@/lib/i18n/messages";
 import { StudentProfileMenu } from "./student-profile-menu";
-import { BrandLogo } from "./brand-logo";
+import { BrandLogo } from "@/components/brand-logo";
 import type { AvatarConfiguration } from "@/types/avatar";
 import type { UserRole } from "@/lib/generated/prisma/enums";
 
@@ -20,10 +21,14 @@ export const SiteHeader: FC<{
   const pathname = usePathname();
   const isActivePath = (path: string) =>
     pathname === path || pathname.startsWith(`${path}/`);
-  const isTownSquareActive = isActivePath("/town-square");
-  const isFactoryShopActive = isActivePath("/factory-shop");
+  const isTownSquareActive = isActivePath(routes.townSquare);
+  const isFactoryShopActive = isActivePath(routes.factoryShop);
   const controlPath =
-    role === "admin" ? "/admin" : role === "teacher" ? "/teacher" : null;
+    role === "admin"
+      ? routes.admin
+      : role === "teacher"
+        ? routes.teacher
+        : null;
   const getNavigationLinkClassName = (isActive: boolean) =>
     `flex min-h-10 items-center justify-center rounded-control px-3 py-1.5 text-center font-medium transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
       isActive
@@ -35,7 +40,7 @@ export const SiteHeader: FC<{
     <header className="border-b border-border bg-background">
       <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1fr)_auto] items-center gap-x-control gap-y-control px-page-inline py-control content:grid-cols-[1fr_auto_1fr] content:gap-x-section">
         <BrandLogo
-          href="/town-square"
+          href={routes.townSquare}
           className="col-start-1 row-start-1 w-28 min-[24rem]:w-32 content:w-40"
         />
         <nav
@@ -45,7 +50,7 @@ export const SiteHeader: FC<{
           <ul className="flex items-center gap-1 rounded-control bg-neutral-soft px-1 py-0.5 text-label content:w-fit">
             <li className="flex-1 content:flex-none">
               <Link
-                href="/town-square"
+                href={routes.townSquare}
                 aria-current={isTownSquareActive ? "page" : undefined}
                 className={getNavigationLinkClassName(isTownSquareActive)}
               >
@@ -54,7 +59,7 @@ export const SiteHeader: FC<{
             </li>
             <li className="flex-1 content:flex-none">
               <Link
-                href="/factory-shop"
+                href={routes.factoryShop}
                 aria-current={isFactoryShopActive ? "page" : undefined}
                 className={getNavigationLinkClassName(isFactoryShopActive)}
               >

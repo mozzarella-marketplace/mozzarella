@@ -3,8 +3,10 @@
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FC } from "react";
+import { apiRoutes } from "@/consts/routes";
 import { getMessages } from "@/lib/i18n/messages";
-import { Button } from "./ui/button";
+import { routes } from "@/consts/routes";
+import { Button } from "@/components/ui/button";
 
 export const LogoutButton: FC<{
   variant?: "default" | "ghost";
@@ -21,14 +23,14 @@ export const LogoutButton: FC<{
     setHasError(false);
 
     try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
+      const response = await fetch(apiRoutes.auth.logout, { method: "POST" });
 
       if (!response.ok) {
         setHasError(true);
         return;
       }
 
-      router.replace("/login");
+      router.replace(routes.login);
       router.refresh();
     } catch {
       setHasError(true);

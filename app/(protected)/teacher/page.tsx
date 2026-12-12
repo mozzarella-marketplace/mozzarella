@@ -6,11 +6,12 @@ import { isSchoolTeacher } from "@/lib/auth/user-roles";
 import { env } from "@/lib/config/env";
 import { getManagedSchool } from "@/lib/schools/get-managed-school";
 import { logger } from "@/lib/logging/logger";
-import { SchoolManagement } from "../admin/school-management";
+import { SchoolManagement } from "@/components/school-management/school-management";
+import { routes } from "@/consts/routes";
 
 const TeacherPage: FC = async () => {
-  const user = await getPageUser("/teacher");
-  if (!user) redirect(getLoginUrl("/teacher"));
+  const user = await getPageUser(routes.teacher);
+  if (!user) redirect(getLoginUrl(routes.teacher));
   if (!isSchoolTeacher(user)) notFound();
 
   let school;

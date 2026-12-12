@@ -4,10 +4,7 @@ import { useMemo, type FC } from "react";
 import { FileCode2 } from "lucide-react";
 import { Dialog, Tabs } from "radix-ui";
 import { Button } from "@/components/ui/button";
-import {
-  fileTabClassName,
-  fileTabsClassName,
-} from "@/components/code-version-file-tabs";
+import { fileTabClassName, fileTabsClassName } from "./code-version-file-tabs";
 import { defaultLocale } from "@/consts/locales";
 import type { CodeVersionFile } from "@/lib/code-version/body";
 import { highlightCode } from "@/lib/conversation/highlight-code";

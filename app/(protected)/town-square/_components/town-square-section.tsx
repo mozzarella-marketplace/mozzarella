@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { connection } from "next/server";
-import { StudentAvatar } from "@/components/student-avatar";
+import { StudentAvatar } from "@/components/avatar/student-avatar";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { shuffleCustomers } from "@/lib/town-square/customer-filters";
 import { getTownSquareData } from "@/lib/town-square/customers";

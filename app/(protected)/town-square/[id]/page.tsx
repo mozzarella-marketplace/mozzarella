@@ -1,13 +1,14 @@
 import type { FC } from "react";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
-import { CustomerWorkspace } from "@/components/customer-workspace";
-import { ProductTipCard } from "@/components/product-tip-card";
-import { UserStoryWorkspace } from "@/components/user-story-workspace";
+import { CustomerWorkspace } from "./_components/customer-workspace";
+import { ProductTipCard } from "./_components/product-tip-card";
+import { UserStoryWorkspace } from "./_components/user-story-workspace";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { getActiveCustomer } from "@/lib/town-square/customers";
 import { getSessionWorkspace } from "@/lib/session/session";
+import { routes } from "@/consts/routes";
 
 const CustomerPage: FC<{
   params: Promise<{ id: string }>;
@@ -19,7 +20,7 @@ const CustomerPage: FC<{
     notFound();
   }
 
-  const returnTo = `/town-square/${parsedCustomerId.data}`;
+  const returnTo = routes.customer(parsedCustomerId.data);
   const user = await getPageUser(returnTo);
 
   if (!user) {

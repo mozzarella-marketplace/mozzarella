@@ -1,8 +1,8 @@
 "use client";
 
 import type { FC } from "react";
-import { PixelAvatar } from "@/components/pixel-avatar";
-import { NightSauce } from "@/components/night-sauce";
+import { PixelAvatar } from "@/components/avatar/pixel-avatar";
+import { NightSauce } from "../../_components/night-sauce";
 import { Button } from "@/components/ui/button";
 import { getMessages } from "@/lib/i18n/messages";
 import type { AvatarConfiguration } from "@/types/avatar";

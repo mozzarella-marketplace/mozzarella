@@ -8,25 +8,22 @@ import {
   type FormEvent,
   type RefObject,
 } from "react";
-import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { apiRoutes } from "@/consts/routes";
 import { Card, CardContent } from "@/components/ui/card";
-import { CodeVersionSubmissionCard } from "@/components/code-version-submission-card";
+import { ConversationForm } from "./conversation-form";
+import { CodeVersionSubmissionCard } from "./code-version-submission-card";
 import {
   ConversationTimeline,
   type CodeVersion,
   type ConversationItem,
   type ConversationMessage,
-} from "@/components/conversation-timeline";
+} from "./conversation-timeline";
 import {
   CodeVersionDialog,
   type CodeVersionDraftFile,
-} from "@/components/code-version-dialog";
-import {
-  MAX_CONVERSATION_MESSAGE_LENGTH,
-  MAX_DAILY_MESSAGES,
-} from "@/consts/conversation";
+} from "./code-version-dialog";
+import { MAX_DAILY_MESSAGES } from "@/consts/conversation";
 import {
   codeVersionFilesSchema,
   type CodeVersionFile,
@@ -183,11 +180,14 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
     setErrorMessage(null);
 
     try {
-      const response = await fetch(`/api/conversations/${customerId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
-      });
+      const response = await fetch(
+        apiRoutes.conversations.customer(customerId),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message }),
+        },
+      );
       const result = conversationResponseSchema.safeParse(
         await response.json(),
       );
@@ -276,7 +276,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
     let receivedReview = false;
     try {
       const response = await fetch(
-        `/api/conversations/${customerId}/code-versions`,
+        apiRoutes.conversations.codeVersions(customerId),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -369,55 +369,16 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
               }}
             />
           </div>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-1">
-            <div className="flex flex-col gap-control rounded-panel border border-border bg-background-subtle p-control sm:flex-row sm:items-end">
-              <textarea
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (
-                    event.key === "Enter" &&
-                    !event.shiftKey &&
-                    !event.nativeEvent.isComposing
-                  ) {
-                    event.preventDefault();
-                    event.currentTarget.form?.requestSubmit();
-                  }
-                }}
-                placeholder={
-                  isCompleted
-                    ? messages.api.conversationCompleted
-                    : messages.placeholder(customerName)
-                }
-                maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
-                rows={1}
-                disabled={isCompleted}
-                aria-label={messages.inputLabel}
-                className="w-full min-w-0 flex-1 resize-y rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
-              />
-              <Button
-                type="submit"
-                disabled={
-                  !draft.trim() ||
-                  isSending ||
-                  isSubmittingVersion ||
-                  isCompleted
-                }
-                aria-label={isSending ? messages.sending : messages.send}
-                className="self-end bg-primary font-bold text-primary-foreground hover:bg-primary/90 sm:self-stretch"
-              >
-                <Send aria-hidden />
-              </Button>
-            </div>
-            {errorMessage && (
-              <p role="alert" className="text-label text-destructive">
-                {errorMessage}
-              </p>
-            )}
-            <span className="text-center text-caption text-muted">
-              {messages.aiDisclaimer}
-            </span>
-          </form>
+          <ConversationForm
+            customerName={customerName}
+            draft={draft}
+            setDraft={setDraft}
+            isSending={isSending}
+            isSubmittingVersion={isSubmittingVersion}
+            isCompleted={isCompleted}
+            errorMessage={errorMessage}
+            onSubmit={handleSubmit}
+          />
         </CardContent>
       </Card>
       <CodeVersionSubmissionCard

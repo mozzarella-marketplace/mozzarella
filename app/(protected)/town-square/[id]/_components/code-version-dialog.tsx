@@ -14,8 +14,8 @@ import {
 import { Code2, Plus, Send, Upload, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { Button } from "@/components/ui/button";
-import { CodeDraftFiles } from "@/components/code-draft-files";
-import { SavedCodeVersion } from "@/components/saved-code-version";
+import { CodeDraftFiles } from "./code-draft-files";
+import { SavedCodeVersion } from "./saved-code-version";
 import {
   MAX_CODE_VERSION_FILES,
   MAX_CODE_VERSION_LENGTH,
