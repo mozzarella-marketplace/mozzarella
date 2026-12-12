@@ -119,6 +119,7 @@
   --color-reward-foreground: var(--token-color-reward-foreground);
   --color-destructive: var(--token-color-destructive);
   --color-destructive-foreground: var(--token-color-destructive-foreground);
+  --color-overlay: var(--token-color-overlay);
 
   --font-sans: var(--token-font-family-sans);
   --text-caption: var(--token-font-size-caption);

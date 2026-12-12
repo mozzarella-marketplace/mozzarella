@@ -40,7 +40,7 @@ export const FactoryShopPurchaseDialog: FC<{
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/80" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
         <Dialog.Content
           onCloseAutoFocus={(event) => {
             event.preventDefault();
