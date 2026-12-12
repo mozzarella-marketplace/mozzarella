@@ -1,6 +1,6 @@
 "use client";
 
-import type { FC, ReactNode, RefObject } from "react";
+import React, { type FC, type ReactNode, type RefObject } from "react";
 import { Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { shopPrices, type ShopItem } from "@/consts/shop";
@@ -37,7 +37,7 @@ export const FactoryShopTile: FC<{
     return (
       <div className="flex w-full flex-col gap-2 rounded-tile border border-border bg-background p-2 shadow-panel focus-within:border-primary">
         <span className="flex w-full flex-1 flex-col gap-2 rounded-control bg-neutral-soft p-2">
-          <span className="block w-full grayscale">{artwork}</span>
+          <span className="block w-full">{artwork}</span>
           <span className="mt-auto text-center text-label font-semibold break-words text-foreground">
             {label}
           </span>
