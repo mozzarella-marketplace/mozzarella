@@ -259,7 +259,9 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         setConversation((current) =>
           current.filter(({ id }) => id !== messageId),
         );
-        setDraft(message);
+        setDraft((currentDraft) =>
+          currentDraft.trim() ? currentDraft : message,
+        );
       }
       setIsTyping(false);
       setIsSending(false);
@@ -477,7 +479,7 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
                 }
                 maxLength={MAX_CONVERSATION_MESSAGE_LENGTH}
                 rows={1}
-                disabled={isSending || isSubmittingVersion || isCompleted}
+                disabled={isCompleted}
                 aria-label={messages.inputLabel}
                 className="w-full min-w-0 flex-1 resize-y rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
               />
