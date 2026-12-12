@@ -43,6 +43,7 @@ export const TownSquareSection: FC<{ user: CurrentUser }> = async ({
             curriculum={curriculum}
           />
           <PedagogyBanner
+            isCurriculumView={Boolean(curriculum)}
             avatars={customers
               .filter((customer) => !customer.isCompleted)
               .map((customer) => customer.avatar)}

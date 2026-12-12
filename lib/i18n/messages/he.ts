@@ -352,6 +352,8 @@ export const heMessages = {
       quote: "קוד הוא עול. הערך שהוא מייצר הוא נכס.",
       attribution: "קורי דוקטורוב, עיתונאי וסופר מדע בדיוני",
       waitingCount: (count: number) => `${count} לקוחות ממתינים לך`,
+      waitingCountForStudents: (count: number) =>
+        `${count} לקוחות ממתינים לתלמידים שלך`,
     },
   },
   conversation: {

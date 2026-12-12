@@ -3,6 +3,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CustomerCard } from "@/app/(protected)/town-square/_components/customer-card";
+import { PedagogyBanner } from "@/app/(protected)/town-square/_components/pedagogy-banner";
 import { getMessages } from "@/lib/i18n/messages";
 import type { TownSquareCustomer } from "@/types/customer";
 
@@ -49,4 +50,16 @@ test("customer card shows skills to staff and the task topic to students", () =>
   );
   assert.ok(unreviewed.includes(getMessages().townSquare.curriculumUnreviewed));
   assert.doesNotMatch(unreviewed, /Task topic/);
+});
+
+test("the waiting-customer banner addresses staff and students appropriately", () => {
+  const avatars = ["🎨", "🏀"];
+  const student = renderToStaticMarkup(
+    createElement(PedagogyBanner, { avatars, isCurriculumView: false }),
+  );
+  const staff = renderToStaticMarkup(
+    createElement(PedagogyBanner, { avatars, isCurriculumView: true }),
+  );
+  assert.ok(student.includes("2 לקוחות ממתינים לך"));
+  assert.ok(staff.includes("2 לקוחות ממתינים לתלמידים שלך"));
 });

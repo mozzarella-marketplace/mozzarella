@@ -1,10 +1,13 @@
-import type { FC } from "react";
+import React, { type FC } from "react";
 import { Quote } from "lucide-react";
 import { getMessages } from "@/lib/i18n/messages";
 
 const visibleAvatarCount = 4;
 
-export const PedagogyBanner: FC<{ avatars: string[] }> = ({ avatars }) => {
+export const PedagogyBanner: FC<{
+  avatars: string[];
+  isCurriculumView: boolean;
+}> = ({ avatars, isCurriculumView }) => {
   const { townSquare } = getMessages();
 
   return (
@@ -40,7 +43,9 @@ export const PedagogyBanner: FC<{ avatars: string[] }> = ({ avatars }) => {
           ))}
         </ul>
         <p className="text-label font-medium text-muted">
-          {townSquare.pedagogy.waitingCount(avatars.length)}
+          {isCurriculumView
+            ? townSquare.pedagogy.waitingCountForStudents(avatars.length)
+            : townSquare.pedagogy.waitingCount(avatars.length)}
         </p>
       </div>
     </aside>
