@@ -1,3 +1,5 @@
+import { apiRoutes, routes } from "@/consts/routes";
+
 export const RETURN_TO_HEADER = "x-mozzarella-return-to";
 
 const hasUnsafeCharacters = (value: string) =>
@@ -10,11 +12,11 @@ const hasUnsafeCharacters = (value: string) =>
 
 export const getReturnTo = (value: string | null | undefined): string => {
   if (!value?.startsWith("/") || value.startsWith("//")) {
-    return "/";
+    return routes.home;
   }
 
   if (hasUnsafeCharacters(value)) {
-    return "/";
+    return routes.home;
   }
 
   try {
@@ -29,24 +31,24 @@ export const getReturnTo = (value: string | null | undefined): string => {
       pathname.startsWith("//") ||
       /^\/(?:login|api|_next)(?:\/|$)/i.test(pathname)
     ) {
-      return "/";
+      return routes.home;
     }
 
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
-    return "/";
+    return routes.home;
   }
 };
 
 const getReturnToQuery = (returnTo: string) => {
   const destination = getReturnTo(returnTo);
-  return destination === "/"
+  return destination === routes.home
     ? ""
     : `?${new URLSearchParams({ returnTo: destination })}`;
 };
 
 export const getLoginUrl = (returnTo: string) =>
-  `/login${getReturnToQuery(returnTo)}`;
+  `${routes.login}${getReturnToQuery(returnTo)}`;
 
 export const getSessionUrl = (returnTo: string) =>
-  `/api/auth/session${getReturnToQuery(returnTo)}`;
+  `${apiRoutes.auth.session}${getReturnToQuery(returnTo)}`;

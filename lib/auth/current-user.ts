@@ -11,6 +11,7 @@ import {
   setKeycloakTokens,
 } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
+import { routes } from "@/consts/routes";
 import { prisma } from "@/prisma/prisma";
 import { logger } from "@/lib/logging/logger";
 import { getStudentAvatarConfiguration } from "@/lib/avatar/student-configuration";
@@ -126,7 +127,7 @@ export const getCurrentUser = async (): Promise<CurrentUser | null> => {
 };
 
 export const getPageUser = async (
-  returnTo = "/",
+  returnTo: string = routes.home,
 ): Promise<CurrentUser | null> => {
   const user = await getCurrentUser();
 

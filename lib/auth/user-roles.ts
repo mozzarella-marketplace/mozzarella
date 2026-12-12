@@ -1,5 +1,6 @@
 import { UserRole } from "@/lib/generated/prisma/enums";
 import { PLATFORM_ADMIN_SCHOOL_CODE } from "@/consts/schools";
+import { routes } from "@/consts/routes";
 
 type UserIdentity = {
   role: UserRole;
@@ -22,12 +23,12 @@ export const canViewCurriculum = (user: UserIdentity) =>
   isSchoolTeacher(user) || isPlatformAdmin(user);
 
 export const getLoginDestination = (role: UserRole, returnTo: string) =>
-  returnTo !== "/"
+  returnTo !== routes.home
     ? returnTo
     : role === UserRole.admin
-      ? "/admin"
+      ? routes.admin
       : role === UserRole.teacher
-        ? "/teacher"
+        ? routes.teacher
         : returnTo;
 
 export const matchesLoginIdentity = (

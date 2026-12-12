@@ -1,0 +1,38 @@
+export const routes = {
+  home: "/",
+  login: "/login",
+  townSquare: "/town-square",
+  factoryShop: "/factory-shop",
+  admin: "/admin",
+  teacher: "/teacher",
+  customer: (customerId: string) => `/town-square/${customerId}`,
+  school: (schoolCode: string) => `/admin/schools/${schoolCode}`,
+} as const;
+
+export const apiRoutes = {
+  auth: {
+    login: "/api/auth/login",
+    logout: "/api/auth/logout",
+    session: "/api/auth/session",
+  },
+  student: {
+    appearance: "/api/student/appearance",
+    avatar: "/api/student/avatar",
+    shop: "/api/student/shop",
+  },
+  admin: {
+    schools: "/api/admin/schools",
+  },
+  teacher: {
+    school: "/api/teacher/school",
+  },
+  productTips: {
+    next: "/api/product-tips/next",
+  },
+  userStory: (customerId: string) => `/api/user-story/${customerId}`,
+  conversations: {
+    customer: (customerId: string) => `/api/conversations/${customerId}`,
+    codeVersions: (customerId: string) =>
+      `/api/conversations/${customerId}/code-versions`,
+  },
+} as const;

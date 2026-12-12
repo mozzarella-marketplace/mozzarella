@@ -3,12 +3,13 @@ import { redirect } from "next/navigation";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { getPageUser } from "@/lib/auth/current-user";
 import { FactoryShop } from "./_components/factory-shop";
+import { routes } from "@/consts/routes";
 
 const FactoryShopPage: FC = async () => {
-  const user = await getPageUser("/factory-shop");
+  const user = await getPageUser(routes.factoryShop);
 
   if (!user) {
-    redirect(getLoginUrl("/factory-shop"));
+    redirect(getLoginUrl(routes.factoryShop));
   }
 
   return (

@@ -6,6 +6,7 @@ import { getLoginUrl } from "@/lib/auth/return-to";
 import { canViewCurriculum } from "@/lib/auth/user-roles";
 import { logger } from "@/lib/logging/logger";
 import { SessionStatus } from "@/lib/generated/prisma/enums";
+import { routes } from "@/consts/routes";
 import type {
   CustomerSummary,
   TeacherCurriculum,
@@ -127,7 +128,7 @@ export const getTownSquareData = async (
 export const getActiveCustomer = async (
   customerId: string,
 ): Promise<CustomerSummary | null> => {
-  await requireCustomerPageUser(`/town-square/${customerId}`);
+  await requireCustomerPageUser(routes.customer(customerId));
 
   try {
     const customer = await prisma.customer.findFirst({
