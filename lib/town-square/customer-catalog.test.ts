@@ -9,9 +9,10 @@ import {
   curriculumTopics,
   customerSkills,
 } from "../../prisma/curriculum";
-import { seedSql } from "../../prisma/generate-seed-sql";
+import { newCustomersSql, seedSql } from "../../prisma/generate-seed-sql";
 
 test("catalog contains distinct, active customers with complete problem briefs", () => {
+  assert.equal(customers.length % 3, 0);
   for (const field of ["id", "name", "businessName", "avatar"] as const) {
     assert.equal(
       new Set(customers.map((customer) => customer[field])).size,
@@ -86,10 +87,49 @@ test("every customer has distinct known skills in a topic", () => {
   assert.deepEqual(new Set(Object.values(customerSkills).flat()), skillIds);
 });
 
+test("the new scenarios expand scarce skills and include a matrix-basics cutoff", () => {
+  for (const skill of [
+    "division-remainder",
+    "string-operations",
+    "character-traversal",
+    "linear-search",
+    "array-aggregation",
+    "array-extremes",
+    "matrix-basics",
+  ] as const) {
+    assert.ok(
+      Object.values(customerSkills).filter((skills) => skills.includes(skill))
+        .length >= 2,
+      skill,
+    );
+  }
+
+  const matrixPosition = curriculumSkills.findIndex(
+    (skill) => skill.id === "matrix-basics",
+  );
+  const availableSkills = new Set(
+    curriculumSkills.slice(0, matrixPosition + 1).map((skill) => skill.id),
+  );
+  assert.ok(
+    Object.values(customerSkills).some(
+      (skills) =>
+        skills.includes("matrix-basics") &&
+        skills.every((skill) => availableSkills.has(skill)),
+    ),
+  );
+});
+
 test("standalone SQL matches the current migration and seed", () => {
   assert.equal(
     readFileSync(new URL("../../prisma/seed.sql", import.meta.url), "utf8"),
     seedSql,
+  );
+  assert.equal(
+    readFileSync(
+      new URL("../../prisma/add-teen-customers.sql", import.meta.url),
+      "utf8",
+    ),
+    newCustomersSql,
   );
 });
 

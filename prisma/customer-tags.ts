@@ -20,6 +20,11 @@ export const seedTags = [
   { slug: "nature", label: "טבע" },
   { slug: "volunteering", label: "התנדבות" },
   { slug: "hiking", label: "טיולים" },
+  { slug: "gaming", label: "גיימינג" },
+  { slug: "beauty", label: "טיפוח ולק" },
+  { slug: "music", label: "מוזיקה" },
+  { slug: "dance", label: "ריקוד" },
+  { slug: "fashion", label: "אופנה" },
 ] as const satisfies readonly TagSummary[];
 
 type SeedTagSlug = (typeof seedTags)[number]["slug"];
@@ -72,4 +77,15 @@ export const seedCustomerTagSlugs: Record<string, SeedTagSlug[]> = {
   "b7c5a100-2026-4a10-8c20-000000000030": ["culture", "leisure"],
   "b7c5a100-2026-4a10-8c20-000000000031": ["community", "leisure"],
   "b7c5a100-2026-4a10-8c20-000000000032": ["design", "small-business"],
+  "b7c5a100-2026-4a10-8c20-000000000033": [
+    "beauty",
+    "design",
+    "small-business",
+  ],
+  "b7c5a100-2026-4a10-8c20-000000000034": ["gaming", "design"],
+  "b7c5a100-2026-4a10-8c20-000000000035": ["music", "culture"],
+  "b7c5a100-2026-4a10-8c20-000000000036": ["sports", "community"],
+  "b7c5a100-2026-4a10-8c20-000000000037": ["gaming", "leisure"],
+  "b7c5a100-2026-4a10-8c20-000000000038": ["dance", "music"],
+  "b7c5a100-2026-4a10-8c20-000000000039": ["fashion", "shopping"],
 };
