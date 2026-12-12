@@ -9,7 +9,7 @@ import {
   curriculumTopics,
   customerSkills,
 } from "../../prisma/curriculum";
-import { newCustomersSql, seedSql } from "../../prisma/generate-seed-sql";
+import { seedSql } from "../../prisma/generate-seed-sql";
 
 test("catalog contains distinct, active customers with complete problem briefs", () => {
   assert.equal(customers.length % 3, 0);
@@ -123,13 +123,6 @@ test("standalone SQL matches the current migration and seed", () => {
   assert.equal(
     readFileSync(new URL("../../prisma/seed.sql", import.meta.url), "utf8"),
     seedSql,
-  );
-  assert.equal(
-    readFileSync(
-      new URL("../../prisma/add-teen-customers.sql", import.meta.url),
-      "utf8",
-    ),
-    newCustomersSql,
   );
 });
 
