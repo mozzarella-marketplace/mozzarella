@@ -8,25 +8,24 @@ import {
   type RefObject,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import { Code2, FileCode2, Plus, Send, Trash2, Upload, X } from "lucide-react";
-import { Dialog, Tabs } from "radix-ui";
+import { Code2, Plus, Send, Upload, X } from "lucide-react";
+import { Dialog } from "radix-ui";
 import { Button } from "@/components/ui/button";
+import { CodeDraftFiles } from "@/components/code-draft-files";
+import { SavedCodeVersion } from "@/components/saved-code-version";
 import {
   MAX_CODE_VERSION_FILES,
   MAX_CODE_VERSION_LENGTH,
 } from "@/consts/conversation";
-import { defaultLocale } from "@/consts/locales";
 import {
   codeVersionFilesSchema,
   type CodeVersionFile,
 } from "@/lib/code-version/body";
 import { readUploadedCodeFile } from "@/lib/code-version/upload";
 import { getMessages } from "@/lib/i18n/messages";
-import { highlightCode } from "@/lib/conversation/highlight-code";
 
 export type CodeVersionDraftFile = CodeVersionFile & {
   id: string;
@@ -35,94 +34,6 @@ export type CodeVersionDraftFile = CodeVersionFile & {
 type VersionView = { files: CodeVersionFile[]; number: number };
 
 const CODE_INDENT = "    ";
-const fileTabsClassName =
-  "flex min-w-0 gap-1 overflow-x-auto border-b border-border";
-const fileTabClassName =
-  "inline-flex max-w-40 shrink-0 items-center gap-2 rounded-t-control border-b-2 border-transparent px-content py-control text-label text-muted hover:bg-neutral-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary data-[state=active]:border-primary data-[state=active]:font-bold data-[state=active]:text-primary disabled:opacity-60";
-const placeholderDirectionClassName =
-  defaultLocale.direction === "rtl"
-    ? "placeholder:[direction:rtl] placeholder:text-right"
-    : "placeholder:[direction:ltr] placeholder:text-left";
-
-const CodeFileView: FC<{ file: CodeVersionFile }> = ({ file }) => {
-  const highlighted = useMemo(
-    () => highlightCode(file.content),
-    [file.content],
-  );
-
-  return (
-    <section className="min-w-0">
-      <pre
-        dir="ltr"
-        tabIndex={0}
-        className="code-highlight max-h-96 min-h-40 overflow-auto rounded-control border border-border bg-background-subtle p-content text-start font-mono text-code focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        {highlighted === null ? (
-          <code>{file.content}</code>
-        ) : (
-          <code dangerouslySetInnerHTML={{ __html: highlighted }} />
-        )}
-      </pre>
-    </section>
-  );
-};
-
-const SavedVersionView: FC<{
-  version: VersionView;
-  isCompleted: boolean;
-  onRevise: () => void;
-}> = ({ version, isCompleted, onRevise }) => {
-  const messages = getMessages().conversation.version;
-
-  return (
-    <>
-      <div className="min-h-0 overflow-y-auto">
-        <Tabs.Root
-          key={version.number}
-          defaultValue="0"
-          dir={defaultLocale.direction}
-        >
-          <Tabs.List
-            aria-label={messages.filesTabs}
-            className={fileTabsClassName}
-          >
-            {version.files.map((file, index) => (
-              <Tabs.Trigger
-                key={index}
-                value={String(index)}
-                className={fileTabClassName}
-              >
-                <FileCode2 aria-hidden className="size-4 shrink-0" />
-                <bdi dir="auto" className="block translate-y-px truncate">
-                  {file.name}
-                </bdi>
-              </Tabs.Trigger>
-            ))}
-          </Tabs.List>
-          {version.files.map((file, index) => (
-            <Tabs.Content
-              key={index}
-              value={String(index)}
-              className="pt-control"
-            >
-              <CodeFileView file={file} />
-            </Tabs.Content>
-          ))}
-        </Tabs.Root>
-      </div>
-      <div className="flex shrink-0 flex-wrap justify-end gap-control border-t border-border pt-control">
-        {!isCompleted && (
-          <Button type="button" variant="ghost" onClick={onRevise}>
-            {messages.revise}
-          </Button>
-        )}
-        <Dialog.Close asChild>
-          <Button type="button">{messages.close}</Button>
-        </Dialog.Close>
-      </div>
-    </>
-  );
-};
 
 export const CodeVersionDialog: FC<{
   open: boolean;
@@ -345,7 +256,7 @@ export const CodeVersionDialog: FC<{
             </Dialog.Description>
           </div>
           {selectedVersion ? (
-            <SavedVersionView
+            <SavedCodeVersion
               version={selectedVersion}
               isCompleted={isCompleted}
               onRevise={() => {
@@ -394,135 +305,18 @@ export const CodeVersionDialog: FC<{
                     {messages.addFile}
                   </Button>
                 </div>
-                <Tabs.Root
-                  value={activeFile?.id}
-                  onValueChange={setActiveFileId}
-                  dir={defaultLocale.direction}
-                >
-                  <Tabs.List
-                    aria-label={messages.filesTabs}
-                    className={fileTabsClassName}
-                  >
-                    {files.map((file, index) => (
-                      <Tabs.Trigger
-                        key={file.id}
-                        ref={
-                          file.id === activeFile?.id ? activeTabRef : undefined
-                        }
-                        value={file.id}
-                        disabled={busy}
-                        className={fileTabClassName}
-                      >
-                        <FileCode2 aria-hidden className="size-4 shrink-0" />
-                        <bdi
-                          dir="auto"
-                          className="block translate-y-px truncate"
-                        >
-                          {file.name.trim()
-                            ? file.name
-                            : messages.fileNumber(index + 1)}
-                        </bdi>
-                      </Tabs.Trigger>
-                    ))}
-                  </Tabs.List>
-                  {files.map((file, index) => (
-                    <Tabs.Content
-                      key={file.id}
-                      value={file.id}
-                      className="pt-control"
-                    >
-                      <fieldset className="flex min-w-0 flex-col gap-control">
-                        <legend className="sr-only">
-                          {messages.fileNumber(index + 1)}
-                        </legend>
-                        <div className="flex flex-wrap items-end gap-control">
-                          <input
-                            dir="auto"
-                            aria-label={messages.filenameLabel}
-                            value={file.name}
-                            onChange={(event) =>
-                              onFilesChange(
-                                files.map((item) =>
-                                  item.id === file.id
-                                    ? {
-                                        ...item,
-                                        name: event.target.value,
-                                        isPlaceholder: false,
-                                      }
-                                    : item,
-                                ),
-                              )
-                            }
-                            disabled={busy}
-                            className="min-w-0 flex-1 rounded-control border border-border bg-background px-content py-control text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            className="!py-4"
-                            disabled={busy || files.length === 1}
-                            aria-label={messages.removeFile(index + 1)}
-                            onClick={() => {
-                              const remaining = files.filter(
-                                (item) => item.id !== file.id,
-                              );
-                              setActiveFileId(
-                                remaining[Math.min(index, remaining.length - 1)]
-                                  .id,
-                              );
-                              focusTabAfterRemoval.current = true;
-                              onFilesChange(remaining);
-                            }}
-                          >
-                            <Trash2 aria-hidden />
-                          </Button>
-                        </div>
-                        <label className="flex min-w-0 flex-col gap-1 text-label font-medium">
-                          <textarea
-                            ref={draftRef}
-                            dir="ltr"
-                            aria-label={messages.inputLabel(index + 1)}
-                            aria-invalid={totalLength > MAX_CODE_VERSION_LENGTH}
-                            aria-describedby={
-                              totalLength > MAX_CODE_VERSION_LENGTH
-                                ? "code-version-editor-hint code-version-too-long"
-                                : "code-version-editor-hint"
-                            }
-                            placeholder={messages.placeholder}
-                            value={file.content}
-                            onKeyDown={(event) =>
-                              handleEditorKeyDown(event, file)
-                            }
-                            onChange={(event) =>
-                              onFilesChange(
-                                files.map((item) =>
-                                  item.id === file.id
-                                    ? {
-                                        ...item,
-                                        content: event.target.value,
-                                        isPlaceholder: false,
-                                      }
-                                    : item,
-                                ),
-                              )
-                            }
-                            rows={8}
-                            spellCheck={false}
-                            autoCapitalize="off"
-                            autoCorrect="off"
-                            wrap="off"
-                            disabled={busy}
-                            className={`w-full resize-y rounded-control border border-border bg-background-subtle px-content py-control text-start font-mono text-code focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 ${placeholderDirectionClassName}`}
-                          />
-                        </label>
-                        <p
-                          id="code-version-editor-hint"
-                          className="text-label text-muted"
-                        ></p>
-                      </fieldset>
-                    </Tabs.Content>
-                  ))}
-                </Tabs.Root>
+                <CodeDraftFiles
+                  files={files}
+                  activeFile={activeFile}
+                  setActiveFileId={setActiveFileId}
+                  activeTabRef={activeTabRef}
+                  draftRef={draftRef}
+                  focusTabAfterRemoval={focusTabAfterRemoval}
+                  busy={busy}
+                  totalLength={totalLength}
+                  onFilesChange={onFilesChange}
+                  handleEditorKeyDown={handleEditorKeyDown}
+                />
                 {totalLength > MAX_CODE_VERSION_LENGTH && (
                   <p
                     id="code-version-too-long"

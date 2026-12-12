@@ -8,11 +8,17 @@ import {
   type FormEvent,
   type RefObject,
 } from "react";
-import { Code2, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CodeVersionSubmissionCard } from "@/components/code-version-submission-card";
+import {
+  ConversationTimeline,
+  type CodeVersion,
+  type ConversationItem,
+  type ConversationMessage,
+} from "@/components/conversation-timeline";
 import {
   CodeVersionDialog,
   type CodeVersionDraftFile,
@@ -21,7 +27,6 @@ import {
   MAX_CONVERSATION_MESSAGE_LENGTH,
   MAX_DAILY_MESSAGES,
 } from "@/consts/conversation";
-import { defaultLocale } from "@/consts/locales";
 import {
   codeVersionFilesSchema,
   type CodeVersionFile,
@@ -30,18 +35,6 @@ import { ConversationRole } from "@/lib/generated/prisma/enums";
 import { getMessages } from "@/lib/i18n/messages";
 import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import { z } from "zod";
-
-type ConversationMessage = {
-  id: string;
-  role: ConversationRole;
-  content: string;
-  createdAt: string;
-};
-
-type CodeVersion = { id: string; files: CodeVersionFile[]; createdAt: string };
-type ConversationItem =
-  | ({ kind: "message" } & ConversationMessage)
-  | ({ kind: "version" } & CodeVersion);
 
 export type CustomerConversationProps = {
   customerId: string;
@@ -90,29 +83,6 @@ const byCreatedAt = (left: ConversationItem, right: ConversationItem) =>
 const createInitialVersionDraft = (name: string): CodeVersionDraftFile[] => [
   { id: "initial", name, content: "", isPlaceholder: true },
 ];
-
-const messageTimeFormatter = new Intl.DateTimeFormat(defaultLocale.code, {
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-const MessageTimestamp: FC<{ createdAt: string }> = ({ createdAt }) => {
-  const [time, setTime] = useState("");
-
-  useEffect(() => {
-    setTime(messageTimeFormatter.format(new Date(createdAt)));
-  }, [createdAt]);
-
-  return (
-    <time
-      dateTime={createdAt}
-      className="mt-1 block text-end text-caption opacity-70"
-    >
-      {time}
-    </time>
-  );
-};
 
 export const CustomerConversation: FC<CustomerConversationProps> = ({
   customerId,
@@ -368,8 +338,6 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
     }
   };
 
-  let versionNumber = 0;
-
   return (
     <>
       <Card className="w-full min-w-0 max-w-2xl content:!p-content lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:h-full">
@@ -388,74 +356,18 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         )}
         <CardContent className="lg:min-h-0 lg:flex-1">
           <div className="relative min-h-24 lg:flex-1">
-            <ol
-              ref={conversationRef}
-              tabIndex={-1}
-              aria-live="polite"
-              className="flex max-h-96 min-h-24 flex-col gap-control overflow-y-auto rounded-panel border border-border bg-background-subtle p-content lg:absolute lg:inset-0 lg:max-h-none"
-            >
-              {conversation.map((message) => {
-                if (message.kind === "version") {
-                  const number = ++versionNumber;
-                  return (
-                    <li key={`version:${message.id}`} className="self-center">
-                      <button
-                        type="button"
-                        disabled={isSubmittingVersion}
-                        onClick={(event) => {
-                          versionTriggerRef.current = event.currentTarget;
-                          setSelectedVersion({ files: message.files, number });
-                          setVersionDialogOpen(true);
-                        }}
-                        className="inline-flex items-center gap-2 rounded-pill border border-border bg-background-subtle px-content py-control text-label font-medium text-muted transition-colors duration-standard hover:border-primary hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
-                      >
-                        <Code2 aria-hidden className="size-4" />
-                        {messages.version.capsule(number)}
-                      </button>
-                    </li>
-                  );
-                }
-
-                return (
-                  <li
-                    key={`message:${message.id}`}
-                    className={`max-w-[85%] whitespace-pre-wrap rounded-panel px-content py-control ${
-                      message.role === ConversationRole.assistant
-                        ? "self-start rounded-es-sm bg-neutral-soft rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
-                        : "self-end rounded-ee-sm bg-primary text-primary-foreground rtl:self-start rtl:rounded-es-sm rtl:rounded-ee-panel"
-                    }`}
-                  >
-                    <span>{message.content}</span>
-                    <MessageTimestamp createdAt={message.createdAt} />
-                  </li>
-                );
-              })}
-              {conversation.length === 0 && (
-                <li className="m-auto text-center text-label text-muted">
-                  {messages.empty(customerName)}
-                </li>
-              )}
-              {isTyping && (
-                <li
-                  role="status"
-                  className="flex w-fit items-center gap-1 self-start rounded-panel rounded-es-sm bg-neutral-soft px-content py-control rtl:self-end rtl:rounded-es-panel rtl:rounded-ee-sm"
-                >
-                  <span className="sr-only">{messages.waiting}</span>
-                  <span
-                    aria-hidden
-                    className="size-2 animate-bounce rounded-full bg-muted motion-reduce:animate-none"
-                  />
-                  <span
-                    aria-hidden
-                    className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.2s] motion-reduce:animate-none"
-                  />
-                  <span
-                    aria-hidden
-                    className="size-2 animate-bounce rounded-full bg-muted [animation-delay:-0.4s] motion-reduce:animate-none"
-                  />
-                </li>
-              )}
-            </ol>
+            <ConversationTimeline
+              conversation={conversation}
+              customerName={customerName}
+              isSubmittingVersion={isSubmittingVersion}
+              isTyping={isTyping}
+              conversationRef={conversationRef}
+              onOpenVersion={(trigger, files, number) => {
+                versionTriggerRef.current = trigger;
+                setSelectedVersion({ files, number });
+                setVersionDialogOpen(true);
+              }}
+            />
           </div>
           <form onSubmit={handleSubmit} className="flex flex-col gap-1">
             <div className="flex flex-col gap-control rounded-panel border border-border bg-background-subtle p-control sm:flex-row sm:items-end">
