@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import React, { type FC } from "react";
 import { ArrowRight, BookOpen, CircleCheck, Leaf, Quote } from "lucide-react";
 import Link from "next/link";
 import { CustomerAvatar } from "@/components/customer-avatar";
@@ -74,21 +74,20 @@ export const CustomerCard: FC<{
           />
           <p className="grow">{customer.summary}</p>
         </blockquote>
-        {curriculum && (
-          <p className="text-caption text-muted">
-            {curriculum.reviewed
-              ? townSquare.curriculumSkills(curriculum.skills.join(", "))
-              : townSquare.curriculumUnreviewed}
-          </p>
-        )}
         <div className="flex items-center justify-between gap-control">
-          <p className="inline-flex min-w-0 items-center gap-1 text-caption font-semibold">
-            <span aria-hidden="true" className="text-primary">
-              {"{"}
+          <p className="min-w-0 text-caption font-semibold">
+            <span aria-hidden="true" className="me-1 text-primary">
+              {"{\u2060"}
             </span>
-            <bdi>{customer.topic}</bdi>
-            <span aria-hidden="true" className="text-primary">
-              {"}"}
+            <bdi>
+              {curriculum
+                ? curriculum.reviewed
+                  ? curriculum.skills.join(", ")
+                  : townSquare.curriculumUnreviewed
+                : customer.topic}
+            </bdi>
+            <span aria-hidden="true" className="ms-1 text-primary">
+              {"\u2060}"}
             </span>
           </p>
           {customer.isCompleted ? (

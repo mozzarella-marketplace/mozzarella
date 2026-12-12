@@ -1,4 +1,4 @@
-import type { ReactNode, FC } from "react";
+import React, { type ReactNode, type FC } from "react";
 import { getMessages } from "@/lib/i18n/messages";
 
 export const TownSquareHero: FC<{

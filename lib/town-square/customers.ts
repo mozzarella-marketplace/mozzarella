@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@/prisma/prisma";
 import { redirect } from "next/navigation";
-import { getPageUser } from "@/lib/auth/current-user";
+import { getPageUser, type CurrentUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { canViewCurriculum } from "@/lib/auth/user-roles";
 import { logger } from "@/lib/logging/logger";
@@ -50,13 +50,13 @@ const requireCustomerPageUser = async (returnTo: string) => {
   return user;
 };
 
-export const getTownSquareData = async (): Promise<{
+export const getTownSquareData = async (
+  user: CurrentUser,
+): Promise<{
   customers: TownSquareCustomer[];
   avatarConfiguration: AvatarConfiguration;
   curriculum?: TeacherCurriculum;
 }> => {
-  const user = await requireCustomerPageUser("/town-square");
-
   try {
     const customers = await prisma.customer.findMany({
       where: { isActive: true },

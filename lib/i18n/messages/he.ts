@@ -292,7 +292,6 @@ export const heMessages = {
     noCurriculumCutoff: "כל רמות הלימוד",
     curriculumUnreviewed: "הסיווג הלימודי טרם נבדק",
     curriculumUnreviewedHeading: "לקוחות שהסיווג הלימודי שלהם טרם נבדק",
-    curriculumSkills: (skills: string) => `מיומנויות לתרגול: ${skills}`,
     allFilter: (count: number) => `הכל (${count})`,
     basilLeaves: (count: number) => `${count} עלי בזיליקום`,
     customerByline: (role: string, businessName: string, city: string) =>

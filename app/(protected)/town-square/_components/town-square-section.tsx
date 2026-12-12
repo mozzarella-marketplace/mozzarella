@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { connection } from "next/server";
 import { StudentAvatar } from "@/components/student-avatar";
+import type { CurrentUser } from "@/lib/auth/current-user";
 import { shuffleCustomers } from "@/lib/town-square/customer-filters";
 import { getTownSquareData } from "@/lib/town-square/customers";
 import { CustomerEmptyState } from "./customer-empty-state";
@@ -9,10 +10,12 @@ import { TownSquareHero } from "./town-square-hero";
 import { PedagogyBanner } from "./pedagogy-banner";
 import { TownSquareIntro } from "./town-square-intro";
 
-export const TownSquareSection: FC = async () => {
+export const TownSquareSection: FC<{ user: CurrentUser }> = async ({
+  user,
+}) => {
   await connection();
   const { customers, avatarConfiguration, curriculum } =
-    await getTownSquareData();
+    await getTownSquareData(user);
 
   return (
     <div className="flex flex-col gap-section">
