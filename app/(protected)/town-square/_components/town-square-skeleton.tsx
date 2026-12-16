@@ -8,6 +8,43 @@ const placeholderCardCount = 6;
 const placeholderFilterCount = 19;
 const pulseClassName = "animate-pulse motion-reduce:animate-none";
 
+export const CustomerCardsSkeleton: FC<{ isCurriculumView?: boolean }> = ({
+  isCurriculumView = false,
+}) => (
+  <ul aria-hidden="true" className={townSquareGridClassName}>
+    {Array.from({ length: placeholderCardCount }, (_, index) => (
+      <li
+        key={index}
+        className={`flex flex-col gap-content rounded-panel border border-border bg-background p-content shadow-panel ${pulseClassName}`}
+      >
+        <div className="flex items-center justify-between gap-control">
+          <div className="flex min-w-0 flex-1 items-center gap-control">
+            <div className="size-14 shrink-0 rounded-tile bg-secondary" />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="h-7 w-3/4 rounded-control bg-secondary" />
+              <div className="h-10 w-full rounded-control bg-secondary xl:h-5" />
+            </div>
+          </div>
+          <div className="h-8 w-16 shrink-0 rounded-tile border border-success/50 bg-success-soft content:w-18" />
+        </div>
+        <div className="relative flex grow flex-col justify-center gap-2 rounded-panel border border-primary/20 bg-background-subtle px-content py-control">
+          <Quote className="absolute -top-2 -start-2 size-5 text-primary" />
+          <div className="h-4 w-full rounded-control bg-secondary" />
+          <div className="h-4 w-full rounded-control bg-secondary" />
+          <div className="h-4 w-5/6 rounded-control bg-secondary" />
+          <div className="h-4 w-2/3 rounded-control bg-secondary" />
+        </div>
+        <div className="flex items-center justify-between gap-control">
+          <div
+            className={`h-4 rounded-control bg-secondary ${isCurriculumView ? "w-3/4" : "w-24"}`}
+          />
+          <ArrowRight className="size-4 shrink-0 text-primary rtl:-scale-x-100" />
+        </div>
+      </li>
+    ))}
+  </ul>
+);
+
 export const TownSquareSkeleton: FC<{ isCurriculumView?: boolean }> = ({
   isCurriculumView = false,
 }) => {
@@ -62,38 +99,7 @@ export const TownSquareSkeleton: FC<{ isCurriculumView?: boolean }> = ({
           )
         }
       />
-      <ul aria-hidden="true" className={townSquareGridClassName}>
-        {Array.from({ length: placeholderCardCount }, (_, index) => (
-          <li
-            key={index}
-            className={`flex flex-col gap-content rounded-panel border border-border bg-background p-content shadow-panel ${pulseClassName}`}
-          >
-            <div className="flex items-center justify-between gap-control">
-              <div className="flex min-w-0 flex-1 items-center gap-control">
-                <div className="size-14 shrink-0 rounded-tile bg-secondary" />
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="h-7 w-3/4 rounded-control bg-secondary" />
-                  <div className="h-10 w-full rounded-control bg-secondary xl:h-5" />
-                </div>
-              </div>
-              <div className="h-8 w-16 shrink-0 rounded-tile border border-success/50 bg-success-soft content:w-18" />
-            </div>
-            <div className="relative flex grow flex-col justify-center gap-2 rounded-panel border border-primary/20 bg-background-subtle px-content py-control">
-              <Quote className="absolute -top-2 -start-2 size-5 text-primary" />
-              <div className="h-4 w-full rounded-control bg-secondary" />
-              <div className="h-4 w-full rounded-control bg-secondary" />
-              <div className="h-4 w-5/6 rounded-control bg-secondary" />
-              <div className="h-4 w-2/3 rounded-control bg-secondary" />
-            </div>
-            <div className="flex items-center justify-between gap-control">
-              <div
-                className={`h-4 rounded-control bg-secondary ${isCurriculumView ? "w-3/4" : "w-24"}`}
-              />
-              <ArrowRight className="size-4 shrink-0 text-primary rtl:-scale-x-100" />
-            </div>
-          </li>
-        ))}
-      </ul>
+      <CustomerCardsSkeleton isCurriculumView={isCurriculumView} />
     </div>
   );
 };

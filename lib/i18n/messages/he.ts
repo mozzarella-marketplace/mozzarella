@@ -2,6 +2,7 @@ export const heMessages = {
   app: {
     title: "מוצרלה",
     description: "לומדים לתכנת דרך פתרון בעיות מהעולם",
+    loading: "העמוד נטען…",
     error: {
       title: "לא ניתן לטעון את העמוד כרגע",
       description: "ייתכן שיש תקלה זמנית. נסה שוב בעוד רגע.",

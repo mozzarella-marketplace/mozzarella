@@ -18,6 +18,10 @@ the protected layout, customer workspace, and login. Shared school-management
 and avatar components live in `components/school-management/` and
 `components/avatar/`; their domain logic remains in `lib/`.
 
+Async pages use route-specific loading skeletons; the town square also has a
+role-specific fallback after authentication. On an initial protected request,
+the shared layout authenticates before its child loading state can appear.
+
 ## Setup
 
 Set the required server-only `ANTHROPIC_API_KEY` in `.env.local` before running the application or building it. Missing, empty, or whitespace-only values fail startup validation. CI uses a fake placeholder only for checks that do not call Anthropic; deployments require a real key. Never commit the key or expose it with a `NEXT_PUBLIC_` prefix.
