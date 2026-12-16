@@ -15,13 +15,14 @@ import {
 } from "@/components/ui/select";
 import { Tooltip } from "@/components/ui/tooltip";
 import { defaultLocale } from "@/consts/locales";
+import { useLocalStorage } from "@/lib/storage/use-local-storage";
 import {
+  customerSortSchema,
   filterCustomers,
   filterCustomersByCurriculum,
   getCustomerTags,
   shuffleCustomers,
   sortCustomersByReward,
-  type CustomerSort,
 } from "@/lib/town-square/customer-filters";
 import type { TeacherCurriculum, TownSquareCustomer } from "@/types/customer";
 import type { AvatarConfiguration } from "@/types/avatar";
@@ -41,7 +42,11 @@ export const TownSquare: FC<{
   ).length;
   const [query, setQuery] = useState("");
   const [customerOrder, setCustomerOrder] = useState<string[] | null>(null);
-  const [sort, setSort] = useState<CustomerSort>("default");
+  const [sort, setSort] = useLocalStorage(
+    "mozzarella-town-square-sort",
+    "default",
+    customerSortSchema,
+  );
   const selectedSortLabel =
     sort === "default"
       ? townSquare.sortDefault
@@ -90,7 +95,7 @@ export const TownSquare: FC<{
       );
     }
 
-    return sortCustomersByReward(filtered, sort);
+    return sortCustomersByReward(filtered, curriculum ? "default" : sort);
   }, [
     customers,
     query,
@@ -222,13 +227,8 @@ export const TownSquare: FC<{
                 dir={defaultLocale.direction}
                 value={sort}
                 onValueChange={(value) => {
-                  if (
-                    value === "default" ||
-                    value === "rewardAscending" ||
-                    value === "rewardDescending"
-                  ) {
-                    setSort(value);
-                  }
+                  const result = customerSortSchema.safeParse(value);
+                  if (result.success) setSort(result.data);
                 }}
               >
                 <Tooltip content={selectedSortLabel}>

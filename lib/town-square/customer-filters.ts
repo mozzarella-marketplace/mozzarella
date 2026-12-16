@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type {
   CustomerSummary,
   TagSummary,
@@ -9,7 +10,12 @@ export type CustomerFilters = {
   tagSlugs: ReadonlySet<string>;
 };
 
-export type CustomerSort = "default" | "rewardAscending" | "rewardDescending";
+export const customerSortSchema = z.enum([
+  "default",
+  "rewardAscending",
+  "rewardDescending",
+]);
+export type CustomerSort = z.infer<typeof customerSortSchema>;
 
 export const sortCustomersByReward = <T extends CustomerSummary>(
   customers: T[],
