@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customerSort } from "@/consts/town-square";
 import type {
   CustomerSummary,
   TagSummary,
@@ -14,21 +15,17 @@ export type CustomerFilters = {
   tagSlugs: ReadonlySet<string>;
 };
 
-export const customerSortSchema = z.enum([
-  "default",
-  "rewardAscending",
-  "rewardDescending",
-]);
+export const customerSortSchema = z.enum(customerSort);
 export type CustomerSort = z.infer<typeof customerSortSchema>;
 
 export const sortCustomersByReward = <T extends CustomerSummary>(
   customers: T[],
   sort: CustomerSort,
 ) => {
-  if (sort === "default") return customers;
+  if (sort === customerSort.default) return customers;
 
   return [...customers].sort((first, second) =>
-    sort === "rewardAscending"
+    sort === customerSort.rewardAscending
       ? first.rewardCoins - second.rewardCoins
       : second.rewardCoins - first.rewardCoins,
   );

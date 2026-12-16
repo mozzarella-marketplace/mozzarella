@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Tooltip } from "@/components/ui/tooltip";
 import { defaultLocale } from "@/consts/locales";
+import { customerSort, townSquareSortStorageKey } from "@/consts/town-square";
 import { useLocalStorage } from "@/lib/storage/use-local-storage";
 import {
   customerSortSchema,
@@ -43,14 +44,14 @@ export const TownSquare: FC<{
   const [query, setQuery] = useState("");
   const [customerOrder, setCustomerOrder] = useState<string[] | null>(null);
   const [sort, setSort] = useLocalStorage(
-    "mozzarella-town-square-sort",
-    "default",
+    townSquareSortStorageKey,
+    customerSort.default,
     customerSortSchema,
   );
   const selectedSortLabel =
-    sort === "default"
+    sort === customerSort.default
       ? townSquare.sortDefault
-      : sort === "rewardAscending"
+      : sort === customerSort.rewardAscending
         ? townSquare.sortRewardAscending
         : townSquare.sortRewardDescending;
   const [selectedTagSlugs, setSelectedTagSlugs] = useState<ReadonlySet<string>>(
@@ -95,7 +96,10 @@ export const TownSquare: FC<{
       );
     }
 
-    return sortCustomersByReward(filtered, curriculum ? "default" : sort);
+    return sortCustomersByReward(
+      filtered,
+      curriculum ? customerSort.default : sort,
+    );
   }, [
     customers,
     query,
@@ -236,7 +240,7 @@ export const TownSquare: FC<{
                     id="customer-sort"
                     aria-label={townSquare.sortControlLabel(selectedSortLabel)}
                     className={`size-11 shrink-0 cursor-pointer justify-center gap-0 px-0 py-0 shadow-panel transition-colors duration-standard ease-standard hover:border-primary data-[state=open]:border-primary motion-reduce:transition-none [&>svg:last-child]:hidden ${
-                      sort === "default"
+                      sort === customerSort.default
                         ? "bg-background text-muted"
                         : "border-primary bg-secondary text-secondary-foreground"
                     }`}
@@ -251,13 +255,13 @@ export const TownSquare: FC<{
                   </SelectTrigger>
                 </Tooltip>
                 <SelectContent align="end">
-                  <SelectItem value="default">
+                  <SelectItem value={customerSort.default}>
                     {townSquare.sortDefault}
                   </SelectItem>
-                  <SelectItem value="rewardAscending">
+                  <SelectItem value={customerSort.rewardAscending}>
                     {townSquare.sortRewardAscending}
                   </SelectItem>
-                  <SelectItem value="rewardDescending">
+                  <SelectItem value={customerSort.rewardDescending}>
                     {townSquare.sortRewardDescending}
                   </SelectItem>
                 </SelectContent>

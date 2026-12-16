@@ -7,6 +7,7 @@ import type {
 } from "@/types/customer";
 import {
   availableCustomers,
+  customerSortSchema,
   filterCustomers,
   filterCustomersByCurriculum,
   getCustomerTags,
@@ -43,6 +44,13 @@ const customers = [bakery, pool, library];
 const noFilters = { query: "", tagSlugs: new Set<string>() };
 
 const ids = (result: CustomerSummary[]) => result.map(({ id }) => id);
+
+test("accepts existing saved sort values and rejects unknown values", () => {
+  for (const value of ["default", "rewardAscending", "rewardDescending"]) {
+    assert.equal(customerSortSchema.safeParse(value).success, true);
+  }
+  assert.equal(customerSortSchema.safeParse("unknown").success, false);
+});
 
 test("town square excludes completed customers but keeps started and untouched customers", () => {
   const entries: TownSquareCustomer[] = [
