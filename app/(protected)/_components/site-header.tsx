@@ -68,6 +68,7 @@ export const SiteHeader: FC<{
       <header className="border-b border-border bg-background">
         <div className="mx-auto grid max-w-content grid-cols-[minmax(0,1fr)_auto] items-center gap-x-control gap-y-control px-page-inline py-control content:grid-cols-[1fr_auto_1fr] content:gap-x-section">
           <BrandLogo
+            gradientId="header-logo-gradient"
             href={routes.townSquare}
             className="col-start-1 row-start-1 w-28 min-[24rem]:w-32 content:w-40"
           />

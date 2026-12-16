@@ -15,10 +15,11 @@ import { CheeseLogo } from "./cheese-logo";
 import styles from "./brand-logo.module.css";
 
 export const BrandLogo: FC<{
+  gradientId: string;
   href?: string;
   className: string;
   priority?: boolean;
-}> = ({ href, className, priority = false }) => {
+}> = ({ gradientId, href, className, priority = false }) => {
   const { app } = getMessages();
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suppressClick = useRef(false);
@@ -113,7 +114,7 @@ export const BrandLogo: FC<{
         className={styles.symbol}
         onAnimationEnd={() => setAnimating(false)}
       >
-        <CheeseLogo viewBox="0 0 320 212" />
+        <CheeseLogo gradientId={gradientId} viewBox="0 0 320 212" />
       </span>
     </>
   );

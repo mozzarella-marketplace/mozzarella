@@ -1,11 +1,10 @@
-import { useId, type FC } from "react";
+import React, { type FC } from "react";
 
 // The original symbol from public/logo-horizontal.svg, grouped for the cheese pull.
-export const CheeseLogo: FC<{ viewBox?: string }> = ({
+export const CheeseLogo: FC<{ gradientId: string; viewBox?: string }> = ({
+  gradientId,
   viewBox = "-40 -12 400 236",
 }) => {
-  const gradientId = useId();
-
   return (
     <svg viewBox={viewBox} aria-hidden="true" focusable="false">
       <defs>

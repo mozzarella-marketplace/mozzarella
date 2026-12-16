@@ -22,7 +22,11 @@ const LoginPage: FC<{
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-section bg-background-subtle px-page-inline py-section text-center">
       <header className="flex flex-col items-center">
-        <BrandLogo className="w-64 cursor-default" priority />
+        <BrandLogo
+          gradientId="login-logo-gradient"
+          className="w-64 cursor-default"
+          priority
+        />
       </header>
 
       <section className="relative flex w-full max-w-lg flex-col items-center">

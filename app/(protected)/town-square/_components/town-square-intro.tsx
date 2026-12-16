@@ -206,7 +206,7 @@ export const TownSquareIntro: FC<{
       <div className={styles.topbar}>
         <div className={styles.brand}>
           <div className={styles.brandMark} data-intro-logo>
-            <CheeseLogo />
+            <CheeseLogo gradientId="intro-logo-gradient" />
           </div>
           <span className={styles.eyebrow}>{intro.label}</span>
         </div>
