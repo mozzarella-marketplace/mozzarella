@@ -64,8 +64,22 @@ export const getTownSquareData = async (
       select: {
         ...customerSummarySelection,
         sessions: {
-          where: { userId: user.id, status: SessionStatus.success },
-          select: { id: true },
+          where: { userId: user.id },
+          select: {
+            status: true,
+            createdAt: true,
+            userStory: { select: { updatedAt: true } },
+            messages: {
+              select: { createdAt: true },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+            },
+            versions: {
+              select: { createdAt: true },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+            },
+          },
           take: 1,
         },
       },
@@ -114,10 +128,29 @@ export const getTownSquareData = async (
     return {
       avatarConfiguration: user.avatarConfiguration,
       curriculum,
-      customers: customers.map(({ sessions, ...customer }) => ({
-        ...toCustomerSummary(customer),
-        isCompleted: sessions.length > 0,
-      })),
+      customers: customers.map(({ sessions, ...customer }) => {
+        const session = sessions[0];
+        const isCompleted = session?.status === SessionStatus.success;
+        const activityTimes = [
+          session?.userStory?.updatedAt,
+          session?.messages[0]?.createdAt,
+          session?.versions[0]?.createdAt,
+        ].filter((date): date is Date => date !== undefined);
+        const lastActivityAt =
+          activityTimes.length > 0
+            ? Math.max(...activityTimes.map((date) => date.getTime()))
+            : null;
+
+        return {
+          ...toCustomerSummary(customer),
+          isCompleted,
+          isStarted: !isCompleted && lastActivityAt !== null,
+          lastActivityAt,
+          completedAt: isCompleted
+            ? (session.versions[0]?.createdAt ?? session.createdAt).getTime()
+            : null,
+        };
+      }),
     };
   } catch (error) {
     logger.error("Town square customer query failed");

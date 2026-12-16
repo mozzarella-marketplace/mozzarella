@@ -25,7 +25,12 @@ export const sortCustomersByReward = <T extends CustomerSummary>(
 };
 
 export const shuffleCustomers = <
-  T extends CustomerSummary & { isCompleted?: boolean },
+  T extends CustomerSummary & {
+    isCompleted?: boolean;
+    isStarted?: boolean;
+    lastActivityAt?: number | null;
+    completedAt?: number | null;
+  },
 >(
   customers: T[],
 ) => {
@@ -39,10 +44,26 @@ export const shuffleCustomers = <
     ];
   }
 
-  return shuffled.sort(
-    (first, second) =>
-      Number(first.isCompleted ?? false) - Number(second.isCompleted ?? false),
-  );
+  const group = (customer: T) =>
+    customer.isCompleted ? 2 : customer.isStarted ? 0 : 1;
+
+  return shuffled.sort((first, second) => {
+    const difference = group(first) - group(second);
+    if (difference !== 0) return difference;
+    const firstTime = first.isCompleted
+      ? first.completedAt
+      : first.isStarted
+        ? first.lastActivityAt
+        : null;
+    const secondTime = second.isCompleted
+      ? second.completedAt
+      : second.isStarted
+        ? second.lastActivityAt
+        : null;
+    if (firstTime == null) return secondTime == null ? 0 : 1;
+    if (secondTime == null) return -1;
+    return secondTime - firstTime;
+  });
 };
 
 const matchesQuery = (customer: CustomerSummary, normalizedQuery: string) =>

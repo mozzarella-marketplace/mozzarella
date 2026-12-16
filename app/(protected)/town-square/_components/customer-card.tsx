@@ -1,5 +1,12 @@
 import React, { type FC } from "react";
-import { ArrowRight, BookOpen, CircleCheck, Leaf, Quote } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CircleCheck,
+  Leaf,
+  Pencil,
+  Quote,
+} from "lucide-react";
 import Link from "next/link";
 import { CustomerAvatar } from "@/components/avatar/customer-avatar";
 import { routes } from "@/consts/routes";
@@ -24,14 +31,18 @@ export const CustomerCard: FC<{
         aria-label={
           customer.isCompleted
             ? townSquare.reviewAction(customer.name)
-            : townSquare.talkAction(customer.name)
+            : customer.isStarted
+              ? townSquare.continueAction(customer.name)
+              : townSquare.talkAction(customer.name)
         }
         className={`flex w-full flex-col gap-content rounded-panel border p-content shadow-panel transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
           customer.isCompleted
             ? isGoldReward
               ? "border-accent bg-accent-soft hover:border-reward-foreground hover:bg-accent-soft/70"
               : "border-success/50 bg-success-soft hover:border-success hover:bg-success-soft/70"
-            : "border-border bg-background hover:border-primary hover:bg-background-subtle"
+            : customer.isStarted
+              ? "border-primary bg-secondary hover:bg-secondary/70"
+              : "border-border bg-background hover:border-primary hover:bg-background-subtle"
         }`}
       >
         <div className="flex items-center justify-between gap-control">
@@ -97,6 +108,12 @@ export const CustomerCard: FC<{
             >
               <BookOpen aria-hidden className="size-4" />
               {townSquare.review}
+              <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+            </span>
+          ) : customer.isStarted ? (
+            <span className="inline-flex shrink-0 items-center gap-1 text-label font-bold text-secondary-foreground">
+              <Pencil aria-hidden className="size-4" />
+              {townSquare.started}
               <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
             </span>
           ) : (

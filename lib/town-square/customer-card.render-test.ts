@@ -20,7 +20,33 @@ const customer: TownSquareCustomer = {
   summary: "Customer request",
   tags: [],
   isCompleted: false,
+  isStarted: false,
+  lastActivityAt: null,
+  completedAt: null,
 };
+
+test("started cards show progress and completed cards retain their completed state", () => {
+  const { townSquare } = getMessages();
+  const fresh = renderToStaticMarkup(createElement(CustomerCard, { customer }));
+  const started = renderToStaticMarkup(
+    createElement(CustomerCard, {
+      customer: { ...customer, isStarted: true },
+    }),
+  );
+  const completed = renderToStaticMarkup(
+    createElement(CustomerCard, {
+      customer: { ...customer, isStarted: true, isCompleted: true },
+    }),
+  );
+
+  assert.ok(!fresh.includes(townSquare.started));
+  assert.ok(started.includes(townSquare.started));
+  assert.ok(started.includes(townSquare.continueAction(customer.name)));
+  assert.ok(started.includes("bg-secondary"));
+  assert.ok(completed.includes(townSquare.completed));
+  assert.ok(completed.includes(townSquare.reviewAction(customer.name)));
+  assert.ok(!completed.includes(townSquare.started));
+});
 
 test("customer card shows skills to staff and the task topic to students", () => {
   const student = renderToStaticMarkup(

@@ -16,7 +16,12 @@ export type CustomerSummary = Pick<
   | "summary"
 > & { tags: TagSummary[] };
 
-export type TownSquareCustomer = CustomerSummary & { isCompleted: boolean };
+export type TownSquareCustomer = CustomerSummary & {
+  isCompleted: boolean;
+  isStarted: boolean;
+  lastActivityAt: number | null;
+  completedAt: number | null;
+};
 
 export type TeacherCurriculum = {
   skills: {

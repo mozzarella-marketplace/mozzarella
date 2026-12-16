@@ -297,6 +297,8 @@ export const heMessages = {
     customerByline: (role: string, businessName: string, city: string) =>
       `${role}, ${businessName} • ${city}`,
     talkAction: (name: string) => `לדבר עם ${name}`,
+    started: "כבר התחלתי",
+    continueAction: (name: string) => `המשך המשימה עם ${name}`,
     completed: "הושלם",
     review: "לצפייה ולמידה",
     reviewAction: (name: string) => `צפייה במשימה שהושלמה עם ${name}`,

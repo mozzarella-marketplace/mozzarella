@@ -137,6 +137,33 @@ test("keeps completed customers last when customers are filtered and shuffled", 
   );
 });
 
+test("default order prioritizes recent activity, then random new customers, then recent completions", (context) => {
+  context.mock.method(Math, "random", () => 0);
+  const entries = [
+    { ...bakery, id: "started-old", isStarted: true, lastActivityAt: 10 },
+    { ...bakery, id: "fresh-1" },
+    { ...bakery, id: "completed-old", isCompleted: true, completedAt: 20 },
+    { ...bakery, id: "started-new", isStarted: true, lastActivityAt: 30 },
+    { ...bakery, id: "fresh-2" },
+    { ...bakery, id: "completed-new", isCompleted: true, completedAt: 40 },
+    { ...bakery, id: "completed-unknown", isCompleted: true },
+  ];
+
+  assert.deepEqual(ids(shuffleCustomers(entries)), [
+    "started-new",
+    "started-old",
+    "fresh-1",
+    "fresh-2",
+    "completed-new",
+    "completed-old",
+    "completed-unknown",
+  ]);
+  assert.deepEqual(
+    ids(sortCustomersByReward(shuffleCustomers(entries), "default")),
+    ids(shuffleCustomers(entries)),
+  );
+});
+
 test("lists each tag once, sorted by label", () => {
   assert.deepEqual(
     getCustomerTags([
