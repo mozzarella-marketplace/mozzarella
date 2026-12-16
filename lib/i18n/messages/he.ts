@@ -164,7 +164,25 @@ export const heMessages = {
     breadcrumbs: "נתיב ניווט",
     townSquare: "כיכר העיר",
     factoryShop: "חנות המפעל",
+    homeOffice: "המשרד הביתי",
     controlCar: "קרון השליטה",
+  },
+  homeOffice: {
+    title: "המשרד הביתי",
+    description: "כל הלקוחות והפתרונות שלך במקום אחד",
+    inProgressCount: (count: number) =>
+      count === 1 ? "משימה אחת בתהליך" : `${count} משימות בתהליך`,
+    completedCount: (count: number) =>
+      count === 1 ? "משימה אחת הושלמה" : `${count} משימות הושלמו`,
+    inProgress: "על השולחן",
+    completed: "בתיק העבודות",
+    continue: "המשך עבודה",
+    noProgress: "אין כרגע משימות על השולחן.",
+    noCompleted: "משימות שהושלמו יופיעו כאן.",
+    emptyTitle: "המשרד שלך מחכה ללקוח הראשון",
+    emptyDescription: "אפשר להכיר לקוחות בכיכר העיר ולהתחיל לעבוד על פתרון.",
+    findCustomers: "לכיכר העיר",
+    findNewCustomer: "מציאת לקוח בכיכר העיר",
   },
   factoryShop: {
     description: "מעצבים דמות אישית ומתבלים ברטבים סודיים ליצירת חוויה ייחודית",
@@ -307,6 +325,7 @@ export const heMessages = {
     emptyState: {
       title: "אין כרגע לקוחות זמינים",
       description: "לקוחות חדשים יצטרפו בקרוב. כדאי לחזור לכאן מאוחר יותר.",
+      completedDescription: "אפשר לצפות במשימות שהושלמו במשרד הביתי.",
     },
     searchEmptyState: {
       title: "לא נמצאו לקוחות",

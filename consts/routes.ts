@@ -3,9 +3,11 @@ export const routes = {
   login: "/login",
   townSquare: "/town-square",
   factoryShop: "/factory-shop",
+  homeOffice: "/home-office",
   admin: "/admin",
   teacher: "/teacher",
-  customer: (customerId: string) => `/town-square/${customerId}`,
+  customer: (customerId: string, source?: "home-office") =>
+    `/town-square/${customerId}${source ? `?from=${source}` : ""}`,
   school: (schoolCode: string) => `/admin/schools/${schoolCode}`,
 } as const;
 

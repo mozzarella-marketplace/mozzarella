@@ -18,7 +18,16 @@ const goldRewardThreshold = 512;
 export const CustomerCard: FC<{
   customer: TownSquareCustomer;
   curriculum?: { reviewed: boolean; skills: string[] };
-}> = ({ customer, curriculum }) => {
+  headingLevel?: "h2" | "h3";
+  startedLabel?: string;
+  fromHomeOffice?: boolean;
+}> = ({
+  customer,
+  curriculum,
+  headingLevel: Heading = "h2",
+  startedLabel,
+  fromHomeOffice = false,
+}) => {
   const { townSquare } = getMessages();
   const isGoldReward = customer.rewardCoins >= goldRewardThreshold;
   const completedTextColor = isGoldReward
@@ -27,7 +36,10 @@ export const CustomerCard: FC<{
   return (
     <article className="flex w-full">
       <Link
-        href={routes.customer(customer.id)}
+        href={routes.customer(
+          customer.id,
+          fromHomeOffice ? "home-office" : undefined,
+        )}
         aria-label={
           customer.isCompleted
             ? townSquare.reviewAction(customer.name)
@@ -49,7 +61,9 @@ export const CustomerCard: FC<{
           <div className="flex min-w-0 flex-1 items-center gap-control">
             <CustomerAvatar avatar={customer.avatar} />
             <div className="flex min-w-0 flex-col gap-1">
-              <h2 className="text-title font-bold">{customer.name}</h2>
+              <Heading className="text-title font-bold">
+                {customer.name}
+              </Heading>
               <p className="text-label font-medium text-foreground">
                 {townSquare.customerByline(
                   customer.role,
@@ -113,7 +127,7 @@ export const CustomerCard: FC<{
           ) : customer.isStarted ? (
             <span className="inline-flex shrink-0 items-center gap-1 text-label font-bold text-secondary-foreground">
               <Pencil aria-hidden className="size-4" />
-              {townSquare.started}
+              {startedLabel ?? townSquare.started}
               <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
             </span>
           ) : (

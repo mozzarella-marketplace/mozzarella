@@ -2,7 +2,10 @@ import type { FC } from "react";
 import { connection } from "next/server";
 import { StudentAvatar } from "@/components/avatar/student-avatar";
 import type { CurrentUser } from "@/lib/auth/current-user";
-import { shuffleCustomers } from "@/lib/town-square/customer-filters";
+import {
+  availableCustomers,
+  shuffleCustomers,
+} from "@/lib/town-square/customer-filters";
 import { getTownSquareData } from "@/lib/town-square/customers";
 import { CustomerEmptyState } from "./customer-empty-state";
 import { TownSquare } from "./town-square";
@@ -15,13 +18,16 @@ export const TownSquareSection: FC<{ user: CurrentUser }> = async ({
   await connection();
   const { customers, avatarConfiguration, curriculum } =
     await getTownSquareData(user);
+  const available = availableCustomers(customers);
+  const allCompleted = customers.length > 0 && available.length === 0;
 
   return (
     <div className="flex flex-col gap-section">
-      {customers.length === 0 ? (
+      {available.length === 0 ? (
         <>
           <TownSquareHero
             opportunityCount={0}
+            allCompleted={allCompleted}
             isCurriculumView={Boolean(curriculum)}
             avatar={
               <StudentAvatar
@@ -31,20 +37,18 @@ export const TownSquareSection: FC<{ user: CurrentUser }> = async ({
               />
             }
           />
-          <CustomerEmptyState />
+          <CustomerEmptyState allCompleted={allCompleted} />
         </>
       ) : (
         <>
           <TownSquare
-            customers={shuffleCustomers(customers)}
+            customers={shuffleCustomers(available)}
             avatarConfiguration={avatarConfiguration}
             curriculum={curriculum}
           />
           <PedagogyBanner
             isCurriculumView={Boolean(curriculum)}
-            avatars={customers
-              .filter((customer) => !customer.isCompleted)
-              .map((customer) => customer.avatar)}
+            avatars={available.map((customer) => customer.avatar)}
           />
         </>
       )}

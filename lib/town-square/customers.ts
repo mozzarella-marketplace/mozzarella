@@ -160,8 +160,9 @@ export const getTownSquareData = async (
 
 export const getActiveCustomer = async (
   customerId: string,
+  source?: "home-office",
 ): Promise<CustomerSummary | null> => {
-  await requireCustomerPageUser(routes.customer(customerId));
+  await requireCustomerPageUser(routes.customer(customerId, source));
 
   try {
     const customer = await prisma.customer.findFirst({

@@ -5,6 +5,8 @@ import { SiteHeader } from "./_components/site-header";
 import { SiteFooter } from "./_components/site-footer";
 import { StudentAppearanceProvider } from "./_components/student-appearance";
 import { getPageUser } from "@/lib/auth/current-user";
+import { routes } from "@/consts/routes";
+import { getCustomerSource } from "@/lib/town-square/customer-source";
 import {
   getLoginUrl,
   getReturnTo,
@@ -15,6 +17,7 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
   children,
 }) => {
   const returnTo = getReturnTo((await headers()).get(RETURN_TO_HEADER));
+  const requestUrl = new URL(returnTo, "https://mozzarella.invalid");
   const user = await getPageUser(returnTo);
 
   if (!user) {
@@ -29,6 +32,11 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
         avatarConfiguration={user.avatarConfiguration}
         role={user.role}
         hasSeenIntro={user.hasSeenIntro}
+        initialFromHomeOffice={
+          requestUrl.pathname.startsWith(`${routes.townSquare}/`) &&
+          getCustomerSource(requestUrl.searchParams.getAll("from")) ===
+            "home-office"
+        }
       />
       <main
         tabIndex={0}

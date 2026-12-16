@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FC, type ReactNode } from "react";
-import { ArrowLeft, ChevronLeft, CircleCheck, Quote } from "lucide-react";
+import { ArrowLeft, CircleCheck, Quote } from "lucide-react";
 import Link from "next/link";
 import { CustomerAvatar } from "@/components/avatar/customer-avatar";
 import { routes } from "@/consts/routes";
@@ -11,6 +11,7 @@ import {
 } from "./customer-conversation";
 import { getMessages } from "@/lib/i18n/messages";
 import type { CustomerSummary } from "@/types/customer";
+import { CustomerBreadcrumbs } from "./customer-breadcrumbs";
 
 export const CustomerWorkspace: FC<{
   customer: Pick<
@@ -20,15 +21,17 @@ export const CustomerWorkspace: FC<{
   initialCompleted: boolean;
   initialMessages: CustomerConversationProps["initialMessages"];
   initialVersions: CustomerConversationProps["initialVersions"];
+  fromHomeOffice: boolean;
   children: ReactNode;
 }> = ({
   customer,
   initialCompleted,
   initialMessages,
   initialVersions,
+  fromHomeOffice,
   children,
 }) => {
-  const { townSquare, conversation, navigation } = getMessages();
+  const { townSquare, conversation } = getMessages();
   const [completionReward, setCompletionReward] = useState<number | null>(null);
   const completionStatusRef = useRef<HTMLParagraphElement>(null);
   const isCompleted = initialCompleted || completionReward !== null;
@@ -43,26 +46,10 @@ export const CustomerWorkspace: FC<{
   return (
     <section className="mx-auto flex w-full max-w-content flex-1 flex-col gap-content px-page-inline pt-2 pb-section">
       <div className="flex shrink-0 flex-col gap-1">
-        <nav aria-label={navigation.breadcrumbs}>
-          <ol className="flex min-h-10 min-w-0 flex-wrap items-center gap-2 text-label">
-            <li>
-              <Link
-                href={routes.townSquare}
-                className="inline-flex min-h-10 items-center rounded-control px-2 py-1 font-medium text-muted transition-colors duration-standard hover:bg-neutral-soft hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
-              >
-                {navigation.townSquare}
-              </Link>
-            </li>
-            <li aria-hidden="true">
-              <ChevronLeft className="size-4 text-muted ltr:rotate-180" />
-            </li>
-            <li className="min-w-0">
-              <span aria-current="page" className="font-medium text-foreground">
-                {customer.name}
-              </span>
-            </li>
-          </ol>
-        </nav>
+        <CustomerBreadcrumbs
+          customerName={customer.name}
+          fromHomeOffice={fromHomeOffice}
+        />
         <article
           className={`flex flex-col gap-control rounded-panel border p-content shadow-panel md:flex-row md:items-center ${
             isCompleted

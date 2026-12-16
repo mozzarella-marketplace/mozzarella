@@ -7,27 +7,30 @@ import { UserStoryWorkspace } from "./_components/user-story-workspace";
 import { getPageUser } from "@/lib/auth/current-user";
 import { getLoginUrl } from "@/lib/auth/return-to";
 import { getActiveCustomer } from "@/lib/town-square/customers";
+import { getCustomerSource } from "@/lib/town-square/customer-source";
 import { getSessionWorkspace } from "@/lib/session/session";
 import { routes } from "@/consts/routes";
 
 const CustomerPage: FC<{
   params: Promise<{ id: string }>;
-}> = async ({ params }) => {
+  searchParams: Promise<{ from?: string | string[] }>;
+}> = async ({ params, searchParams }) => {
   const { id } = await params;
+  const source = getCustomerSource((await searchParams).from);
   const parsedCustomerId = z.uuid().safeParse(id);
 
   if (!parsedCustomerId.success) {
     notFound();
   }
 
-  const returnTo = routes.customer(parsedCustomerId.data);
+  const returnTo = routes.customer(parsedCustomerId.data, source);
   const user = await getPageUser(returnTo);
 
   if (!user) {
     redirect(getLoginUrl(returnTo));
   }
 
-  const customer = await getActiveCustomer(parsedCustomerId.data);
+  const customer = await getActiveCustomer(parsedCustomerId.data, source);
 
   if (!customer) {
     notFound();
@@ -40,6 +43,7 @@ const CustomerPage: FC<{
   return (
     <CustomerWorkspace
       key={customer.id}
+      fromHomeOffice={source === "home-office"}
       customer={{
         id: customer.id,
         name: customer.name,

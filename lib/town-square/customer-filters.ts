@@ -3,7 +3,11 @@ import type {
   CustomerSummary,
   TagSummary,
   TeacherCurriculum,
+  TownSquareCustomer,
 } from "@/types/customer";
+
+export const availableCustomers = (customers: TownSquareCustomer[]) =>
+  customers.filter((customer) => !customer.isCompleted);
 
 export type CustomerFilters = {
   query: string;
@@ -30,6 +34,38 @@ export const sortCustomersByReward = <T extends CustomerSummary>(
   );
 };
 
+export const sortCustomersByProgress = <
+  T extends CustomerSummary & {
+    isCompleted?: boolean;
+    isStarted?: boolean;
+    lastActivityAt?: number | null;
+    completedAt?: number | null;
+  },
+>(
+  customers: T[],
+) => {
+  const group = (customer: T) =>
+    customer.isCompleted ? 2 : customer.isStarted ? 0 : 1;
+
+  return [...customers].sort((first, second) => {
+    const difference = group(first) - group(second);
+    if (difference !== 0) return difference;
+    const firstTime = first.isCompleted
+      ? first.completedAt
+      : first.isStarted
+        ? first.lastActivityAt
+        : null;
+    const secondTime = second.isCompleted
+      ? second.completedAt
+      : second.isStarted
+        ? second.lastActivityAt
+        : null;
+    if (firstTime == null) return secondTime == null ? 0 : 1;
+    if (secondTime == null) return -1;
+    return secondTime - firstTime;
+  });
+};
+
 export const shuffleCustomers = <
   T extends CustomerSummary & {
     isCompleted?: boolean;
@@ -50,26 +86,7 @@ export const shuffleCustomers = <
     ];
   }
 
-  const group = (customer: T) =>
-    customer.isCompleted ? 2 : customer.isStarted ? 0 : 1;
-
-  return shuffled.sort((first, second) => {
-    const difference = group(first) - group(second);
-    if (difference !== 0) return difference;
-    const firstTime = first.isCompleted
-      ? first.completedAt
-      : first.isStarted
-        ? first.lastActivityAt
-        : null;
-    const secondTime = second.isCompleted
-      ? second.completedAt
-      : second.isStarted
-        ? second.lastActivityAt
-        : null;
-    if (firstTime == null) return secondTime == null ? 0 : 1;
-    if (secondTime == null) return -1;
-    return secondTime - firstTime;
-  });
+  return sortCustomersByProgress(shuffled);
 };
 
 const matchesQuery = (customer: CustomerSummary, normalizedQuery: string) =>

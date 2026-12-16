@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { CustomerSummary, TeacherCurriculum } from "@/types/customer";
+import type {
+  CustomerSummary,
+  TeacherCurriculum,
+  TownSquareCustomer,
+} from "@/types/customer";
 import {
+  availableCustomers,
   filterCustomers,
   filterCustomersByCurriculum,
   getCustomerTags,
@@ -38,6 +43,36 @@ const customers = [bakery, pool, library];
 const noFilters = { query: "", tagSlugs: new Set<string>() };
 
 const ids = (result: CustomerSummary[]) => result.map(({ id }) => id);
+
+test("town square excludes completed customers but keeps started and untouched customers", () => {
+  const entries: TownSquareCustomer[] = [
+    {
+      ...bakery,
+      isCompleted: false,
+      isStarted: false,
+      lastActivityAt: null,
+      completedAt: null,
+    },
+    {
+      ...pool,
+      isCompleted: false,
+      isStarted: true,
+      lastActivityAt: 10,
+      completedAt: null,
+    },
+    {
+      ...library,
+      isCompleted: true,
+      isStarted: false,
+      lastActivityAt: 10,
+      completedAt: 20,
+    },
+  ];
+
+  assert.deepEqual(ids(availableCustomers(entries)), ["bakery", "pool"]);
+  assert.deepEqual(availableCustomers([entries[2]]), []);
+  assert.equal(entries.length, 3);
+});
 
 test("sorts filtered customers by reward in either direction without changing their order otherwise", () => {
   const original = [

@@ -195,6 +195,34 @@ body {
   }
 }
 
+@keyframes office-welcome {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12%);
+  }
+}
+
+@keyframes office-reveal {
+  from {
+    transform: translateY(0.5rem);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes office-orbit {
+  from {
+    transform: rotate(-30deg);
+  }
+  to {
+    transform: rotate(0);
+  }
+}
+
 @property --shop-highlight-angle {
   syntax: "<angle>";
   inherits: false;

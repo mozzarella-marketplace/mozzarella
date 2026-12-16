@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState, type FC } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Leaf } from "lucide-react";
 import { routes } from "@/consts/routes";
 import { getMessages } from "@/lib/i18n/messages";
+import { getCustomerSource } from "@/lib/town-square/customer-source";
 import { StudentProfileMenu } from "./student-profile-menu";
 import { BrandLogo } from "@/components/brand-logo";
 import { TownSquareIntro } from "../town-square/_components/town-square-intro";
@@ -18,14 +19,28 @@ export const SiteHeader: FC<{
   avatarConfiguration: AvatarConfiguration;
   role: UserRole;
   hasSeenIntro: boolean;
-}> = ({ balance, hasDarkMode, avatarConfiguration, role, hasSeenIntro }) => {
+  initialFromHomeOffice: boolean;
+}> = ({
+  balance,
+  hasDarkMode,
+  avatarConfiguration,
+  role,
+  hasSeenIntro,
+  initialFromHomeOffice,
+}) => {
   const { navigation, townSquare } = getMessages();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [introSeen, setIntroSeen] = useState(hasSeenIntro);
   const [introOpen, setIntroOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const autoIntroShown = useRef(false);
   const replayingIntro = useRef(false);
   const profileTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
     if (
@@ -48,8 +63,13 @@ export const SiteHeader: FC<{
   }, []);
   const isActivePath = (path: string) =>
     pathname === path || pathname.startsWith(`${path}/`);
-  const isTownSquareActive = isActivePath(routes.townSquare);
+  const fromHomeOffice = hydrated
+    ? pathname.startsWith(`${routes.townSquare}/`) &&
+      getCustomerSource(searchParams.getAll("from")) === "home-office"
+    : initialFromHomeOffice;
+  const isTownSquareActive = isActivePath(routes.townSquare) && !fromHomeOffice;
   const isFactoryShopActive = isActivePath(routes.factoryShop);
+  const isHomeOfficeActive = isActivePath(routes.homeOffice) || fromHomeOffice;
   const controlPath =
     role === "admin"
       ? routes.admin
@@ -57,7 +77,7 @@ export const SiteHeader: FC<{
         ? routes.teacher
         : null;
   const getNavigationLinkClassName = (isActive: boolean) =>
-    `flex min-h-10 items-center justify-center rounded-control px-3 py-1.5 text-center font-medium transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
+    `flex min-h-10 items-center justify-center rounded-control px-2 py-1.5 text-center font-medium transition-colors duration-standard ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none content:px-3 ${
       isActive
         ? "bg-background text-primary shadow-panel hover:bg-background"
         : "text-muted hover:bg-background hover:text-foreground"
@@ -77,7 +97,7 @@ export const SiteHeader: FC<{
             className="col-span-full row-start-2 w-full max-w-md justify-self-center content:col-span-1 content:col-start-2 content:row-start-1 content:w-auto"
           >
             <ul className="flex items-center gap-1 rounded-control bg-neutral-soft px-1 py-0.5 text-label content:w-fit">
-              <li className="flex-1 content:flex-none">
+              <li className="min-w-0 flex-1 content:flex-none">
                 <Link
                   href={routes.townSquare}
                   aria-current={isTownSquareActive ? "page" : undefined}
@@ -86,7 +106,16 @@ export const SiteHeader: FC<{
                   {navigation.townSquare}
                 </Link>
               </li>
-              <li className="flex-1 content:flex-none">
+              <li className="min-w-0 flex-1 content:flex-none">
+                <Link
+                  href={routes.homeOffice}
+                  aria-current={isHomeOfficeActive ? "page" : undefined}
+                  className={getNavigationLinkClassName(isHomeOfficeActive)}
+                >
+                  {navigation.homeOffice}
+                </Link>
+              </li>
+              <li className="min-w-0 flex-1 content:flex-none">
                 <Link
                   href={routes.factoryShop}
                   aria-current={isFactoryShopActive ? "page" : undefined}
@@ -96,7 +125,7 @@ export const SiteHeader: FC<{
                 </Link>
               </li>
               {controlPath && (
-                <li className="flex-1 content:flex-none">
+                <li className="min-w-0 flex-1 content:flex-none">
                   <Link
                     href={controlPath}
                     aria-current={

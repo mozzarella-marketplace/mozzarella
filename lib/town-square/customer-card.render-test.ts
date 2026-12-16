@@ -4,6 +4,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CustomerCard } from "@/app/(protected)/town-square/_components/customer-card";
 import { PedagogyBanner } from "@/app/(protected)/town-square/_components/pedagogy-banner";
+import { CustomerBreadcrumbs } from "@/app/(protected)/town-square/[id]/_components/customer-breadcrumbs";
+import { routes } from "@/consts/routes";
 import { getMessages } from "@/lib/i18n/messages";
 import type { TownSquareCustomer } from "@/types/customer";
 
@@ -46,6 +48,37 @@ test("started cards show progress and completed cards retain their completed sta
   assert.ok(completed.includes(townSquare.completed));
   assert.ok(completed.includes(townSquare.reviewAction(customer.name)));
   assert.ok(!completed.includes(townSquare.started));
+});
+
+test("customer links and breadcrumbs preserve the selected origin", () => {
+  const { navigation } = getMessages();
+  for (const fromHomeOffice of [false, true]) {
+    const markup = renderToStaticMarkup(
+      createElement(CustomerCard, { customer, fromHomeOffice }),
+    );
+    const breadcrumb = renderToStaticMarkup(
+      createElement(CustomerBreadcrumbs, {
+        customerName: customer.name,
+        fromHomeOffice,
+      }),
+    );
+    assert.ok(
+      markup.includes(
+        `href="${routes.customer(customer.id, fromHomeOffice ? "home-office" : undefined)}"`,
+      ),
+    );
+    assert.ok(
+      breadcrumb.includes(
+        `href="${fromHomeOffice ? routes.homeOffice : routes.townSquare}"`,
+      ),
+    );
+    assert.ok(
+      breadcrumb.includes(
+        fromHomeOffice ? navigation.homeOffice : navigation.townSquare,
+      ),
+    );
+    assert.match(breadcrumb, /aria-current="page"[^>]*>Customer<\/span>/);
+  }
 });
 
 test("customer card shows skills to staff and the task topic to students", () => {
