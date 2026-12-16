@@ -209,8 +209,6 @@ export const TownSquareIntro: FC<{
             <CheeseLogo gradientId="intro-logo-gradient" />
           </div>
           <span className={styles.eyebrow}>{intro.label}</span>
-        </div>
-        <div className={styles.controls}>
           {!reducedMotion && (
             <button
               type="button"
@@ -223,6 +221,8 @@ export const TownSquareIntro: FC<{
               {paused ? <Play /> : <Pause />}
             </button>
           )}
+        </div>
+        <div className={styles.controls}>
           <button
             type="button"
             className={styles.skip}
