@@ -143,6 +143,7 @@ export const heMessages = {
       label: "הפרופיל שלי",
       avatarHeading: "הפרופיל שלי",
       buyDarkMode: "רכישת מצב כהה",
+      replayIntro: "צפייה חוזרת בהקדמה",
     },
     logout: {
       submit: "התנתקות",
@@ -320,6 +321,8 @@ export const heMessages = {
       pause: "השהיית האנימציה",
       resume: "המשך האנימציה",
       continue: "בואו נכיר לקוחות",
+      saveFailed: "לא הצלחנו לשמור שצפיתם בהקדמה. אפשר לנסות שוב.",
+      continueWithoutSaving: "להמשיך בלי לשמור",
       customerName: "ליבי",
       customerRole: "בעלת פיצרייה",
       developerName: "אתם",

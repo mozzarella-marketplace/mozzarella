@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type FC,
-  type MouseEvent,
-} from "react";
+import { useEffect, useRef, useState, type FC, type MouseEvent } from "react";
 import { ArrowLeft, Pause, Play } from "lucide-react";
+import { apiRoutes } from "@/consts/routes";
+import { getRequestErrorMessage } from "@/lib/auth/request-error";
 import { getMessages } from "@/lib/i18n/messages";
 import type { createIntroAnimation } from "./town-square-intro-animation";
 import { CheeseLogo } from "@/components/cheese-logo";
@@ -18,9 +13,6 @@ import {
   IntroSolutionScene,
 } from "./town-square-intro-scenes";
 import styles from "./town-square-intro.module.css";
-
-const introStorageKey = "mozzarella:welcome:v1";
-let dismissedInSession = false;
 
 const introScenes = [
   IntroConversationScene,
@@ -53,35 +45,51 @@ const IntroCaption: FC<{ title: string; description: string }> = ({
   );
 };
 
-export const TownSquareIntro: FC = () => {
+export const TownSquareIntro: FC<{
+  hasSeenIntro: boolean;
+  onClose: (saved: boolean) => void;
+}> = ({ hasSeenIntro, onClose }) => {
   const { intro } = getMessages().townSquare;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const animationRef = useRef<ReturnType<typeof createIntroAnimation> | null>(
     null,
   );
-  const [visible, setVisible] = useState(false);
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [documentHidden, setDocumentHidden] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const shouldPause = paused || documentHidden;
   const pauseRef = useRef(shouldPause);
   pauseRef.current = shouldPause;
 
-  const dismiss = useCallback(() => {
-    dismissedInSession = true;
-    try {
-      window.localStorage.setItem(introStorageKey, "true");
-    } catch {
-      // Client navigation still respects dismissal when storage is blocked.
+  const finish = async () => {
+    if (saving || exiting) return;
+    if (!hasSeenIntro) {
+      setSaving(true);
+      setSaveError(null);
+      try {
+        const response = await fetch(apiRoutes.student.intro, {
+          method: "POST",
+        });
+        if (!response.ok) {
+          setSaveError(
+            getRequestErrorMessage(response.status, intro.saveFailed),
+          );
+          return;
+        }
+      } catch {
+        setSaveError(intro.saveFailed);
+        return;
+      } finally {
+        setSaving(false);
+      }
     }
-    setVisible(false);
-  }, []);
 
-  const finish = () => {
     if (reducedMotion || !animationRef.current) {
-      dismiss();
+      onClose(true);
       return;
     }
     setExiting(true);
@@ -89,19 +97,11 @@ export const TownSquareIntro: FC = () => {
   };
 
   useEffect(() => {
-    if (dismissedInSession) return;
-    try {
-      if (window.localStorage.getItem(introStorageKey) === "true") return;
-    } catch {
-      // Storage restrictions must never prevent access to the town square.
-    }
-
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () => setReducedMotion(preference.matches);
     const updateVisibility = () => setDocumentHidden(document.hidden);
     updateMotion();
     updateVisibility();
-    setVisible(true);
     preference.addEventListener("change", updateMotion);
     document.addEventListener("visibilitychange", updateVisibility);
     return () => {
@@ -111,20 +111,27 @@ export const TownSquareIntro: FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!visible) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     dialog.showModal();
+    const focusFrame = requestAnimationFrame(() => {
+      if (!dialog.contains(document.activeElement)) {
+        dialog
+          .querySelector<HTMLButtonElement>("button:not([disabled])")
+          ?.focus();
+      }
+    });
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      cancelAnimationFrame(focusFrame);
       dialog.close();
       document.body.style.overflow = previousOverflow;
     };
-  }, [visible]);
+  }, []);
 
   useEffect(() => {
-    if (!visible || reducedMotion) return;
+    if (reducedMotion) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     let cancelled = false;
@@ -135,7 +142,7 @@ export const TownSquareIntro: FC = () => {
         if (cancelled) return;
         const animation = createIntroAnimation(dialog, {
           onStepChange: setStep,
-          onComplete: dismiss,
+          onComplete: () => onClose(true),
         });
         animationRef.current = animation;
         animation.setPaused(pauseRef.current);
@@ -149,15 +156,15 @@ export const TownSquareIntro: FC = () => {
       animationRef.current?.revert();
       animationRef.current = null;
     };
-  }, [visible, reducedMotion, dismiss]);
+  }, [reducedMotion, onClose]);
 
   useEffect(() => {
     animationRef.current?.setPaused(shouldPause);
   }, [shouldPause]);
 
   useEffect(() => {
-    if (reducedMotion && exiting) dismiss();
-  }, [reducedMotion, exiting, dismiss]);
+    if (reducedMotion && exiting) onClose(true);
+  }, [reducedMotion, exiting, onClose]);
 
   const currentStep = reducedMotion ? intro.steps.length - 1 : step;
 
@@ -181,19 +188,18 @@ export const TownSquareIntro: FC = () => {
     animationRef.current?.goToStep(nextStep);
   };
 
-  if (!visible) return null;
-
   return (
     <dialog
       ref={dialogRef}
       className={styles.dialog}
       aria-labelledby="intro-title"
       aria-describedby="intro-description"
+      aria-busy={saving}
       data-reduced-motion={reducedMotion}
       onClick={handleStoryNavigation}
       onCancel={(event) => {
         event.preventDefault();
-        dismiss();
+        void finish();
       }}
     >
       <div className={styles.scrim} data-intro-scrim aria-hidden="true" />
@@ -211,7 +217,7 @@ export const TownSquareIntro: FC = () => {
               className={styles.pause}
               aria-label={paused ? intro.resume : intro.pause}
               aria-pressed={paused}
-              disabled={exiting}
+              disabled={exiting || saving}
               onClick={() => setPaused(!paused)}
             >
               {paused ? <Play /> : <Pause />}
@@ -220,13 +226,25 @@ export const TownSquareIntro: FC = () => {
           <button
             type="button"
             className={styles.skip}
-            onClick={finish}
-            disabled={exiting}
+            onClick={() => void finish()}
+            disabled={exiting || saving}
           >
             {intro.skip}
           </button>
         </div>
       </div>
+      {saveError && (
+        <div className="relative mx-auto mt-control flex max-w-full flex-wrap items-center justify-center gap-control rounded-control border border-accent bg-overlay-surface p-control text-label text-overlay-foreground">
+          <p role="alert">{saveError}</p>
+          <button
+            type="button"
+            className="font-bold underline"
+            onClick={() => onClose(false)}
+          >
+            {intro.continueWithoutSaving}
+          </button>
+        </div>
+      )}
       <h2 id="intro-title" className="sr-only">
         {intro.title}
       </h2>
@@ -257,8 +275,8 @@ export const TownSquareIntro: FC = () => {
                   type="button"
                   className={styles.continue}
                   data-intro-cta
-                  onClick={finish}
-                  disabled={exiting}
+                  onClick={() => void finish()}
+                  disabled={exiting || saving}
                 >
                   {intro.continue}
                   <ArrowLeft className="ltr:rotate-180" />

@@ -31,6 +31,7 @@ export type CurrentUser = {
   coins: number;
   ownedShopItems: string[];
   appearance: Appearance;
+  hasSeenIntro: boolean;
   avatarConfiguration: AvatarConfiguration;
 };
 
@@ -84,6 +85,7 @@ const findUserByAccessToken = async (
         coins: true,
         ownedShopItems: true,
         appearance: true,
+        hasSeenIntro: true,
         avatarConfiguration: true,
       },
     });

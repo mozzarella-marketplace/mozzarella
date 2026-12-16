@@ -3,7 +3,8 @@
 import { Popover, Switch } from "radix-ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FC } from "react";
+import { useEffect, useRef, useState, type FC, type RefObject } from "react";
+import { CirclePlay } from "lucide-react";
 import { defaultLocale } from "@/consts/locales";
 import { routes } from "@/consts/routes";
 import { getMessages } from "@/lib/i18n/messages";
@@ -23,13 +24,16 @@ const switchThumbClassName =
 export const StudentProfileMenu: FC<{
   avatarConfiguration: AvatarConfiguration;
   hasDarkMode: boolean;
-}> = ({ avatarConfiguration, hasDarkMode }) => {
+  triggerRef: RefObject<HTMLButtonElement | null>;
+  onReplayIntro: () => void;
+}> = ({ avatarConfiguration, hasDarkMode, triggerRef, onReplayIntro }) => {
   const { auth, factoryShop } = getMessages();
   const { resolvedAppearance, selectAppearance } = useStudentAppearance();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [attemptingPurchase, setAttemptingPurchase] = useState(false);
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const replayingIntro = useRef(false);
   const shopUrl = `${routes.factoryShop}?category=sauces&highlight=dark`;
 
   useEffect(() => {
@@ -50,6 +54,7 @@ export const StudentProfileMenu: FC<{
         <Popover.Trigger asChild>
           <Button
             type="button"
+            ref={triggerRef}
             variant="ghost"
             size="icon-sm"
             className="size-10 rounded-tile border-border bg-background p-0 text-foreground"
@@ -67,12 +72,34 @@ export const StudentProfileMenu: FC<{
           align="end"
           dir={defaultLocale.direction}
           aria-label={auth.profile.label}
+          onCloseAutoFocus={(event) => {
+            if (replayingIntro.current) {
+              event.preventDefault();
+              replayingIntro.current = false;
+              onReplayIntro();
+            }
+          }}
           className="z-50 w-56 max-w-(--radix-popover-content-available-width) rounded-panel border border-border bg-background p-1 shadow-floating data-[side=bottom]:translate-y-2 data-[side=top]:-translate-y-2"
         >
-          <div className="border-b border-border px-content py-control">
+          <div className="relative border-b border-border px-content py-control">
             <h2 className="mb-2 text-center text-label font-medium">
               {auth.profile.avatarHeading}
             </h2>
+            <Tooltip content={auth.profile.replayIntro}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="absolute top-1 end-1 size-9 text-muted"
+                aria-label={auth.profile.replayIntro}
+                onClick={() => {
+                  replayingIntro.current = true;
+                  setOpen(false);
+                }}
+              >
+                <CirclePlay aria-hidden="true" />
+              </Button>
+            </Tooltip>
             <div className="relative mx-auto w-fit">
               <StudentAvatar
                 configuration={avatarConfiguration}

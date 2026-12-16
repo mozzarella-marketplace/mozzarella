@@ -150,6 +150,7 @@ model User {
   role                UserRole  @default(student)
   coins               Int       @default(0)
   appearance          String    @default("default")
+  hasSeenIntro        Boolean   @default(false) @map("has_seen_intro")
   avatarConfiguration Json      @default("{\"body\":\"mozzarella\",\"eyes\":\"bright\",\"mouth\":\"smile\",\"accessories\":[]}") @map("avatar_configuration")
   ownedShopItems      String[]  @default([]) @map("owned_shop_items")
   createdAt           DateTime  @default(now()) @map("created_at")

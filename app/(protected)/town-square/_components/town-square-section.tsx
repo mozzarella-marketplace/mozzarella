@@ -8,7 +8,6 @@ import { CustomerEmptyState } from "./customer-empty-state";
 import { TownSquare } from "./town-square";
 import { TownSquareHero } from "./town-square-hero";
 import { PedagogyBanner } from "./pedagogy-banner";
-import { TownSquareIntro } from "./town-square-intro";
 
 export const TownSquareSection: FC<{ user: CurrentUser }> = async ({
   user,
@@ -19,7 +18,6 @@ export const TownSquareSection: FC<{ user: CurrentUser }> = async ({
 
   return (
     <div className="flex flex-col gap-section">
-      <TownSquareIntro />
       {customers.length === 0 ? (
         <>
           <TownSquareHero

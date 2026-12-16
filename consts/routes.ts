@@ -18,6 +18,7 @@ export const apiRoutes = {
   student: {
     appearance: "/api/student/appearance",
     avatar: "/api/student/avatar",
+    intro: "/api/student/intro",
     shop: "/api/student/shop",
   },
   admin: {

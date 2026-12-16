@@ -28,6 +28,7 @@ const ProtectedLayout: FC<Readonly<{ children: ReactNode }>> = async ({
         hasDarkMode={user.ownedShopItems.includes("dark")}
         avatarConfiguration={user.avatarConfiguration}
         role={user.role}
+        hasSeenIntro={user.hasSeenIntro}
       />
       <main
         tabIndex={0}
