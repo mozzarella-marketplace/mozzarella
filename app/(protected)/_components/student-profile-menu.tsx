@@ -32,6 +32,7 @@ export const StudentProfileMenu: FC<{
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [attemptingPurchase, setAttemptingPurchase] = useState(false);
+  const profileHeadingRef = useRef<HTMLHeadingElement>(null);
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const replayingIntro = useRef(false);
   const shopUrl = `${routes.factoryShop}?category=sauces&highlight=dark`;
@@ -50,7 +51,12 @@ export const StudentProfileMenu: FC<{
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Tooltip content={auth.profile.label}>
+      <Tooltip
+        content={auth.profile.label}
+        disabled={open}
+        side="top"
+        align="start"
+      >
         <Popover.Trigger asChild>
           <Button
             type="button"
@@ -72,6 +78,10 @@ export const StudentProfileMenu: FC<{
           align="end"
           dir={defaultLocale.direction}
           aria-label={auth.profile.label}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            profileHeadingRef.current?.focus();
+          }}
           onCloseAutoFocus={(event) => {
             if (replayingIntro.current) {
               event.preventDefault();
@@ -82,10 +92,18 @@ export const StudentProfileMenu: FC<{
           className="z-50 w-56 max-w-(--radix-popover-content-available-width) rounded-panel border border-border bg-background p-1 shadow-floating data-[side=bottom]:translate-y-2 data-[side=top]:-translate-y-2"
         >
           <div className="relative border-b border-border px-content py-control">
-            <h2 className="mb-2 text-center text-label font-medium">
+            <h2
+              ref={profileHeadingRef}
+              tabIndex={-1}
+              className="mb-2 text-center text-label font-medium"
+            >
               {auth.profile.avatarHeading}
             </h2>
-            <Tooltip content={auth.profile.replayIntro}>
+            <Tooltip
+              content={auth.profile.replayIntro}
+              side="top"
+              align="start"
+            >
               <Button
                 type="button"
                 variant="ghost"
