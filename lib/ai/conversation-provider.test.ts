@@ -34,8 +34,11 @@ const runEnvironmentCheck = (
 test("limits the complete text input sent to the model", () => {
   const script = `
     import assert from "node:assert/strict";
-    import { env } from "./lib/config/env.ts";
-    import { isConversationInputWithinLimit } from "./lib/ai/conversation-provider.ts";
+    import { createRequire } from "node:module";
+
+    const require = createRequire(import.meta.url);
+    const { env } = require("./lib/config/env.ts");
+    const { isConversationInputWithinLimit } = require("./lib/ai/conversation-provider.ts");
 
     assert.equal(env.MAX_DAILY_MESSAGES, 100);
     assert.equal(env.MAX_MODEL_INPUT_CHARACTERS, 32768);
@@ -65,7 +68,10 @@ test("limits the complete text input sent to the model", () => {
 test("accepts environment overrides for all limits", () => {
   const script = `
     import assert from "node:assert/strict";
-    import { env } from "./lib/config/env.ts";
+    import { createRequire } from "node:module";
+
+    const require = createRequire(import.meta.url);
+    const { env } = require("./lib/config/env.ts");
 
     assert.equal(env.MAX_DAILY_MESSAGES, 12);
     assert.equal(env.MAX_MODEL_INPUT_CHARACTERS, 2048);
