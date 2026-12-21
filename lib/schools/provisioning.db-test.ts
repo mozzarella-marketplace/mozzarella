@@ -38,6 +38,7 @@ before(async () => {
       "role" "UserRole" NOT NULL DEFAULT 'student',
       "coins" INTEGER NOT NULL DEFAULT 0,
       "appearance" TEXT NOT NULL DEFAULT 'default',
+      "has_seen_intro" BOOLEAN NOT NULL DEFAULT false,
       "avatar_configuration" JSONB NOT NULL DEFAULT '{}',
       "owned_shop_items" TEXT[] NOT NULL DEFAULT '{}',
       "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

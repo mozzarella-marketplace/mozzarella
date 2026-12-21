@@ -67,6 +67,7 @@ test("migrations backfill legacy students and provisioning persists replaceable 
         "personal_code" TEXT NOT NULL,
         "role" TEXT NOT NULL DEFAULT 'student',
         "coins" INTEGER NOT NULL DEFAULT 0,
+        "has_seen_intro" BOOLEAN NOT NULL DEFAULT false,
         "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) ON COMMIT DROP
     `;
