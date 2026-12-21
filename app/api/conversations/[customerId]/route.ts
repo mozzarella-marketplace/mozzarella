@@ -7,7 +7,10 @@ import {
   chatInstructions,
 } from "@/lib/ai/customer-conversation-prompt";
 import { buildConversationHistory } from "@/lib/ai/conversation-history";
-import { conversationProvider } from "@/lib/ai/conversation-provider";
+import {
+  conversationProvider,
+  isConversationInputWithinLimit,
+} from "@/lib/ai/conversation-provider";
 import {
   countDailyConversationActivity,
   getConversationCustomer,
@@ -18,12 +21,10 @@ import { getMessages } from "@/lib/i18n/messages";
 import { logger } from "@/lib/logging/logger";
 import { readJsonBody } from "@/lib/http/json-body";
 import { jsonResponse } from "@/lib/http/json-response";
-import {
-  MAX_CONVERSATION_MESSAGE_LENGTH,
-  MAX_DAILY_MESSAGES,
-} from "@/consts/conversation";
+import { MAX_CONVERSATION_MESSAGE_LENGTH } from "@/consts/conversation";
 import { defaultLocale } from "@/consts/locales";
 import { getOrCreateSession } from "@/lib/session/session";
+import { env } from "@/lib/config/env";
 
 const MAX_REQUEST_BYTES = 4_096;
 
@@ -80,16 +81,16 @@ export const POST = async (
     }
     const sessionId = session.id;
     const dailyActivity = await countDailyConversationActivity(user.id);
-    if (dailyActivity >= MAX_DAILY_MESSAGES) {
+    if (dailyActivity >= env.MAX_DAILY_MESSAGES) {
       return jsonResponse(
-        { error: messages.dailyLimit(MAX_DAILY_MESSAGES) },
+        { error: messages.dailyLimit(env.MAX_DAILY_MESSAGES) },
         429,
       );
     }
 
     const { history, codeVersions } = await getRecentConversation(sessionId);
 
-    const result = await conversationProvider.generateReply({
+    const providerInput = {
       system:
         buildCustomerConversationSystemPrompt(customer, defaultLocale) +
         chatInstructions,
@@ -97,7 +98,13 @@ export const POST = async (
         ...buildConversationHistory(history, codeVersions),
         { role: ConversationRole.user, content: parsedInput.data.message },
       ],
-    });
+    };
+
+    if (!isConversationInputWithinLimit(providerInput)) {
+      return jsonResponse({ error: messages.inputTooLarge }, 413);
+    }
+
+    const result = await conversationProvider.generateReply(providerInput);
 
     if (result.kind === "failure") {
       const logMessages = {

@@ -1,3 +1,4 @@
+import { env } from "@/lib/config/env";
 import { anthropicConversationProvider } from "./anthropic-provider";
 
 export type ConversationMessage = {
@@ -30,6 +31,14 @@ export type ConversationProvider = {
     input: ConversationProviderInput,
   ) => Promise<ConversationProviderResult>;
 };
+
+export const isConversationInputWithinLimit = ({
+  system,
+  messages,
+}: ConversationProviderInput) =>
+  system.length +
+    messages.reduce((total, message) => total + message.content.length, 0) <=
+  env.MAX_MODEL_INPUT_CHARACTERS;
 
 export const conversationProvider: ConversationProvider =
   anthropicConversationProvider;

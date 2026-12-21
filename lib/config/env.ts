@@ -9,6 +9,12 @@ const environmentSchema = z
       .enum(["development", "test", "production"])
 
       .default("development"),
+    MAX_DAILY_MESSAGES: z.coerce.number().int().positive().default(100),
+    MAX_MODEL_INPUT_CHARACTERS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(32_768),
     DATABASE_URL: z.url(),
     ANTHROPIC_API_KEY: z.string().trim().min(1),
     NEXT_PUBLIC_APP_URL: z.string().url().optional(),

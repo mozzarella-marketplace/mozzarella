@@ -23,7 +23,6 @@ import {
   CodeVersionDialog,
   type CodeVersionDraftFile,
 } from "./code-version-dialog";
-import { MAX_DAILY_MESSAGES } from "@/consts/conversation";
 import {
   codeVersionFilesSchema,
   type CodeVersionFile,
@@ -196,15 +195,14 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
         if (response.status === 409) {
           router.refresh();
         }
+        const fallbackMessage =
+          [409, 413, 429].includes(response.status) &&
+          result.success &&
+          result.data.error
+            ? result.data.error
+            : messages.error;
         setErrorMessage(
-          getRequestErrorMessage(
-            response.status,
-            response.status === 429
-              ? messages.dailyLimit(MAX_DAILY_MESSAGES)
-              : response.status === 409 && result.success && result.data.error
-                ? result.data.error
-                : messages.error,
-          ),
+          getRequestErrorMessage(response.status, fallbackMessage),
         );
         return;
       }
@@ -290,15 +288,12 @@ export const CustomerConversation: FC<CustomerConversationProps> = ({
       const result = codeVersionResponseSchema.safeParse(body);
       if (!response.ok || !result.success) {
         const errorResult = errorResponseSchema.safeParse(body);
+        const fallbackMessage =
+          [409, 413, 429].includes(response.status) && errorResult.success
+            ? errorResult.data.error
+            : messages.version.error;
         setVersionError(
-          getRequestErrorMessage(
-            response.status,
-            response.status === 429
-              ? messages.dailyLimit(MAX_DAILY_MESSAGES)
-              : response.status === 409 && errorResult.success
-                ? errorResult.data.error
-                : messages.version.error,
-          ),
+          getRequestErrorMessage(response.status, fallbackMessage),
         );
         return;
       }

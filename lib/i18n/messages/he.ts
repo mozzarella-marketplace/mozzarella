@@ -392,7 +392,9 @@ export const heMessages = {
       versionAfterSuccess: "המשימה הושלמה ואי אפשר לשלוח גרסאות קוד נוספות.",
       unavailable: "השיחה אינה זמינה כרגע. נסו שוב בעוד רגע.",
       dailyLimit: (count: number) =>
-        `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
+        `הגעתם למכסה היומית של ${count} הודעות והגשות קוד. אפשר להמשיך מחר.`,
+      inputTooLarge:
+        "הבקשה כוללת יותר מדי תוכן לשיחה אחת. כדאי לקצר את ההודעה או את הקבצים.",
     },
     title: (customerName: string) => `שיחה עם ${customerName}`,
     empty: (customerName: string) =>
@@ -409,8 +411,6 @@ export const heMessages = {
       `${customerName} מרוצה! המשימה הושלמה.`,
     findNextCustomer: "למציאת לקוח נוסף",
     error: "לא ניתן לשלוח את ההודעה. נסו שוב.",
-    dailyLimit: (count: number) =>
-      `הגעתם למכסת ${count} ההודעות היומית. אפשר להמשיך מחר.`,
     version: {
       action: "שליחת גרסת קוד",
       title: (customerName: string) => `שליחת גרסת קוד ל${customerName}`,

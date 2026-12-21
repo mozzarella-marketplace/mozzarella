@@ -7,14 +7,16 @@ import {
   codeReviewInstructions,
 } from "@/lib/ai/customer-conversation-prompt";
 import { buildConversationHistory } from "@/lib/ai/conversation-history";
-import { conversationProvider } from "@/lib/ai/conversation-provider";
+import {
+  conversationProvider,
+  isConversationInputWithinLimit,
+} from "@/lib/ai/conversation-provider";
 import { codeReviewOutputSchema, parseCodeReview } from "@/lib/ai/code-review";
 import {
   countDailyConversationActivity,
   getConversationCustomer,
   getRecentConversation,
 } from "@/lib/conversation/queries";
-import { MAX_DAILY_MESSAGES } from "@/consts/conversation";
 import { defaultLocale } from "@/consts/locales";
 import {
   codeVersionBodySchema,
@@ -33,6 +35,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import { logger } from "@/lib/logging/logger";
 import { prisma } from "@/prisma/prisma";
 import { getOrCreateSession } from "@/lib/session/session";
+import { env } from "@/lib/config/env";
 
 const MAX_REQUEST_BYTES = 256 * 1024;
 
@@ -120,14 +123,14 @@ export const POST = async (
       getRecentConversation(sessionId),
     ]);
 
-    if (dailyActivity >= MAX_DAILY_MESSAGES) {
+    if (dailyActivity >= env.MAX_DAILY_MESSAGES) {
       return jsonResponse(
-        { error: messages.dailyLimit(MAX_DAILY_MESSAGES) },
+        { error: messages.dailyLimit(env.MAX_DAILY_MESSAGES) },
         429,
       );
     }
 
-    const reviewResult = await conversationProvider.generateReply({
+    const providerInput = {
       system:
         buildCustomerConversationSystemPrompt(customer, defaultLocale) +
         codeReviewInstructions,
@@ -139,7 +142,14 @@ export const POST = async (
           content: buildCodeVersionContext({ files, createdAt: new Date() }),
         },
       ],
-    });
+    };
+
+    if (!isConversationInputWithinLimit(providerInput)) {
+      return jsonResponse({ error: messages.inputTooLarge }, 413);
+    }
+
+    const reviewResult =
+      await conversationProvider.generateReply(providerInput);
 
     if (reviewResult.kind === "failure") {
       logger.error("Code review provider request failed", {
