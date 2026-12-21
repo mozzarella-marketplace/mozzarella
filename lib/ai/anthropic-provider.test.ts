@@ -28,6 +28,7 @@ test("requests structured review output without changing ordinary conversations"
     });
 
     assert.equal(requests[0].output_config, undefined);
+    assert.equal(requests[0].max_tokens, 800);
     assert.deepEqual(requests[1].output_config, {
       format: { type: "json_schema", schema: codeReviewOutputSchema },
     });
@@ -60,6 +61,7 @@ test("requests structured review output without changing ordinary conversations"
           NODE_ENV: "test",
           DATABASE_URL: "postgresql://localhost/test",
           ANTHROPIC_API_KEY: "test-key",
+          MAX_MODEL_OUTPUT_TOKENS: "800",
         },
         stdio: "pipe",
       },

@@ -15,6 +15,7 @@ const environmentSchema = z
       .int()
       .positive()
       .default(32_768),
+    MAX_MODEL_OUTPUT_TOKENS: z.coerce.number().int().positive().default(1_024),
     DATABASE_URL: z.url(),
     ANTHROPIC_API_KEY: z.string().trim().min(1),
     NEXT_PUBLIC_APP_URL: z.string().url().optional(),

@@ -9,7 +9,6 @@ const ANTHROPIC_CONFIG = {
   endpoint: "https://api.anthropic.com/v1/messages",
   apiVersion: "2023-06-01",
   model: "claude-sonnet-5-5",
-  maxOutputTokens: 1_024,
   timeoutMs: 30_000,
 } as const;
 
@@ -31,7 +30,7 @@ export const anthropicConversationProvider: ConversationProvider = {
         },
         body: JSON.stringify({
           model: ANTHROPIC_CONFIG.model,
-          max_tokens: ANTHROPIC_CONFIG.maxOutputTokens,
+          max_tokens: env.MAX_MODEL_OUTPUT_TOKENS,
           system,
           messages,
           ...(outputSchema && {

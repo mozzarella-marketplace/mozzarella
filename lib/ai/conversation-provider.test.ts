@@ -7,6 +7,7 @@ const runEnvironmentCheck = (
   extraEnv: {
     MAX_DAILY_MESSAGES?: string;
     MAX_MODEL_INPUT_CHARACTERS?: string;
+    MAX_MODEL_OUTPUT_TOKENS?: string;
   } = {},
 ) =>
   execFileSync(
@@ -38,6 +39,7 @@ test("limits the complete text input sent to the model", () => {
 
     assert.equal(env.MAX_DAILY_MESSAGES, 100);
     assert.equal(env.MAX_MODEL_INPUT_CHARACTERS, 32768);
+    assert.equal(env.MAX_MODEL_OUTPUT_TOKENS, 1024);
     assert.equal(
       isConversationInputWithinLimit({
         system: "s".repeat(32766),
@@ -60,19 +62,21 @@ test("limits the complete text input sent to the model", () => {
   assert.doesNotThrow(() => runEnvironmentCheck(script));
 });
 
-test("accepts environment overrides for both limits", () => {
+test("accepts environment overrides for all limits", () => {
   const script = `
     import assert from "node:assert/strict";
     import { env } from "./lib/config/env.ts";
 
     assert.equal(env.MAX_DAILY_MESSAGES, 12);
     assert.equal(env.MAX_MODEL_INPUT_CHARACTERS, 2048);
+    assert.equal(env.MAX_MODEL_OUTPUT_TOKENS, 512);
   `;
 
   assert.doesNotThrow(() =>
     runEnvironmentCheck(script, {
       MAX_DAILY_MESSAGES: "12",
       MAX_MODEL_INPUT_CHARACTERS: "2048",
+      MAX_MODEL_OUTPUT_TOKENS: "512",
     }),
   );
 });
