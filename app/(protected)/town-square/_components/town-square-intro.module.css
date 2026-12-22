@@ -24,7 +24,9 @@
   background: transparent;
 }
 
-.dialog svg {
+.pause svg,
+.skip svg,
+.continue svg {
   inline-size: calc(var(--spacing) * 5);
   block-size: calc(var(--spacing) * 5);
   flex-shrink: 0;
